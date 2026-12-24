@@ -1,0 +1,31 @@
+% ===== tikz-setup.tex =====
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+% --- Global defaults that rarely hurt ---
+\tikzset{
+  >=Stealth,
+  every node/.style={font=\scriptsize},
+  vertex/.style={draw=black, fill=white, line width=0.4pt},
+  vertexsolid/.style={draw=black, fill=black, line width=0.4pt},
+}
+
+% ---------- robust vertex label macro ----------
+% Usage: \vtxlabel{<coord name>}{<dir>}{<math/text>}
+% where <dir> is one of: right,left,above,below,aboveright,aboveleft,belowright,belowleft
+\newcommand{\vtxlabel}[3]{%
+  \node[vlabel, lab/#2] at (#1) {#3};%
+}
+
+% --- Fallback scalebar macros: do nothing if not defined elsewhere ---
+\providecommand{\scalebar}[1]{}
+\providecommand{\scalebarShift}[4]{}
+\providecommand{\scalebarTightShift}[3]{}
+
+% --- Fallback for ComplexAxes: draw nothing if not defined elsewhere ---
+% If you *do* have a real ComplexAxes macro, this won't override it.
+\providecommand{\ComplexAxes}[4]{%
+  % Optional minimal axes if you want:
+  % \draw[gray!60, thin] (#1,0) -- (#2,0);
+  % \draw[gray!60, thin] (0,#3) -- (0,#4);
+}

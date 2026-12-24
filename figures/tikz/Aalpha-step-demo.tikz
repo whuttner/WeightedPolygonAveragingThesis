@@ -1,0 +1,188 @@
+% Requires TikZ setup: \input{tex/tikz-setup.tex} in thesis.tex preamble
+% (defines \vtxlabel, \scalebar*, \ComplexAxes, vertex styles, etc.)
+
+\begin{tikzpicture}[
+  line cap=round, line join=round,
+  every node/.style={font=\scriptsize}
+]
+
+  % ================== Panel 1: m = 0 -> 1 ==================
+  \begin{scope}[shift={(-5.1cm,4.2cm)}, scale=2.4]
+    \scalebar{1.0\times}
+
+    % --- named coordinates (solid polygon, m=0) ---
+    \coordinate (A0) at (0.200,0.400);
+    \coordinate (A1) at (-0.700,-0.500);
+    \coordinate (A2) at (-0.600,1.000);
+    \coordinate (A3) at (0.700,-0.400);
+    \coordinate (A4) at (0.300,-0.500);
+
+    % m = 0 polygon (SOLID black)
+    \draw[thick,black] (A0) -- (A1) -- (A2) -- (A3) -- (A4) -- cycle;
+
+    % vertex labels
+    \vtxlabel{A0}{aboveright}{$p_0^{(0)}$}
+    \vtxlabel{A1}{belowleft}{$p_1^{(0)}$}
+    \vtxlabel{A2}{above}{$p_2^{(0)}$}
+    \vtxlabel{A3}{right}{$p_3^{(0)}$}
+    \vtxlabel{A4}{below}{$p_4^{(0)}$}
+
+    % vertex markers for m=0 (open)
+    \foreach \P in {A0,A1,A2,A3,A4}{
+      \draw[vertex] (\P) circle[radius=0.03];
+    }
+
+    % m = 1 polygon (DASHED black)
+    \coordinate (A0n) at (-0.115,0.085);
+    \coordinate (A1n) at (-0.665,0.025);
+    \coordinate (A2n) at (-0.145,0.510);
+    \coordinate (A3n) at (0.560,-0.435);
+    \coordinate (A4n) at (0.265,-0.185);
+
+    \draw[thick,black,dashed] (A0n) -- (A1n) -- (A2n) -- (A3n) -- (A4n) -- cycle;
+
+    % vertex markers for m=1 (solid)
+    \foreach \P in {A0n,A1n,A2n,A3n,A4n}{
+      \draw[vertexsolid] (\P) circle[radius=0.03];
+    }
+
+    % arrows from m=0 to m=1
+    \draw[->,gray,thin] (A0) -- (A0n);
+    \draw[->,gray,thin] (A1) -- (A1n);
+    \draw[->,gray,thin] (A2) -- (A2n);
+    \draw[->,gray,thin] (A3) -- (A3n);
+    \draw[->,gray,thin] (A4) -- (A4n);
+
+    \node at (0,-1.45) {$m = 0 \to 1$};
+  \end{scope}
+
+  % ================== Panel 2: m = 1 -> 2 ==================
+  \begin{scope}[shift={(5.1cm,4.2cm)}, scale=2.9]
+    \scalebarShift{1.2\times}{6pt}{0pt}{-6pt}
+
+    \coordinate (B0) at (-0.115,0.085);
+    \coordinate (B1) at (-0.665,0.025);
+    \coordinate (B2) at (-0.145,0.510);
+    \coordinate (B3) at (0.560,-0.435);
+    \coordinate (B4) at (0.265,-0.185);
+
+    \draw[thick,black] (B0) -- (B1) -- (B2) -- (B3) -- (B4) -- cycle;
+
+    \vtxlabel{B0}{below}{$p_0^{(1)}$}
+    \vtxlabel{B1}{left}{$p_1^{(1)}$}
+    \vtxlabel{B2}{above}{$p_2^{(1)}$}
+    \vtxlabel{B3}{right}{$p_3^{(1)}$}
+    \vtxlabel{B4}{below}{$p_4^{(1)}$}
+
+    \foreach \P in {B0,B1,B2,B3,B4}{
+      \draw[vertex] (\P) circle[radius=0.03];
+    }
+
+    \coordinate (B0n) at (-0.308,0.064);
+    \coordinate (B1n) at (-0.483,0.195);
+    \coordinate (B2n) at (0.102,0.179);
+    \coordinate (B3n) at (0.457,-0.348);
+    \coordinate (B4n) at (0.132,-0.091);
+
+    \draw[thick,black,dashed] (B0n) -- (B1n) -- (B2n) -- (B3n) -- (B4n) -- cycle;
+
+    \foreach \P in {B0n,B1n,B2n,B3n,B4n}{
+      \draw[vertexsolid] (\P) circle[radius=0.03];
+    }
+
+    \draw[->,gray,thin] (B0) -- (B0n);
+    \draw[->,gray,thin] (B1) -- (B1n);
+    \draw[->,gray,thin] (B2) -- (B2n);
+    \draw[->,gray,thin] (B3) -- (B3n);
+    \draw[->,gray,thin] (B4) -- (B4n);
+
+    \node at (0,-1.2) {$m = 1 \to 2$};
+  \end{scope}
+
+  % ================== Panel 3: m = 2 -> 3 ==================
+  \begin{scope}[shift={(-5.1cm,-4.2cm)}, scale=3.5]
+    \scalebarTightShift{1.45\times}{0pt}{-32pt}
+
+    \coordinate (C0) at (-0.308,0.064);
+    \coordinate (C1) at (-0.483,0.195);
+    \coordinate (C2) at (0.102,0.179);
+    \coordinate (C3) at (0.457,-0.348);
+    \coordinate (C4) at (0.132,-0.091);
+
+    \draw[thick,black] (C0) -- (C1) -- (C2) -- (C3) -- (C4) -- cycle;
+
+    \vtxlabel{C0}{belowleft}{$p_0^{(2)}$}
+    \vtxlabel{C1}{left}{$p_1^{(2)}$}
+    \vtxlabel{C2}{above}{$p_2^{(2)}$}
+    \vtxlabel{C3}{right}{$p_3^{(2)}$}
+    \vtxlabel{C4}{below}{$p_4^{(2)}$}
+
+    \foreach \P in {C0,C1,C2,C3,C4}{
+      \draw[vertex] (\P) circle[radius=0.03];
+    }
+
+    \coordinate (C0n) at (-0.369,0.110);
+    \coordinate (C1n) at (-0.278,0.189);
+    \coordinate (C2n) at (0.226,-0.005);
+    \coordinate (C3n) at (0.343,-0.258);
+    \coordinate (C4n) at (-0.022,-0.036);
+
+    \draw[thick,black,dashed] (C0n) -- (C1n) -- (C2n) -- (C3n) -- (C4n) -- cycle;
+
+    \foreach \P in {C0n,C1n,C2n,C3n,C4n}{
+      \draw[vertexsolid] (\P) circle[radius=0.03];
+    }
+
+    \draw[->,gray,thin] (C0) -- (C0n);
+    \draw[->,gray,thin] (C1) -- (C1n);
+    \draw[->,gray,thin] (C2) -- (C2n);
+    \draw[->,gray,thin] (C3) -- (C3n);
+    \draw[->,gray,thin] (C4) -- (C4n);
+
+    \node at (0,-0.75) {$m = 2 \to 3$};
+  \end{scope}
+
+  % ================== Panel 4: m = 3 -> 4 ==================
+  \begin{scope}[shift={(5.1cm,-4.2cm)}, scale=4.2]
+    \scalebarTightShift{1.75\times}{-32pt}{-48pt}
+
+    \coordinate (D0) at (-0.369,0.110);
+    \coordinate (D1) at (-0.278,0.189);
+    \coordinate (D2) at (0.226,-0.005);
+    \coordinate (D3) at (0.343,-0.258);
+    \coordinate (D4) at (-0.022,-0.036);
+
+    \draw[thick,black] (D0) -- (D1) -- (D2) -- (D3) -- (D4) -- cycle;
+
+    \vtxlabel{D0}{left}{$p_0^{(3)}$}
+    \vtxlabel{D1}{above}{$p_1^{(3)}$}
+    \vtxlabel{D2}{aboveright}{$p_2^{(3)}$}
+    \vtxlabel{D3}{right}{$p_3^{(3)}$}
+    \vtxlabel{D4}{below}{$p_4^{(3)}$}
+
+    \foreach \P in {D0,D1,D2,D3,D4}{
+      \draw[vertex] (\P) circle[radius=0.03];
+    }
+
+    \coordinate (D0n) at (-0.337,0.138);
+    \coordinate (D1n) at (-0.102,0.121);
+    \coordinate (D2n) at (0.267,-0.093);
+    \coordinate (D3n) at (0.215,-0.180);
+    \coordinate (D4n) at (-0.143,0.015);
+
+    \draw[thick,black,dashed] (D0n) -- (D1n) -- (D2n) -- (D3n) -- (D4n) -- cycle;
+
+    \foreach \P in {D0n,D1n,D2n,D3n,D4n}{
+      \draw[vertexsolid] (\P) circle[radius=0.03];
+    }
+
+    \draw[->,gray,thin] (D0) -- (D0n);
+    \draw[->,gray,thin] (D1) -- (D1n);
+    \draw[->,gray,thin] (D2) -- (D2n);
+    \draw[->,gray,thin] (D3) -- (D3n);
+    \draw[->,gray,thin] (D4) -- (D4n);
+
+    \node at (0,-0.7) {$m = 3 \to 4$};
+  \end{scope}
+
+\end{tikzpicture}

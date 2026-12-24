@@ -1,0 +1,67 @@
+\begin{center}
+\begin{tikzpicture}[scale=0.95, line cap=round, line join=round]
+
+  %========================
+  % Diagram 1: D_r maps ellipse -> circle
+  %========================
+  \begin{scope}
+    % Left axes
+    \draw[->] (-1.6,0) -- (1.8,0) node[below] {$u$};
+    \draw[->] (0,-1.6) -- (0,1.8) node[left] {$v$};
+
+    % Ellipse with vertical semiaxis 1/r (illustrated as 0.75)
+    \draw[thick] (0,0) ellipse (1 and 0.75);
+    \node at (0,-2.05) {\small ellipse $(1,\;1/r)$};
+
+    % Arrow to the right
+    \draw[->,thick] (2.2,0) -- (4.0,0);
+    \node at (3.1,0.35) {\small $D_r$};
+
+    % Right axes (shifted)
+    \begin{scope}[shift={(6.2,0)}]
+      \draw[->] (-1.6,0) -- (1.8,0) node[below] {$u$};
+      \draw[->] (0,-1.6) -- (0,1.8) node[left] {$v$};
+
+      % Circle
+      \draw[thick] (0,0) circle (1);
+      \node at (0,-2.05) {\small circle};
+
+      % Indicate that vertical axis was scaled by r
+      \draw[<->] (1.25,0) -- (1.25,0.75);
+      \node[right] at (1.25,0.38) {\small $r$};
+    \end{scope}
+  \end{scope}
+
+  %========================
+  % Diagram 2: D_{1/r} maps circle -> same ellipse
+  %========================
+  \begin{scope}[shift={(0,-5.3)}]
+    % Left axes
+    \draw[->] (-1.6,0) -- (1.8,0) node[below] {$u$};
+    \draw[->] (0,-1.6) -- (0,1.8) node[left] {$v$};
+
+    % Circle
+    \draw[thick] (0,0) circle (1);
+    \node at (0,-2.05) {\small circle};
+
+    % Arrow to the right
+    \draw[->,thick] (2.2,0) -- (4.0,0);
+    \node at (3.1,0.35) {\small $D_{1/r}$};
+
+    % Right axes (shifted)
+    \begin{scope}[shift={(6.2,0)}]
+      \draw[->] (-1.6,0) -- (1.8,0) node[below] {$u$};
+      \draw[->] (0,-1.6) -- (0,1.8) node[left] {$v$};
+
+      % Ellipse with vertical semiaxis 1/r (same as above)
+      \draw[thick] (0,0) ellipse (1 and 0.75);
+      \node at (0,-2.05) {\small ellipse $(1,\;1/r)$};
+
+      % Indicate vertical axis scaled by 1/r
+      \draw[<->] (1.25,0) -- (1.25,1.0);
+      \node[right] at (1.25,0.50) {\small $1/r$};
+    \end{scope}
+  \end{scope}
+
+\end{tikzpicture}
+\end{center}

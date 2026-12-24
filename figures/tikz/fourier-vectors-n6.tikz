@@ -1,0 +1,171 @@
+% TikZ-only file: Fourier vectors for n=6 (no figure/caption wrapper)
+\centering
+\FourierFigureSetup
+\setlength{\tabcolsep}{1.0em}
+\begin{tabular}{@{}cccccc@{}}
+
+% ======================================
+% φ0: constant vector
+% ======================================
+\begin{tikzpicture}[scale=1.5, transform shape]
+  \useasboundingbox (-1.5,-1.45) rectangle (1.5,1.45);
+
+  \pgfmathsetmacro{\Rin}{1/sqrt(6)}
+  \fill[gray!15] (0,0) circle(\Rin);
+
+  \coordinate (P0) at (\Rin,0);
+  \draw[vertex] (P0) circle(1.2pt);
+
+  \node[varphlabel] at (0,-2.2)
+    {$\vec{\phi}_0=\begin{bmatrix}
+      \tfrac{1}{\sqrt{6}} \\ \tfrac{1}{\sqrt{6}} \\ \tfrac{1}{\sqrt{6}} \\
+      \tfrac{1}{\sqrt{6}} \\ \tfrac{1}{\sqrt{6}} \\ \tfrac{1}{\sqrt{6}}
+    \end{bmatrix}$};
+\end{tikzpicture}
+&
+% ======================================
+% φ1: regular 6-gon (counterclockwise)
+% ======================================
+\begin{tikzpicture}[scale=1.5, transform shape]
+  \useasboundingbox (-1.5,-1.45) rectangle (1.5,1.45);
+
+  \pgfmathsetmacro{\Rvert}{1/sqrt(6)}
+  \foreach \k [evaluate=\k as \ang using {360*\k/6}] in {0,...,5}{
+    \coordinate (Q\k) at ({\Rvert*cos(\ang)},{\Rvert*sin(\ang)});
+  }
+
+  \fill[blue!8] (Q0)--(Q1)--(Q2)--(Q3)--(Q4)--(Q5)--cycle;
+  \draw[blue!60, thick] (Q0)--(Q1)--(Q2)--(Q3)--(Q4)--(Q5)--cycle;
+
+  \foreach \k in {0,...,5}{
+    \draw[vertex] (Q\k) circle(1.2pt);
+  }
+
+  \node[varphlabel] at (0,-2.2)
+    {$\vec{\phi}_1=\begin{bmatrix}
+      \tfrac{1}{\sqrt{6}} \\
+      \tfrac{1}{\sqrt{6}} e^{2\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{4\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{6\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{8\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{10\pi i/6}
+    \end{bmatrix}$};
+\end{tikzpicture}
+&
+% ======================================
+% φ2: step 2 (two turns around), 6 points
+% ======================================
+\begin{tikzpicture}[scale=1.5, transform shape]
+  \useasboundingbox (-1.5,-1.45) rectangle (1.5,1.45);
+
+  \pgfmathsetmacro{\Rvert}{1/sqrt(6)}
+  \foreach \k [evaluate=\k as \ang using {360*(2*\k)/6}] in {0,...,5}{
+    \coordinate (S\k) at ({\Rvert*cos(\ang)},{\Rvert*sin(\ang)});
+  }
+
+  \fill[green!8] (S0)--(S1)--(S2)--(S3)--(S4)--(S5)--cycle;
+  \draw[green!70!black, thick] (S0)--(S1)--(S2)--(S3)--(S4)--(S5)--cycle;
+
+  \foreach \k in {0,...,5}{
+    \draw[vertex] (S\k) circle(1.2pt);
+  }
+
+  \node[varphlabel] at (0,-2.2)
+    {$\vec{\phi}_2=\begin{bmatrix}
+      \tfrac{1}{\sqrt{6}} \\
+      \tfrac{1}{\sqrt{6}} e^{4\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{8\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{12\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{16\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{20\pi i/6}
+    \end{bmatrix}$};
+\end{tikzpicture}
+&
+% ======================================
+% φ3: alternating mode (real), diameter
+% ======================================
+\begin{tikzpicture}[scale=1.5, transform shape]
+  \useasboundingbox (-1.5,-1.45) rectangle (1.5,1.45);
+
+  \pgfmathsetmacro{\Rvert}{1/sqrt(6)}
+  \foreach \k in {0,...,5}{
+    \pgfmathsetmacro{\sgn}{(-1)^(\k)}
+    \coordinate (A\k) at ({\sgn*\Rvert},0);
+  }
+
+  \draw[gray!50] (-\Rvert,0)--(\Rvert,0);
+
+  \foreach \k in {0,...,5}{
+    \draw[vertex] (A\k) circle(1.2pt);
+  }
+
+  \node[varphlabel] at (0,-2.2)
+    {$\vec{\phi}_3=\begin{bmatrix}
+      \tfrac{1}{\sqrt{6}} \\
+      -\tfrac{1}{\sqrt{6}} \\
+      \tfrac{1}{\sqrt{6}} \\
+      -\tfrac{1}{\sqrt{6}} \\
+      \tfrac{1}{\sqrt{6}} \\
+      -\tfrac{1}{\sqrt{6}}
+    \end{bmatrix}$};
+\end{tikzpicture}
+&
+% ======================================
+% φ4: conjugate of φ2 (step -2)
+% ======================================
+\begin{tikzpicture}[scale=1.5, transform shape]
+  \useasboundingbox (-1.5,-1.45) rectangle (1.5,1.45);
+
+  \pgfmathsetmacro{\Rvert}{1/sqrt(6)}
+  \foreach \k [evaluate=\k as \ang using {-360*(2*\k)/6}] in {0,...,5}{
+    \coordinate (T\k) at ({\Rvert*cos(\ang)},{\Rvert*sin(\ang)});
+  }
+
+  \fill[orange!10] (T0)--(T1)--(T2)--(T3)--(T4)--(T5)--cycle;
+  \draw[orange!80!black, thick] (T0)--(T1)--(T2)--(T3)--(T4)--(T5)--cycle;
+
+  \foreach \k in {0,...,5}{
+    \draw[vertex] (T\k) circle(1.2pt);
+  }
+
+  \node[varphlabel] at (0,-2.2)
+    {$\vec{\phi}_4=\begin{bmatrix}
+      \tfrac{1}{\sqrt{6}} \\
+      \tfrac{1}{\sqrt{6}} e^{8\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{16\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{24\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{32\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{40\pi i/6}
+    \end{bmatrix}$};
+\end{tikzpicture}
+&
+% ======================================
+% φ5: conjugate of φ1 (clockwise)
+% ======================================
+\begin{tikzpicture}[scale=1.5, transform shape]
+  \useasboundingbox (-1.5,-1.45) rectangle (1.5,1.45);
+
+  \pgfmathsetmacro{\Rvert}{1/sqrt(6)}
+  \foreach \k [evaluate=\k as \ang using {-360*\k/6}] in {0,...,5}{
+    \coordinate (U\k) at ({\Rvert*cos(\ang)},{\Rvert*sin(\ang)});
+  }
+
+  \fill[red!8] (U0)--(U1)--(U2)--(U3)--(U4)--(U5)--cycle;
+  \draw[red!70!black, thick] (U0)--(U1)--(U2)--(U3)--(U4)--(U5)--cycle;
+
+  \foreach \k in {0,...,5}{
+    \draw[vertex] (U\k) circle(1.2pt);
+  }
+
+  \node[varphlabel] at (0,-2.2)
+    {$\vec{\phi}_5=\begin{bmatrix}
+      \tfrac{1}{\sqrt{6}} \\
+      \tfrac{1}{\sqrt{6}} e^{10\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{20\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{30\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{40\pi i/6} \\
+      \tfrac{1}{\sqrt{6}} e^{50\pi i/6}
+    \end{bmatrix}$};
+\end{tikzpicture}
+
+\end{tabular}

@@ -1,0 +1,68 @@
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm,scale=0.95, line cap=round, line join=round]
+
+    % parameters
+    \def\A{1.7}   % semi-major axis
+    \def\B{0.9}   % semi-minor axis
+    \def\T{28}    % degrees ~ theta
+
+    % helper: draw ellipse with semiaxes A,B centered at origin
+    \newcommand{\drawellipse}[2]{%
+      \draw[thick,domain=0:360,samples=200,smooth,variable=\t]
+        plot ({#1*cos(\t)},{#2*sin(\t)});
+    }
+
+    % Left panel: tilted ellipse
+    \begin{scope}
+      \draw[->] (-2.1,0) -- (2.3,0) node[below] {$\mathfrak{R}$};
+      \draw[->] (0,-1.9) -- (0,2.1) node[left] {$\Im$};
+
+      \begin{scope}[rotate=\T]
+        \drawellipse{\A}{\B}
+        \draw[thick] ({-\A},0) -- (\A,0); % major axis
+        \draw[thick] (0,{-\B}) -- (0,\B); % minor axis
+      \end{scope}
+
+      % direction of xi arrow
+      \draw[->,thick] (0,0) -- ({1.4*cos(\T)},{1.4*sin(\T)});
+
+      % label placed just outside ellipse
+      \node[anchor=west] at ({(\A+0.2)*cos(\T)},{(\A+0.7)*sin(\T)})
+        {\small direction of $\xi$};
+
+      \node at (0,-2.35) {\small centered polygon in $E_{\pm1}$};
+    \end{scope}
+
+    % Arrow + label
+    \draw[->,thick] (2.8,0.2) -- (4.6,0.2);
+    \node at (3.7,0.55) {\small $\times\,\overline{\xi}$};
+
+    % Right panel: axis-aligned ellipse
+    \begin{scope}[shift={(7.4,0)}]
+      \draw[->] (-2.1,0) -- (2.3,0) node[below] {$\mathfrak{R}$};
+      \draw[->] (0,-1.9) -- (0,2.1) node[left] {$\Im$};
+
+      \drawellipse{\A}{\B}
+      \draw[thick] ({-\A},0) -- (\A,0); % major axis
+      \draw[thick] (0,{-\B}) -- (0,\B); % minor axis
+
+      % major-axis arrow
+      \draw[->,thick] (0,0) -- (\A-0.15,0);
+
+      % label placed just below the major axis, away from the ellipse
+      \node[anchor=north] at (\A+1.20,-0.35)
+        {\small major axis on $\mathfrak{R}$};
+
+      \node at (0,-2.35) {\small axis-aligned ellipse};
+    \end{scope}
+
+    \end{tikzpicture}
+    \caption[Alignment of the first-harmonic ellipse by complex rotation]{Alignment by complex rotation. If
+    $\xi=e^{i\theta_+}$ is the rotation parameter determined by the
+    first-harmonic coefficients, then multiplication by
+    $\overline{\xi}$ removes the common rotational phase and aligns the
+    major axis of the associated first-harmonic ellipse with the real
+    axis.} 
+\label{fig:xi-aligns-major-axis}
+\end{figure}

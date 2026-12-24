@@ -1,0 +1,41 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\small},
+  box/.style={draw=black!65, rounded corners=2pt, align=center,
+    minimum width=2.65cm, minimum height=1.20cm, inner sep=4pt},
+  input/.style={box, fill=blue!5},
+  selected/.style={box, fill=orange!12},
+  output/.style={box, fill=green!10},
+  stage/.style={font=\scriptsize\bfseries, text=black!60},
+  arrow/.style={-{Stealth[length=2mm]}, thick, black!70}]
+
+  % The five stages are numbered so the reading order is unambiguous.
+  \node[stage] (s1) at (-3.9,1.05) {1. INPUT: GRAPH DATA};
+  \node[input] (graph) at (-3.9,0) {$G=(V,E)$\\regular graph\\[-1pt]
+    \scriptsize vertices carry the configuration};
+
+  \node[stage] (s2) at (3.9,1.05) {2. OPERATOR: AVERAGE};
+  \node[input] (operator) at (3.9,0) {$P=\frac1rA_G$\\
+    $M_\alpha=(1-\alpha)I+\alpha P$};
+
+  \node[stage] (s3) at (3.9,-1.95) {3. SELECT: DOMINANT MODE};
+  \node[selected] (eigenspace) at (3.9,-3.05) {dominant\\eigenspace $E$\\[-1pt]
+    \scriptsize slowest nonconstant mode};
+
+  \node[stage] (s4) at (3.9,-5.25) {4. EMBED: CHOOSE COORDINATES};
+  \node[selected] (embed) at (3.9,-6.35) {spectral embedding $U$\\[-1pt]
+    \scriptsize basis coordinates for $E$};
+
+  \node[stage] (s5) at (-3.9,-5.25) {5. OUTPUT: NORMALIZED GEOMETRY};
+  \node[output] (limit) at (-3.9,-6.35) {normalized limit $UB_0$\\[-1pt]
+    \scriptsize affine copy if $B_0$ is full rank};
+
+  \draw[arrow] (graph) -- node[above, fill=white, inner sep=2pt] {form $P$} (operator);
+  \draw[arrow] (operator) -- node[right, fill=white, inner sep=2pt] {iterate} (eigenspace);
+  \draw[arrow] (eigenspace) -- node[right, fill=white, inner sep=2pt] {choose basis} (embed);
+  \draw[arrow] (embed) -- node[below, fill=white, inner sep=2pt] {project} (limit);
+\end{tikzpicture}
+\caption[Graph spectral-selection pipeline]{The graph-theoretic spectral-selection mechanism. A regular graph supplies the averaging operator; iteration selects its dominant nonconstant eigenspace; a basis of that eigenspace gives a spectral embedding; and projecting the configuration into that embedding produces the normalized geometric limit.}
+\label{fig:graph-spectral-pipeline}
+\end{figure}

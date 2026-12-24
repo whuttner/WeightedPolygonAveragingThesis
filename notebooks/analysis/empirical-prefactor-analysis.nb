@@ -1,0 +1,1040 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     32127,       1030]
+NotebookOptionsPosition[     27696,        940]
+NotebookOutlinePosition[     29507,        983]
+CellTagsIndexPosition[     29429,        978]
+WindowTitle->empirical-prefactor-analysis.nb
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Chapter 4", "Title",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"da1aa6f8-2868-4044-a33c-cd2d4c8ec31d"],
+
+Cell["Empirical Prefactor Analysis", "Subtitle",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"627e2477-f709-4a22-af0c-42c92eb604c9"],
+
+Cell[CellGroupData[{
+
+Cell["Purpose", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"ea420604-9ed6-4c2b-b143-ee1fde26200f"],
+
+Cell["\<\
+Imports quadratic-fit coefficients, performs coefficient regressions, and \
+computes the dimensionless empirical spectral prefactors and their summary \
+statistics.\
+\>", "Text",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"7e153965-9230-4881-b709-bf2cedf7f292"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Inputs", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"f3c935bd-0e78-4443-92ae-fb6e8559f814"],
+
+Cell["\<\
+Input file: data/convexification-quadratic-fit-coefficients-n16-24.csv.\
+\>", "Text",
+ CellChangeTimes->{{3.99573566351026*^9, 3.995735669523347*^9}, {
+  3.995736813561544*^9, 3.9957368147912197`*^9}},
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"a23e8008-662a-4e12-8c89-567af1257b49"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Outputs", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"1360c1d8-a40d-40fa-abd7-bcfd10edb211"],
+
+Cell["\<\
+Output files: figures/convexification-coefficient-regressions.pdf, \
+data/convexification-coefficient-regression-results.csv, \
+tables/convexification-coefficient-regression-table.tex, \
+data/empirical-spectral-prefactors.csv, and \
+tables/empirical-spectral-prefactors-table.tex.\
+\>", "Text",
+ CellChangeTimes->{
+  3.995735633318054*^9, {3.9957368168438883`*^9, 3.9957368203083067`*^9}},
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"cd3b9226-9c81-4d8e-9b58-43b2b11a71fe"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Initialization", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"0e175bac-18f3-4ad0-8e78-d4ed429c16d6"],
+
+Cell["\<\
+Scan[
+  Function[name,
+    If[
+      NameQ[name],
+      Remove[name]
+    ]
+  ],
+  {
+    \"Global`InitializeThesisProject\",
+    \"Global`FindThesisProjectDirectory\",
+    \"Global`EnsureDirectory\",
+    \"Global`projectDirectory\",
+    \"Global`dataDirectory\",
+    \"Global`figureDirectory\",
+    \"Global`tablesDirectory\",
+    \"Global`packagesDirectory\"
+  }
+];
+
+notebookDirectory =
+  DirectoryName[
+    NotebookFileName[]
+  ];
+
+packageRoot =
+  SelectFirst[
+    NestWhileList[
+      DirectoryName,
+      notebookDirectory,
+      DirectoryName[#] =!= # &
+    ],
+    FileExistsQ[
+      FileNameJoin[
+        {
+          #,
+          \"packages\",
+          \"ThesisInitialization.wl\"
+        }
+      ]
+    ] &,
+    Missing[\"PackageNotFound\"]
+  ];
+
+If[
+  MissingQ[packageRoot],
+  Print[
+    \"Could not locate packages/ThesisInitialization.wl above \",
+    notebookDirectory
+  ];
+  Abort[]
+];
+
+Get[
+  FileNameJoin[
+    {
+      packageRoot,
+      \"packages\",
+      \"ThesisInitialization.wl\"
+    }
+  ]
+];
+
+InitializeThesisProject[
+  notebookDirectory
+];\
+\>", "Input",
+ InitializationCell->True,
+ CellTags->"CanonicalHeader",
+ CellLabel->
+  "In[108]:=",ExpressionUUID->"4ee9755d-ca2d-43a4-8df7-f504c430b01c"],
+
+Cell["\<\
+(* Chapter 4: regression figure for the fitted quadratic coefficients
+   (figures/convexification-coefficient-regressions.pdf). This cell also
+   imports the coefficient data used by the cell below. *)
+
+ClearAll[
+  requiredHeaders,
+  coerceNumber,
+  coefficientFile,
+  data,
+
+  inverseSpectralFactor,
+  srcRegressionData,
+  scRegressionData,
+  srcRegression,
+  scRegression,
+
+  makeRegressionPanel,
+  srcRegressionPanel,
+  scRegressionPanel,
+  regressionFigure,
+  regressionFigurePath,
+
+  x
+];
+
+requiredHeaders = {\"Alpha\", \"a_src\", \"a_sc\"};
+
+coerceNumber[value_] :=
+  Which[
+    NumericQ[value], N[value],
+    StringQ[value], Quiet@Check[N@ToExpression[value], \
+Missing[\"NotNumeric\"]],
+    True, Missing[\"NotNumeric\"]
+  ];
+
+coefficientFile =
+  FileNameJoin[
+    {
+      dataDirectory,
+      \"convexification-quadratic-fit-coefficients-n16-24.csv\"
+    }
+  ];
+
+If[
+  ! FileExistsQ[coefficientFile],
+  Print[\"Required coefficient CSV was not found: \", coefficientFile];
+  Abort[]
+];
+
+data =
+  Module[{table, header},
+    table = Import[coefficientFile, \"CSV\"];
+    header = First[table];
+    If[
+      Complement[requiredHeaders, header] =!= {},
+      Print[\"Coefficient CSV lacks the required columns: \", coefficientFile];
+      Abort[]
+    ];
+    SortBy[
+      Select[
+        AssociationThread[
+          requiredHeaders,
+          coerceNumber /@ Lookup[AssociationThread[header, #], requiredHeaders]
+        ] & /@ Rest[table],
+        AllTrue[Values[#], NumericQ] &
+      ],
+      #[\"Alpha\"] &
+    ]
+  ];
+
+Print[\"Imported \", Length[data], \" rows from \", coefficientFile, \".\"];
+
+inverseSpectralFactor[alpha_?NumericQ] :=
+  1/(alpha (1 - alpha));
+
+srcRegressionData =
+  {
+    inverseSpectralFactor[#[\"Alpha\"]],
+    #[\"a_src\"]
+  } & /@
+    data;
+
+scRegressionData =
+  {
+    inverseSpectralFactor[#[\"Alpha\"]],
+    #[\"a_sc\"]
+  } & /@
+    data;
+
+srcRegression =
+  LinearModelFit[
+    srcRegressionData,
+    x,
+    x
+  ];
+
+scRegression =
+  LinearModelFit[
+    scRegressionData,
+    x,
+    x
+  ];
+
+makeRegressionPanel[
+  plotData_List,
+  model_FittedModel,
+  metric_String
+] :=
+  Module[
+    {
+      xRange
+    },
+
+    xRange =
+      MinMax[
+        First /@ plotData
+      ];
+
+    Show[
+      ListPlot[
+        plotData,
+        PlotMarkers -> Automatic,
+        PlotStyle -> Black,
+        Frame -> True,
+        Axes -> False,
+        FrameLabel -> {
+          Style[\"1/(alpha (1-alpha))\", 12],
+          Style[
+            If[
+              metric === \"SRC\",
+              \"a_src(alpha)\",
+              \"a_sc(alpha)\"
+            ],
+            12
+          ]
+        },
+        PlotLabel ->
+          Style[
+            metric <>
+            \" coefficient regression\",
+            13,
+            Bold
+          ],
+        PlotRangePadding -> Scaled[0.06],
+        ImagePadding -> {
+          {70, 20},
+          {52, 36}
+        },
+        ImageSize -> 480,
+        BaseStyle -> {
+          FontFamily -> \"Times\",
+          FontSize -> 11
+        }
+      ],
+
+      Plot[
+        model[x],
+        {
+          x,
+          xRange[[1]],
+          xRange[[2]]
+        },
+        PlotStyle ->
+          Directive[
+            Black,
+            AbsoluteThickness[1.8]
+          ]
+      ],
+
+      Epilog -> {
+        Inset[
+          Framed[
+            Column[
+              {
+                Row[
+                  {
+                    \"intercept = \",
+                    NumberForm[
+                      First@
+                        Flatten@{
+                          model[\"BestFitParameters\"]
+                        },
+                      {8, 6}
+                    ]
+                  }
+                ],
+                Row[
+                  {
+                    \"slope = \",
+                    NumberForm[
+                      Last@
+                        Flatten@{
+                          model[\"BestFitParameters\"]
+                        },
+                      {8, 6}
+                    ]
+                  }
+                ],
+                Row[
+                  {
+                    \"relative RMS deviation = \",
+                    NumberForm[
+                      100 Sqrt[
+                        Mean[
+                          (
+                            (model /@ plotData[[All, 1]])/
+                              plotData[[All, 2]] - 1
+                          )^2
+                        ]
+                      ],
+                      {5, 3}
+                    ],
+                    \"%\"
+                  }
+                ]
+              },
+              Spacings -> 0.12
+            ],
+            Background -> White,
+            FrameStyle -> GrayLevel[0.75],
+            FrameMargins -> 4
+          ],
+          Scaled[
+            {
+              0.72,
+              0.20
+            }
+          ]
+        ]
+      }
+    ]
+  ];
+
+srcRegressionPanel =
+  makeRegressionPanel[
+    srcRegressionData,
+    srcRegression,
+    \"SRC\"
+  ];
+
+scRegressionPanel =
+  makeRegressionPanel[
+    scRegressionData,
+    scRegression,
+    \"SC\"
+  ];
+
+regressionFigure =
+  GraphicsRow[
+    {
+      srcRegressionPanel,
+      scRegressionPanel
+    },
+    Spacings -> 0.08,
+    ImageSize -> 1000
+  ];
+
+regressionFigurePath =
+  FileNameJoin[
+    {
+      figureDirectory,
+      \"convexification-coefficient-regressions.pdf\"
+    }
+  ];
+
+Export[
+  regressionFigurePath,
+  regressionFigure,
+  \"PDF\"
+];
+
+Print[FileExistsQ[regressionFigurePath], \"  \", regressionFigurePath];\
+\>", "Input",
+ CellChangeTimes->{{3.99409907026468*^9, 3.9940990716404867`*^9}, 
+   3.994199636420891*^9, {3.994362929722889*^9, 3.994362931015801*^9}, {
+   3.995579852943725*^9, 3.995579883715356*^9}},
+ CellLabel->
+  "In[119]:=",ExpressionUUID->"01de8f9a-9e15-47b1-99e2-6beac531b128"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Tables 4.3 and 4.4 and Remark 4.2", "Section",ExpressionUUID->"f3fdbafb-2b7d-4a0b-9ee2-a0d161cbb557"],
+
+Cell["Computes the relative RMS deviations and four-figure values reported in the revised Table 4.3, the dimensionless prefactors of Table 4.4 with their drift across alpha, the ratio a_sc/a_src, and the comparison of Theorem 4.1 with the fitted means (Remark 4.2). Evaluate after the cell above, which imports the coefficient data and exports the regression figure.", "Text",ExpressionUUID->"3200117f-a37f-4508-bf5c-6a9369600e40"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+(* Chapter 4, revised: affine and proportional regressions with relative
+   RMS deviations (Table 4.3), dimensionless prefactors (Table 4.4), and
+   the comparison with Theorem 4.1 (Remark 4.2). Run after the cell above,
+   which imports the coefficient data. *)
+
+ClearAll[
+  alphas, betas, aSrc, aSc,
+  relRMS, fitAffine, fitProportional, regressionResults,
+  kappaSrc, kappaSc, kappaDrift, ratioScSrc,
+  boundRatioSrc, boundRatioSc, logTermShare,
+  fmt, pct, affineRows, proportionalRow,
+  table43Text, table44Text,
+  table43Path, table44Path, regressionCSVPathRevised,
+  prefactorCSVPathRevised, x
+];
+
+alphas = Lookup[data, \"Alpha\"];
+betas = alphas (1 - alphas);
+aSrc = Lookup[data, \"a_src\"];
+aSc = Lookup[data, \"a_sc\"];
+
+(* Relative root-mean-square deviation of observed values from a fit. *)
+relRMS[fitted_List, observed_List] :=
+  Sqrt[Mean[(fitted/observed - 1)^2]];
+
+fitAffine[values_List] :=
+  Module[{model, params, errors},
+    model = LinearModelFit[Transpose[{1/betas, values}], x, x];
+    params = model[\"BestFitParameters\"];
+    errors = model[\"ParameterErrors\"];
+    <|
+      \"Intercept\" -> params[[1]],
+      \"Slope\" -> params[[2]],
+      \"InterceptSE\" -> errors[[1]],
+      \"SlopeSE\" -> errors[[2]],
+      \"RelRMS\" -> relRMS[params[[1]] + params[[2]]/betas, values]
+    |>
+  ];
+
+fitProportional[values_List] :=
+  Module[{model, slope},
+    model =
+      LinearModelFit[
+        Transpose[{1/betas, values}], x, x,
+        IncludeConstantBasis -> False
+      ];
+    slope = First@Flatten@{model[\"BestFitParameters\"]};
+    <|
+      \"Intercept\" -> 0.,
+      \"Slope\" -> slope,
+      \"RelRMS\" -> relRMS[slope/betas, values]
+    |>
+  ];
+
+regressionResults = <|
+  \"SRC\" -> <|
+    \"Affine\" -> fitAffine[aSrc],
+    \"Proportional\" -> fitProportional[aSrc]
+  |>,
+  \"SC\" -> <|
+    \"Affine\" -> fitAffine[aSc],
+    \"Proportional\" -> fitProportional[aSc]
+  |>
+|>;
+
+(* Dimensionless prefactors kappa = 6 Pi^2 alpha (1 - alpha) a(alpha);
+   data are sorted by alpha, so First and Last are alpha = 0.15 and 0.50. *)
+kappaSrc = N[6 Pi^2 betas aSrc];
+kappaSc = N[6 Pi^2 betas aSc];
+kappaDrift = {
+  (First[kappaSrc] - Last[kappaSrc])/First[kappaSrc],
+  (First[kappaSc] - Last[kappaSc])/First[kappaSc]
+};
+ratioScSrc = aSc/aSrc;
+
+(* Theorem 4.1 gives 16 n^2/beta; the fitted means are a(alpha) n^2. *)
+boundRatioSrc = 16/(aSrc betas);
+boundRatioSc = 16/(aSc betas);
+logTermShare = N[(Log[4] + 9 Exp[-3] + 180)/12];
+
+Print[\"Table 4.3 regressions: \", regressionResults];
+Print[\"Mean kappa (SRC, SC): \", Mean[kappaSrc], \", \", Mean[kappaSc]];
+Print[
+  \"kappa drift from alpha = 0.15 to 0.50, percent (SRC, SC): \",
+  100 kappaDrift
+];
+Print[\"Range of a_sc/a_src: \", MinMax[ratioScSrc]];
+Print[\"Theorem 4.1 bound / observed mean, SC: \", MinMax[boundRatioSc]];
+Print[\"Theorem 4.1 bound / observed mean, SRC: \", MinMax[boundRatioSrc]];
+Print[\"Part of the constant 16 from the logarithmic term: \", logTermShare];
+
+fmt[value_?NumericQ, digits_Integer] :=
+  ToString[
+    NumberForm[
+      N[value],
+      {12, digits},
+      NumberPadding -> {\"\", \"0\"},
+      NumberPoint -> \".\",
+      ExponentFunction -> (Null &)
+    ],
+    OutputForm
+  ];
+
+pct[value_?NumericQ, digits_Integer] :=
+  fmt[100 value, digits] <> \"\\\\%\";
+
+affineRows[metric_String] :=
+  Module[{r = regressionResults[metric, \"Affine\"]},
+    {
+      metric <> \" & Affine & $\" <> fmt[r[\"Intercept\"], 5] <>
+        \"$ & $\" <> fmt[r[\"Slope\"], 5] <>
+        \"$ & $\" <> pct[r[\"RelRMS\"], 3] <> \"$ \\\\\\\\\",
+      \"[-1mm]\",
+      \"& & $(\" <> fmt[r[\"InterceptSE\"], 6] <>
+        \")$ & $(\" <> fmt[r[\"SlopeSE\"], 6] <> \")$ & \\\\\\\\\",
+      \"[1mm]\"
+    }
+  ];
+
+proportionalRow[metric_String] :=
+  Module[{r = regressionResults[metric, \"Proportional\"]},
+    metric <> \" & Proportional & $0$ fixed & $\" <>
+      fmt[r[\"Slope\"], 5] <> \"$ & $\" <> pct[r[\"RelRMS\"], 1] <> \"$ \
+\\\\\\\\\"
+  ];
+
+table43Text =
+  StringRiffle[
+    Join[
+      {
+        \"\\\\begin{table}[htbp]\",
+        \"\\\\centering\",
+        \"\\\\caption{Comparison of affine and constrained proportional \
+regressions\",
+        \"of the fitted quadratic coefficients against\",
+        \"$1/[\\\\alpha(1-\\\\alpha)]$. Each model is fitted to eight \
+coefficient\",
+        \"estimates, one for each sampled value of $\\\\alpha$. Parenthesized\
+\",
+        \"quantities in the affine rows are residual-based ordinary \
+least-squares\",
+        \"standard errors. The column $\\\\varepsilon^{\\\\mathrm{fit}}$ \
+gives the relative\",
+        \"root-mean-square deviation of the eight coefficients from each \
+model.}\",
+        \"\\\\label{tab:coefficient-regression-results}\",
+        \"\\\\begin{tabular}{llccc}\",
+        \"\\\\toprule\",
+        \"Metric & Model & Intercept & Slope & \
+$\\\\varepsilon^{\\\\mathrm{fit}}$ \\\\\\\\\",
+        \"\\\\midrule\"
+      },
+      affineRows[\"SRC\"],
+      {proportionalRow[\"SRC\"], \"[1mm]\"},
+      affineRows[\"SC\"],
+      {proportionalRow[\"SC\"]},
+      {
+        \"\\\\bottomrule\",
+        \"\\\\end{tabular}\",
+        \"\\\\end{table}\"
+      }
+    ],
+    FromCharacterCode[10]
+  ];
+
+table44Text =
+  StringRiffle[
+    Join[
+      {
+        \"\\\\begin{table}[htbp]\",
+        \"\\\\centering\",
+        \"\\\\caption{Dimensionless empirical prefactors computed from the \
+fitted\",
+        \"quadratic coefficients. The displayed values are point estimates.}\",
+        \"\\\\label{tab:empirical-spectral-prefactors}\",
+        \"\\\\begin{tabular}{ccc}\",
+        \"\\\\toprule\",
+        \"$\\\\alpha$ & $\\\\kappa_{\\\\mathrm{src}}(\\\\alpha)$ & \
+$\\\\kappa_{\\\\mathrm{sc}}(\\\\alpha)$ \\\\\\\\\",
+        \"\\\\midrule\"
+      },
+      MapThread[
+        fmt[#1, 2] <> \" & \" <> fmt[#2, 3] <> \" & \" <> fmt[#3, 3] <> \" \\\
+\\\\\\\" &,
+        {alphas, kappaSrc, kappaSc}
+      ],
+      {
+        \"\\\\bottomrule\",
+        \"\\\\end{tabular}\",
+        \"\\\\end{table}\"
+      }
+    ],
+    FromCharacterCode[10]
+  ];
+
+Print[table43Text];
+Print[table44Text];
+
+table43Path =
+  FileNameJoin[{tablesDirectory, \
+\"convexification-coefficient-regression-table.tex\"}];
+table44Path =
+  FileNameJoin[{tablesDirectory, \"empirical-spectral-prefactors-table.tex\"}];
+regressionCSVPathRevised =
+  FileNameJoin[{dataDirectory, \
+\"convexification-coefficient-regression-results.csv\"}];
+prefactorCSVPathRevised =
+  FileNameJoin[{dataDirectory, \"empirical-spectral-prefactors.csv\"}];
+
+Export[table43Path, table43Text, \"Text\"];
+Export[table44Path, table44Text, \"Text\"];
+
+Export[
+  regressionCSVPathRevised,
+  Prepend[
+    Flatten[
+      Table[
+        With[{r = regressionResults[metric, model]},
+          {
+            metric,
+            model,
+            r[\"Intercept\"],
+            r[\"Slope\"],
+            Lookup[r, \"InterceptSE\", \"\"],
+            Lookup[r, \"SlopeSE\", \"\"],
+            r[\"RelRMS\"]
+          }
+        ],
+        {metric, {\"SRC\", \"SC\"}},
+        {model, {\"Affine\", \"Proportional\"}}
+      ],
+      1
+    ],
+    {\"Metric\", \"Model\", \"Intercept\", \"Slope\", \"InterceptSE\", \
+\"SlopeSE\", \"RelRMS\"}
+  ],
+  \"CSV\"
+];
+
+Export[
+  prefactorCSVPathRevised,
+  Prepend[
+    Transpose[
+      {
+        alphas,
+        betas aSrc,
+        betas aSc,
+        kappaSrc,
+        kappaSc,
+        ratioScSrc,
+        boundRatioSrc,
+        boundRatioSc
+      }
+    ],
+    {
+      \"Alpha\", \"BetaSRC\", \"BetaSC\", \"KappaSRC\", \"KappaSC\",
+      \"RatioScSrc\", \"BoundRatioSRC\", \"BoundRatioSC\"
+    }
+  ],
+  \"CSV\"
+];
+
+Scan[
+  Print[FileExistsQ[#], \"  \", #] &,
+  {table43Path, table44Path, regressionCSVPathRevised, prefactorCSVPathRevised}
+];\
+\>", "Input",
+ CellLabel->
+  "In[158]:=",ExpressionUUID->"c30eff98-f328-45e5-b79e-487c36fda0c7"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"Table 4.3 regressions: \"\>", "\[InvisibleSpace]", 
+   RowBox[{"\[LeftAssociation]", 
+    RowBox[{
+     RowBox[{"\<\"SRC\"\>", "\[Rule]", 
+      RowBox[{"\[LeftAssociation]", 
+       RowBox[{
+        RowBox[{"\<\"Affine\"\>", "\[Rule]", 
+         RowBox[{"\[LeftAssociation]", 
+          RowBox[{
+           RowBox[{"\<\"Intercept\"\>", "\[Rule]", 
+            RowBox[{"-", "0.0069669924343277005`"}]}], ",", 
+           RowBox[{"\<\"Slope\"\>", "\[Rule]", "0.03274284247765542`"}], ",", 
+           
+           
+           RowBox[{"\<\"InterceptSE\"\>", "\[Rule]", 
+            "9.243737584731425`*^-6"}], ",", 
+           RowBox[{"\<\"SlopeSE\"\>", "\[Rule]", "1.7598948276823927`*^-6"}], 
+           ",", 
+           RowBox[{"\<\"RelRMS\"\>", "\[Rule]", "0.00003492751959587181`"}]}],
+           "\[RightAssociation]"}]}], ",", 
+        RowBox[{"\<\"Proportional\"\>", "\[Rule]", 
+         RowBox[{"\[LeftAssociation]", 
+          RowBox[{
+           RowBox[{"\<\"Intercept\"\>", "\[Rule]", "0.`"}], ",", 
+           RowBox[{"\<\"Slope\"\>", "\[Rule]", "0.03145519063078637`"}], ",", 
+           
+           RowBox[{"\<\"RelRMS\"\>", "\[Rule]", "0.01045972538245027`"}]}], 
+          "\[RightAssociation]"}]}]}], "\[RightAssociation]"}]}], ",", 
+     RowBox[{"\<\"SC\"\>", "\[Rule]", 
+      RowBox[{"\[LeftAssociation]", 
+       RowBox[{
+        RowBox[{"\<\"Affine\"\>", "\[Rule]", 
+         RowBox[{"\[LeftAssociation]", 
+          RowBox[{
+           RowBox[{"\<\"Intercept\"\>", "\[Rule]", 
+            RowBox[{"-", "0.009236907893797353`"}]}], ",", 
+           RowBox[{"\<\"Slope\"\>", "\[Rule]", "0.044009194252718396`"}], ",", 
+           
+           RowBox[{"\<\"InterceptSE\"\>", "\[Rule]", 
+            "8.019976674191296`*^-6"}], ",", 
+           RowBox[{"\<\"SlopeSE\"\>", "\[Rule]", "1.5269056848126426`*^-6"}], 
+           ",", 
+           RowBox[{"\<\"RelRMS\"\>", "\[Rule]", "0.00002729746206280188`"}]}],
+           "\[RightAssociation]"}]}], ",", 
+        RowBox[{"\<\"Proportional\"\>", "\[Rule]", 
+         RowBox[{"\[LeftAssociation]", 
+          RowBox[{
+           RowBox[{"\<\"Intercept\"\>", "\[Rule]", "0.`"}], ",", 
+           RowBox[{"\<\"Slope\"\>", "\[Rule]", "0.042302012621487695`"}], ",", 
+           RowBox[{"\<\"RelRMS\"\>", "\[Rule]", "0.010317340829599304`"}]}], 
+          "\[RightAssociation]"}]}]}], "\[RightAssociation]"}]}]}], 
+    "\[RightAssociation]"}]}],
+  SequenceForm[
+  "Table 4.3 regressions: ", <|
+   "SRC" -> <|
+     "Affine" -> <|
+       "Intercept" -> -0.0069669924343277005`, "Slope" -> 0.03274284247765542,
+         "InterceptSE" -> 9.243737584731425*^-6, "SlopeSE" -> 
+        1.7598948276823927`*^-6, "RelRMS" -> 0.00003492751959587181|>, 
+      "Proportional" -> <|
+       "Intercept" -> 0., "Slope" -> 0.03145519063078637, "RelRMS" -> 
+        0.01045972538245027|>|>, 
+    "SC" -> <|"Affine" -> <|
+       "Intercept" -> -0.009236907893797353, "Slope" -> 0.044009194252718396`,
+         "InterceptSE" -> 8.019976674191296*^-6, "SlopeSE" -> 
+        1.5269056848126426`*^-6, "RelRMS" -> 0.00002729746206280188|>, 
+      "Proportional" -> <|
+       "Intercept" -> 0., "Slope" -> 0.042302012621487695`, "RelRMS" -> 
+        0.010317340829599304`|>|>|>],
+  Editable->False]], "Print",
+ CellChangeTimes->{
+  4.005087451738603*^9, {4.00508935188592*^9, 4.005089377562546*^9}, 
+   4.005137825010178*^9, 4.0051383134848757`*^9, 4.005139621205265*^9},
+ CellLabel->
+  "During evaluation of \
+In[158]:=",ExpressionUUID->"ba9e4d99-a288-4d33-aab4-cc75baf253eb"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"Mean kappa (SRC, SC): \"\>", "\[InvisibleSpace]", 
+   "1.85386183074071`", "\[InvisibleSpace]", "\<\", \"\>", "\[InvisibleSpace]",
+    "2.4933028098720222`"}],
+  SequenceForm[
+  "Mean kappa (SRC, SC): ", 1.85386183074071, ", ", 2.4933028098720222`],
+  Editable->False]], "Print",
+ CellChangeTimes->{
+  4.005087451738603*^9, {4.00508935188592*^9, 4.005089377562546*^9}, 
+   4.005137825010178*^9, 4.0051383134848757`*^9, 4.0051396212064323`*^9},
+ CellLabel->
+  "During evaluation of \
+In[158]:=",ExpressionUUID->"2a1779b7-ae97-4363-8ab9-5b13fa6a9f63"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"kappa drift from alpha = 0.15 to 0.50, percent (SRC, SC): \
+\"\>", "\[InvisibleSpace]", 
+   RowBox[{"{", 
+    RowBox[{"2.682419744447683`", ",", "2.6474916271612843`"}], "}"}]}],
+  SequenceForm[
+  "kappa drift from alpha = 0.15 to 0.50, percent (SRC, SC): ", {
+   2.682419744447683, 2.6474916271612843`}],
+  Editable->False]], "Print",
+ CellChangeTimes->{
+  4.005087451738603*^9, {4.00508935188592*^9, 4.005089377562546*^9}, 
+   4.005137825010178*^9, 4.0051383134848757`*^9, 4.0051396212068872`*^9},
+ CellLabel->
+  "During evaluation of \
+In[158]:=",ExpressionUUID->"ff24626c-165a-4bdb-a8c1-752721f6d3ac"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"Range of a_sc/a_src: \"\>", "\[InvisibleSpace]", 
+   RowBox[{"{", 
+    RowBox[{"1.3445791523408885`", ",", "1.345094472105196`"}], "}"}]}],
+  SequenceForm[
+  "Range of a_sc/a_src: ", {1.3445791523408885`, 1.345094472105196}],
+  Editable->False]], "Print",
+ CellChangeTimes->{
+  4.005087451738603*^9, {4.00508935188592*^9, 4.005089377562546*^9}, 
+   4.005137825010178*^9, 4.0051383134848757`*^9, 4.00513962120717*^9},
+ CellLabel->
+  "During evaluation of \
+In[158]:=",ExpressionUUID->"8185a781-a44c-4114-8393-ec52b04c30eb"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"Theorem 4.1 bound / observed mean, SC: \"\>", "\[InvisibleSpace]", 
+   RowBox[{"{", 
+    RowBox[{"373.5594395230907`", ",", "383.71835073056377`"}], "}"}]}],
+  SequenceForm[
+  "Theorem 4.1 bound / observed mean, SC: ", {373.5594395230907, 
+   383.71835073056377`}],
+  Editable->False]], "Print",
+ CellChangeTimes->{
+  4.005087451738603*^9, {4.00508935188592*^9, 4.005089377562546*^9}, 
+   4.005137825010178*^9, 4.0051383134848757`*^9, 4.005139621207456*^9},
+ CellLabel->
+  "During evaluation of \
+In[158]:=",ExpressionUUID->"ceb72e44-2478-4d43-976a-f5eda27579ea"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"Theorem 4.1 bound / observed mean, SRC: \"\>", "\[InvisibleSpace]", 
+   RowBox[{"{", 
+    RowBox[{"502.2802345428948`", ",", "516.1248699607261`"}], "}"}]}],
+  SequenceForm[
+  "Theorem 4.1 bound / observed mean, SRC: ", {502.2802345428948, 
+   516.1248699607261}],
+  Editable->False]], "Print",
+ CellChangeTimes->{
+  4.005087451738603*^9, {4.00508935188592*^9, 4.005089377562546*^9}, 
+   4.005137825010178*^9, 4.0051383134848757`*^9, 4.0051396212077503`*^9},
+ CellLabel->
+  "During evaluation of \
+In[158]:=",ExpressionUUID->"242fe5db-248a-4116-a8ef-e5229b510362"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"Part of the constant 16 from the logarithmic term: \"\>", "\[InvisibleSpace]",
+    "15.152864831369222`"}],
+  SequenceForm[
+  "Part of the constant 16 from the logarithmic term: ", 15.152864831369222`],
+  
+  Editable->False]], "Print",
+ CellChangeTimes->{
+  4.005087451738603*^9, {4.00508935188592*^9, 4.005089377562546*^9}, 
+   4.005137825010178*^9, 4.0051383134848757`*^9, 4.005139621208029*^9},
+ CellLabel->
+  "During evaluation of \
+In[158]:=",ExpressionUUID->"143290a0-e3d6-400f-83a6-02146598ac59"],
+
+Cell[BoxData["\<\"\\\\begin{table}[htbp]\\n\\\\centering\\n\\\\caption{\
+Comparison of affine and constrained proportional regressions\\nof the fitted \
+quadratic coefficients against\\n$1/[\\\\alpha(1-\\\\alpha)]$. Each model is \
+fitted to eight coefficient\\nestimates, one for each sampled value of \
+$\\\\alpha$. Parenthesized\\nquantities in the affine rows are residual-based \
+ordinary least-squares\\nstandard errors. The column \
+$\\\\varepsilon^{\\\\mathrm{fit}}$ gives the relative\\nroot-mean-square \
+deviation of the eight coefficients from each \
+model.}\\n\\\\label{tab:coefficient-regression-results}\\n\\\\begin{tabular}{\
+llccc}\\n\\\\toprule\\nMetric & Model & Intercept & Slope & $\\\\varepsilon^{\
+\\\\mathrm{fit}}$ \\\\\\\\\\n\\\\midrule\\nSRC & Affine & $-0.00697$ & \
+$0.03274$ & $0.003\\\\%$ \\\\\\\\\\n[-1mm]\\n& & $(0.000009)$ & $(0.000002)$ \
+& \\\\\\\\\\n[1mm]\\nSRC & Proportional & $0$ fixed & $0.03146$ & $1.0\\\\%$ \
+\\\\\\\\\\n[1mm]\\nSC & Affine & $-0.00924$ & $0.04401$ & $0.003\\\\%$ \\\\\\\
+\\\\n[-1mm]\\n& & $(0.000008)$ & $(0.000002)$ & \\\\\\\\\\n[1mm]\\nSC & \
+Proportional & $0$ fixed & $0.04230$ & $1.0\\\\%$ \
+\\\\\\\\\\n\\\\bottomrule\\n\\\\end{tabular}\\n\\\\end{table}\"\>"], "Print",
+ CellChangeTimes->{
+  4.005087451738603*^9, {4.00508935188592*^9, 4.005089377562546*^9}, 
+   4.005137825010178*^9, 4.0051383134848757`*^9, 4.0051396212083187`*^9},
+ CellLabel->
+  "During evaluation of \
+In[158]:=",ExpressionUUID->"41bd2600-4382-443f-a332-fa2ab89d666f"],
+
+Cell[BoxData["\<\"\\\\begin{table}[htbp]\\n\\\\centering\\n\\\\caption{\
+Dimensionless empirical prefactors computed from the fitted\\nquadratic \
+coefficients. The displayed values are point \
+estimates.}\\n\\\\label{tab:empirical-spectral-prefactors}\\n\\\\begin{\
+tabular}{ccc}\\n\\\\toprule\\n$\\\\alpha$ & \
+$\\\\kappa_{\\\\mathrm{src}}(\\\\alpha)$ & \
+$\\\\kappa_{\\\\mathrm{sc}}(\\\\alpha)$ \\\\\\\\\\n\\\\midrule\\n0.15 & 1.886 \
+& 2.536 \\\\\\\\\\n0.20 & 1.873 & 2.519 \\\\\\\\\\n0.25 & 1.861 & 2.504 \
+\\\\\\\\\\n0.30 & 1.852 & 2.491 \\\\\\\\\\n0.35 & 1.845 & 2.482 \
+\\\\\\\\\\n0.40 & 1.840 & 2.475 \\\\\\\\\\n0.45 & 1.837 & 2.471 \
+\\\\\\\\\\n0.50 & 1.836 & 2.469 \
+\\\\\\\\\\n\\\\bottomrule\\n\\\\end{tabular}\\n\\\\end{table}\"\>"], "Print",
+ CellChangeTimes->{
+  4.005087451738603*^9, {4.00508935188592*^9, 4.005089377562546*^9}, 
+   4.005137825010178*^9, 4.0051383134848757`*^9, 4.0051396212089567`*^9},
+ CellLabel->
+  "During evaluation of \
+In[158]:=",ExpressionUUID->"cc8e5074-96b3-44a2-a94a-b45fc3466000"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{1200, 858},
+WindowMargins->{{Automatic, 0}, {Automatic, 0}},
+WindowTitle->"empirical-prefactor-analysis.nb",
+Visible->False,
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"010ee30b-d1ce-4543-87e0-3c9d4bd895cb"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "CanonicalHeader"->{
+  Cell[621, 23, 114, 2, 70, "Title",ExpressionUUID->"da1aa6f8-2868-4044-a33c-cd2d4c8ec31d",
+   CellTags->"CanonicalHeader"],
+  Cell[738, 27, 136, 2, 70, "Subtitle",ExpressionUUID->"627e2477-f709-4a22-af0c-42c92eb604c9",
+   CellTags->"CanonicalHeader"],
+  Cell[899, 33, 114, 2, 70, "Section",ExpressionUUID->"ea420604-9ed6-4c2b-b143-ee1fde26200f",
+   CellTags->"CanonicalHeader"],
+  Cell[1016, 37, 276, 6, 70, "Text",ExpressionUUID->"7e153965-9230-4881-b709-bf2cedf7f292",
+   CellTags->"CanonicalHeader"],
+  Cell[1329, 48, 113, 2, 70, "Section",ExpressionUUID->"f3c935bd-0e78-4443-92ae-fb6e8559f814",
+   CellTags->"CanonicalHeader"],
+  Cell[1445, 52, 299, 6, 70, "Text",ExpressionUUID->"a23e8008-662a-4e12-8c89-567af1257b49",
+   CellTags->"CanonicalHeader"],
+  Cell[1781, 63, 114, 2, 70, "Section",ExpressionUUID->"1360c1d8-a40d-40fa-abd7-bcfd10edb211",
+   CellTags->"CanonicalHeader"],
+  Cell[1898, 67, 487, 10, 70, "Text",ExpressionUUID->"cd3b9226-9c81-4d8e-9b58-43b2b11a71fe",
+   CellTags->"CanonicalHeader"],
+  Cell[2422, 82, 121, 2, 70, "Section",ExpressionUUID->"0e175bac-18f3-4ad0-8e78-d4ed429c16d6",
+   CellTags->"CanonicalHeader"],
+  Cell[2546, 86, 1224, 70, 70, "Input",ExpressionUUID->"4ee9755d-ca2d-43a4-8df7-f504c430b01c",
+   InitializationCell->True,
+   CellTags->"CanonicalHeader"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"CanonicalHeader", 28108, 953}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[621, 23, 114, 2, 70, "Title",ExpressionUUID->"da1aa6f8-2868-4044-a33c-cd2d4c8ec31d",
+ CellTags->"CanonicalHeader"],
+Cell[738, 27, 136, 2, 70, "Subtitle",ExpressionUUID->"627e2477-f709-4a22-af0c-42c92eb604c9",
+ CellTags->"CanonicalHeader"],
+Cell[CellGroupData[{
+Cell[899, 33, 114, 2, 70, "Section",ExpressionUUID->"ea420604-9ed6-4c2b-b143-ee1fde26200f",
+ CellTags->"CanonicalHeader"],
+Cell[1016, 37, 276, 6, 70, "Text",ExpressionUUID->"7e153965-9230-4881-b709-bf2cedf7f292",
+ CellTags->"CanonicalHeader"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[1329, 48, 113, 2, 70, "Section",ExpressionUUID->"f3c935bd-0e78-4443-92ae-fb6e8559f814",
+ CellTags->"CanonicalHeader"],
+Cell[1445, 52, 299, 6, 70, "Text",ExpressionUUID->"a23e8008-662a-4e12-8c89-567af1257b49",
+ CellTags->"CanonicalHeader"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[1781, 63, 114, 2, 70, "Section",ExpressionUUID->"1360c1d8-a40d-40fa-abd7-bcfd10edb211",
+ CellTags->"CanonicalHeader"],
+Cell[1898, 67, 487, 10, 70, "Text",ExpressionUUID->"cd3b9226-9c81-4d8e-9b58-43b2b11a71fe",
+ CellTags->"CanonicalHeader"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[2422, 82, 121, 2, 70, "Section",ExpressionUUID->"0e175bac-18f3-4ad0-8e78-d4ed429c16d6",
+ CellTags->"CanonicalHeader"],
+Cell[2546, 86, 1224, 70, 70, "Input",ExpressionUUID->"4ee9755d-ca2d-43a4-8df7-f504c430b01c",
+ InitializationCell->True,
+ CellTags->"CanonicalHeader"],
+Cell[3773, 158, 5758, 278, 70, "Input",ExpressionUUID->"01de8f9a-9e15-47b1-99e2-6beac531b128"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[9568, 441, 107, 0, 70, "Section",ExpressionUUID->"f3fdbafb-2b7d-4a0b-9ee2-a0d161cbb557"],
+Cell[9678, 443, 431, 0, 70, "Text",ExpressionUUID->"3200117f-a37f-4508-bf5c-6a9369600e40"],
+Cell[CellGroupData[{
+Cell[10134, 447, 7772, 269, 70, "Input",ExpressionUUID->"c30eff98-f328-45e5-b79e-487c36fda0c7"],
+Cell[CellGroupData[{
+Cell[17931, 720, 3560, 77, 70, "Print",ExpressionUUID->"ba9e4d99-a288-4d33-aab4-cc75baf253eb"],
+Cell[21494, 799, 598, 13, 70, "Print",ExpressionUUID->"2a1779b7-ae97-4363-8ab9-5b13fa6a9f63"],
+Cell[22095, 814, 654, 15, 70, "Print",ExpressionUUID->"ff24626c-165a-4bdb-a8c1-752721f6d3ac"],
+Cell[22752, 831, 571, 13, 70, "Print",ExpressionUUID->"8185a781-a44c-4114-8393-ec52b04c30eb"],
+Cell[23326, 846, 612, 14, 70, "Print",ExpressionUUID->"ceb72e44-2478-4d43-976a-f5eda27579ea"],
+Cell[23941, 862, 613, 14, 70, "Print",ExpressionUUID->"242fe5db-248a-4116-a8ef-e5229b510362"],
+Cell[24557, 878, 552, 13, 70, "Print",ExpressionUUID->"143290a0-e3d6-400f-83a6-02146598ac59"],
+Cell[25112, 893, 1504, 22, 70, "Print",ExpressionUUID->"41bd2600-4382-443f-a332-fa2ab89d666f"],
+Cell[26619, 917, 1025, 17, 70, "Print",ExpressionUUID->"cc8e5074-96b3-44a2-a94a-b45fc3466000"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+

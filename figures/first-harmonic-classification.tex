@@ -1,0 +1,44 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth]
+  \begin{scope}[shift={(0,0)}]
+    \node[draw, rounded corners, fill=blue!5, minimum width=4.45cm,
+      minimum height=4.90cm] at (0,0) {};
+    \node[align=center, font=\small\bfseries] at (0,2.10) {mixed, noncircular};
+    \node[align=center, font=\scriptsize] at (0,1.55)
+      {$c_1c_{n-1}\ne0$\\$|c_1|\ne|c_{n-1}|$};
+    \draw[gray!60,->] (-1.35,0)--(1.35,0);
+    \draw[gray!60,->] (0,-0.62)--(0,0.96);
+    \draw[blue!70!black, thick, rotate=23] (0,0) ellipse (1.13 and 0.62);
+    \node[blue!70!black, align=center, font=\small] at (0,-1.30)
+      {noncircular ellipse\\real rank $2$};
+  \end{scope}
+  \begin{scope}[shift={(4.85,0)}]
+    \node[draw, rounded corners, fill=green!5, minimum width=4.45cm,
+      minimum height=4.90cm] at (0,0) {};
+    \node[align=center, font=\small\bfseries] at (0,2.10) {pure mode};
+    \node[align=center, font=\scriptsize] at (0,1.55)
+      {exactly one of $c_1,c_{n-1}$ is zero\\$c_1\ne0=c_{n-1}$ or $c_1=0\ne c_{n-1}$};
+    \draw[gray!60,->] (-1.12,0)--(1.12,0);
+    \draw[gray!60,->] (0,-0.62)--(0,0.96);
+    \draw[green!50!black, thick] (0,0) circle (0.78);
+    \node[green!50!black, align=center, font=\small] at (0,-1.30)
+      {circle\\real rank $2$};
+  \end{scope}
+  \begin{scope}[shift={(9.70,0)}]
+    \node[draw, rounded corners, fill=orange!7, minimum width=4.45cm,
+      minimum height=4.90cm] at (0,0) {};
+    \node[align=center, font=\small\bfseries] at (0,2.10) {degenerate};
+    \node[align=center, font=\scriptsize] at (0,1.55)
+      {$|c_1|=|c_{n-1}|>0$};
+    \draw[gray!60,->] (-1.35,0)--(1.35,0);
+    \draw[gray!60,->] (0,-0.62)--(0,0.96);
+    \draw[orange!80!black, very thick] (-1.18,0)--(1.18,0);
+    \fill[orange!80!black] (-1.18,0) circle (1.8pt) (1.18,0) circle (1.8pt);
+    \node[orange!80!black, align=center, font=\small] at (0,-1.30)
+      {line segment\\real rank $1$};
+  \end{scope}
+\end{tikzpicture}
+\caption[Classification of first-harmonic limit shapes]{The three mutually exclusive first-harmonic cases. The coefficient conditions determine the geometric locus of the first-harmonic curve: a noncircular ellipse in the mixed case, a circle in the pure-mode case, and a line segment in the degenerate case. The pair-aligned convergence theorem applies to the mixed and pure-mode cases, but not to the degenerate one.}
+\label{fig:first-harmonic-classification}
+\end{figure}

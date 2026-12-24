@@ -1,0 +1,22 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.5cm},
+  width=0.43\textwidth, height=0.36\textwidth,
+  xlabel={$\alpha$}, ylabel={$n$},
+  xmin=0.12, xmax=0.53, ymin=3.5, ymax=24.5,
+  xtick={0.15,0.25,0.35,0.45,0.50}, ytick={4,8,12,16,20,24},
+  grid=both, grid style={gray!15},
+]
+\nextgroupplot[title={SRC}]
+\addplot+[only marks,mark=*,mark size=1.7pt,blue!70!black] table [x index=0,y index=1,col sep=comma,header=true]
+  {data/convexification-means-n4-24-k4096.csv};
+\nextgroupplot[title={SC}]
+\addplot+[only marks,mark=*,mark size=1.7pt,orange!80!black] table [x index=0,y index=1,col sep=comma,header=true]
+  {data/convexification-means-n4-24-k4096.csv};
+\end{groupplot}
+\end{tikzpicture}
+\caption[Convexification-time parameter diagram]{Parameter diagrams for the empirical strict-radial-convexification (SRC) and strict-convexification (SC) calculations. Each point is one $(\alpha,n)$ pair in the high-replication dataset; the figure makes the joint parameter grid explicit and complements the one-dimensional mean-time plots in this chapter.}
+\label{fig:convexification-phase-diagram}
+\end{figure}

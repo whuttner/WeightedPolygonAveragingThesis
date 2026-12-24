@@ -1,0 +1,23 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm and 16mm, every node/.style={font=\small},
+  stage/.style={draw=black!65, rounded corners=2pt, align=center,
+    minimum width=2.65cm, minimum height=1.05cm, fill=blue!5},
+  arrow/.style={-{Stealth[length=2mm]}, thick, black!70}]
+  \node[stage] (poly) {centered polygon\\$\vec p$};
+  \node[stage, right=of poly] (fourier) {Fourier\\decomposition};
+  \node[stage, right=of fourier, fill=orange!10] (dominant) {dominant pair\\$E_{\pm1}$};
+  \node[stage, right=of dominant, fill=green!10] (limit) {normalized\\polygonal limit};
+  \draw[arrow] (poly) -- node[midway, above=6mm] {diagonalize} (fourier);
+  \draw[arrow] (fourier) -- node[midway, above=6mm, align=center, text width=2.0cm]
+    {spectral\\separation} (dominant);
+  \draw[arrow] (dominant) -- node[midway, above=6mm, align=center, text width=2.0cm]
+    {normalize\\and iterate} (limit);
+  \node[below=5mm of fourier, align=center, text width=3.2cm]
+    {centroid mode is removed; higher modes decay faster};
+  \node[below=5mm of dominant, align=center, text width=3.2cm]
+    {$E_{\pm1}$ consists of real-linear images of the regular $n$-gon};
+\end{tikzpicture}
+\caption[Overview of the spectral-geometric mechanism]{The main mechanism. Writing the polygon in the discrete Fourier basis separates the centroid, which never moves, from the nonconstant modes, which decay at different rates. The two slowest modes span the subspace $E_{\pm1}$ of real-linear images of the regular $n$-gon. After rescaling, the polygon approaches such a shape, typically one whose vertices lie on an ellipse; without rescaling, it shrinks toward its centroid.}
+\label{fig:thesis-overview}
+\end{figure}

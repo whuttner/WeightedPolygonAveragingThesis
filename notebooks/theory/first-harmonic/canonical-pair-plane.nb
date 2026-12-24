@@ -1,0 +1,3012 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 14.3' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[    134666,       3068]
+NotebookOptionsPosition[    122100,       2836]
+NotebookOutlinePosition[    124420,       2887]
+CellTagsIndexPosition[    124340,       2882]
+WindowTitle->canonical-pair-plane.nb
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Chapter 3", "Title",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"23d1da86-f815-4e6c-9721-87da1b2ff210"],
+
+Cell["Canonical Pair Plane", "Subtitle",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"5a676d58-4e34-463b-973b-cfed9569b096"],
+
+Cell[CellGroupData[{
+
+Cell["Purpose", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"cf71c4a1-70c2-429a-a816-d2f4893f8604"],
+
+Cell["\<\
+Constructs canonical coordinates and representatives for nondegenerate \
+first-harmonic pair-plane data and verifies the associated normalization \
+identities.\
+\>", "Text",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"39dd6531-3a7d-401c-9f8a-a440cc185bb0"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Inputs", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"4b082c4a-f023-41ea-b9f8-266667cf205c"],
+
+Cell["\<\
+Pair-plane examples are generated internally from notebook-defined \
+parameters; no external input files are required.\
+\>", "Text",
+ CellChangeTimes->{3.995738379047014*^9},
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"5f686de8-5216-48dc-bf9a-102e23a133ec"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Outputs", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"e4c0609f-2b8a-4c34-8ec3-6cea17ac2f6a"],
+
+Cell["\<\
+Analytic checks and generated figures are retained in the notebook; no files \
+are exported.\
+\>", "Text",
+ CellChangeTimes->{{3.9957381191183767`*^9, 3.99573813541339*^9}},
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"975dd99c-0aaa-4226-8be1-cac8a4369deb"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Initialization", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"a90c231a-5d78-4da7-a851-388297b7a059"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Scan[
+  Function[name,
+    If[
+      NameQ[name],
+      Remove[name]
+    ]
+  ],
+  {
+    \"Global`InitializeThesisProject\",
+    \"Global`FindThesisProjectDirectory\",
+    \"Global`EnsureDirectory\",
+    \"Global`projectDirectory\",
+    \"Global`dataDirectory\",
+    \"Global`figureDirectory\",
+    \"Global`tablesDirectory\",
+    \"Global`packagesDirectory\"
+  }
+];
+
+notebookDirectory =
+  DirectoryName[
+    NotebookFileName[]
+  ];
+
+packageRoot =
+  SelectFirst[
+    NestWhileList[
+      DirectoryName,
+      notebookDirectory,
+      DirectoryName[#] =!= # &
+    ],
+    FileExistsQ[
+      FileNameJoin[
+        {
+          #,
+          \"packages\",
+          \"ThesisInitialization.wl\"
+        }
+      ]
+    ] &,
+    Missing[\"PackageNotFound\"]
+  ];
+
+If[
+  MissingQ[packageRoot],
+  Print[
+    \"Could not locate packages/ThesisInitialization.wl above \",
+    notebookDirectory
+  ];
+  Abort[]
+];
+
+Get[
+  FileNameJoin[
+    {
+      packageRoot,
+      \"packages\",
+      \"ThesisInitialization.wl\"
+    }
+  ]
+];
+
+InitializeThesisProject[
+  notebookDirectory
+];\
+\>", "Input",
+ InitializationCell->True,
+ CellTags->"CanonicalHeader",
+ CellLabel->"In[12]:=",ExpressionUUID->"8e859ce8-5d2c-4379-84e3-a6fe331819de"],
+
+Cell[CellGroupData[{
+
+
+}, Open  ]]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["1. Fourier and pair-plane definitions", "Section",ExpressionUUID->"10db9c37-5c7d-469f-9572-6d732599dfe4"],
+
+Cell["\<\
+ClearAll[
+  (* Fourier and pair-plane functions *)
+  omega,
+  fourierVector,
+  fourierMatrix,
+  fourierCoefficients,
+  fourierSynthesis,
+  centerPolygon,
+  firstHarmonicData,
+  pairPlaneProjection,
+
+  (* Canonical pair-plane functions *)
+  nondegeneratePairPlaneQ,
+  canonicalPairCoordinates,
+  canonicalCoefficients,
+  canonicalPairRepresentative,
+  reconstructPairFromCanonical,
+  scaleFreeCanonicalRepresentative,
+  shapeParameter,
+  similarityTransform,
+  sameCanonicalShapeQ,
+  canonicalBasisCoordinates,
+  canonicalEccentricity,
+
+  (* Visualization and verification functions *)
+  complexPoints,
+  polygonGraphic,
+  verificationReport,
+
+  (* Example data and diagnostics *)
+  nExample,
+  pExample,
+  pPair,
+  coordsExample,
+  canonicalExample,
+  reconstructedPair,
+  reconstructionError,
+  reconstructionQ,
+
+  etaExample,
+  z0Example,
+  pTransformed,
+  shapeInvariantError,
+  shapeInvariantQ,
+
+  coordsTransformed,
+  coordinateComparison,
+  orientationShiftError,
+  scaleFactorError,
+
+  shapeParameters,
+  representativeFamily
+];
+
+omega[n_Integer?Positive] := Exp[2 Pi I/n];
+
+fourierVector[n_Integer?Positive, k_Integer] :=
+  Table[omega[n]^(j k), {j, 0, n - 1}]/Sqrt[n];
+
+fourierMatrix[n_Integer?Positive] :=
+  Transpose@Table[fourierVector[n, k], {k, 0, n - 1}];
+
+fourierCoefficients[p_List] := Module[{F},
+  F = fourierMatrix[Length[p]];
+  ConjugateTranspose[F] . N[p]
+];
+
+fourierSynthesis[c_List] :=
+  fourierMatrix[Length[c]] . c;
+
+centerPolygon[p_List] :=
+  N[p] - Mean[N[p]];
+
+firstHarmonicData[p_List] := Module[{n, c},
+  n = Length[p];
+  c = fourierCoefficients[p];
+  <|
+    \"c1\" -> c[[2]],
+    \"cNMinus1\" -> c[[n]]
+  |>
+];
+
+pairPlaneProjection[p_List] := Module[{n, c, result},
+  n = Length[p];
+  c = fourierCoefficients[p];
+  result = ConstantArray[0, n];
+  result[[2]] = c[[2]];
+  result[[n]] = c[[n]];
+  fourierSynthesis[result]
+];\
+\>", "Input",
+ CellChangeTimes->{
+  3.994364313619602*^9, {3.994364352187211*^9, 3.9943643524416847`*^9}},
+ CellLabel->"In[23]:=",ExpressionUUID->"676db42c-bbc2-450d-a692-6dc63087fecf"],
+
+Cell["\<\
+nExample = 12;
+SeedRandom[5151];
+pExample = RandomReal[{-1, 1}, nExample] + I RandomReal[{-1, 1}, nExample];
+pExample = centerPolygon[pExample];
+pPair = pairPlaneProjection[pExample];\
+\>", "Input",
+ CellLabel->"In[40]:=",ExpressionUUID->"465aeee2-3cae-4edb-9290-34be4ae7410b"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["2. Nondegenerate pair-plane data", "Section",ExpressionUUID->"d1a327b0-285d-4282-895f-6be643bb10e8"],
+
+Cell["For", "Text",ExpressionUUID->"14c51ed5-0ada-437a-b389-d7154b011983"],
+
+Cell[BoxData[
+ FormBox[
+  RowBox[{
+   SubscriptBox["p", 
+    RowBox[{"\[PlusMinus]", "1"}]], "=", 
+   SubscriptBox["c", "1"], 
+   SubscriptBox["\[CurlyPhi]", "1"], "+", 
+   SubscriptBox["c", 
+    RowBox[{"n", "-", "1"}]], 
+   SubscriptBox["\[CurlyPhi]", 
+    RowBox[{"n", "-", "1"}]]}], TraditionalForm]], "DisplayFormula",Expression\
+UUID->"ba238cd0-08f0-47bb-aa44-516203ac2237"],
+
+Cell["nondegeneracy means", "Text",ExpressionUUID->"c212ce5d-9e36-4109-8b57-1b87f8a353aa"],
+
+Cell[BoxData[
+ FormBox[
+  RowBox[{
+   RowBox[{"|", 
+    SubscriptBox["c", "1"], "|"}], "\[NotEqual]", 
+   RowBox[{"|", 
+    SubscriptBox["c", 
+     RowBox[{"n", "-", "1"}]], "|"}]}], TraditionalForm]], "DisplayFormula",Ex\
+pressionUUID->"569fc6fd-d6f6-492e-b0e0-0708deb1a7ff"],
+
+Cell["\<\
+nondegeneratePairPlaneQ[p_List, tol_: 10^-10] := Module[{data},
+  data = firstHarmonicData[p];
+  TrueQ[Abs[Abs[data[\"c1\"]] - Abs[data[\"cNMinus1\"]]] > tol]
+];\
+\>", "Input",
+ CellLabel->"In[45]:=",ExpressionUUID->"cd4e0f28-e9b0-4ceb-9395-b4e802deb4dd"],
+
+Cell[CellGroupData[{
+
+Cell["nondegeneratePairPlaneQ[pExample]", "Input",
+ CellLabel->"In[46]:=",ExpressionUUID->"16350497-4c3e-47e4-862c-bd76e5f12fcb"],
+
+Cell[BoxData["True"], "Output",
+ CellChangeTimes->{3.992805343768108*^9, 3.99394387965038*^9, 
+  3.994364379328145*^9, 3.995979081713859*^9},
+ CellLabel->"Out[46]=",ExpressionUUID->"f28b08c3-c3d0-4397-af88-004955357b09"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["3. Canonical pair-plane coordinates", "Section",ExpressionUUID->"5c827078-7e5b-4bb3-8e75-e62b4edb7da3"],
+
+Cell["\<\
+The canonical data are the ordered semi-axis lengths, the orientation angle, \
+and the phase angle.\
+\>", "Text",ExpressionUUID->"779a8a6d-d850-478f-ae40-2e5e33c41232"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"canonicalPairCoordinates", "[", "p_List", "]"}], ":=", 
+  "\[IndentingNewLine]", 
+  RowBox[{"Module", "[", "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{
+     "data", ",", "\[IndentingNewLine]", "c1", ",", "\[IndentingNewLine]", 
+      "cN", ",", "\[IndentingNewLine]", "r1", ",", "\[IndentingNewLine]", 
+      "rN", ",", "\[IndentingNewLine]", "theta1", ",", "\[IndentingNewLine]", 
+      "thetaN", ",", "\[IndentingNewLine]", "orientationRaw", ",", 
+      "\[IndentingNewLine]", "phaseRaw", ",", "\[IndentingNewLine]", "major", 
+      ",", "\[IndentingNewLine]", "minor"}], "\[IndentingNewLine]", "}"}], ",",
+     "\[IndentingNewLine]", "\[IndentingNewLine]", 
+    RowBox[{
+     RowBox[{"data", "=", 
+      RowBox[{"firstHarmonicData", "[", "p", "]"}]}], ";", 
+     "\[IndentingNewLine]", "\[IndentingNewLine]", 
+     RowBox[{"c1", "=", 
+      RowBox[{"data", "[", "\"\<c1\>\"", "]"}]}], ";", "\[IndentingNewLine]", 
+     
+     RowBox[{"cN", "=", 
+      RowBox[{"data", "[", "\"\<cNMinus1\>\"", "]"}]}], ";", 
+     "\[IndentingNewLine]", "\[IndentingNewLine]", 
+     RowBox[{"r1", "=", 
+      RowBox[{"Abs", "[", "c1", "]"}]}], ";", "\[IndentingNewLine]", 
+     RowBox[{"rN", "=", 
+      RowBox[{"Abs", "[", "cN", "]"}]}], ";", "\[IndentingNewLine]", 
+     "\[IndentingNewLine]", 
+     RowBox[{"theta1", "=", 
+      RowBox[{"Arg", "[", "c1", "]"}]}], ";", "\[IndentingNewLine]", 
+     RowBox[{"thetaN", "=", 
+      RowBox[{"Arg", "[", "cN", "]"}]}], ";", "\[IndentingNewLine]", 
+     "\[IndentingNewLine]", 
+     RowBox[{"orientationRaw", "=", 
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{"theta1", "+", "thetaN"}], ")"}], "/", "2"}]}], ";", 
+     "\[IndentingNewLine]", 
+     RowBox[{"phaseRaw", "=", 
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{"theta1", "-", "thetaN"}], ")"}], "/", "2"}]}], ";", 
+     "\[IndentingNewLine]", "\[IndentingNewLine]", 
+     RowBox[{"major", "=", 
+      RowBox[{"r1", "+", "rN"}]}], ";", "\[IndentingNewLine]", 
+     RowBox[{"minor", "=", 
+      RowBox[{"Abs", "[", 
+       RowBox[{"r1", "-", "rN"}], "]"}]}], ";", "\[IndentingNewLine]", 
+     "\[IndentingNewLine]", 
+     RowBox[{"<|", "\[IndentingNewLine]", 
+      RowBox[{
+       RowBox[{"\"\<c1\>\"", "->", "c1"}], ",", "\[IndentingNewLine]", 
+       RowBox[{"\"\<cNMinus1\>\"", "->", "cN"}], ",", "\[IndentingNewLine]", 
+       RowBox[{"\"\<MajorAxis\>\"", "->", "major"}], ",", 
+       "\[IndentingNewLine]", 
+       RowBox[{"\"\<MinorAxis\>\"", "->", "minor"}], ",", 
+       "\[IndentingNewLine]", 
+       RowBox[{"\"\<AxisRatio\>\"", "->", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"minor", "==", "0"}], ",", "Infinity", ",", 
+          RowBox[{"major", "/", "minor"}]}], "]"}]}], ",", 
+       "\[IndentingNewLine]", "\[IndentingNewLine]", 
+       RowBox[{"\"\<Orientation\>\"", "->", 
+        RowBox[{"Mod", "[", 
+         RowBox[{"orientationRaw", ",", "Pi"}], "]"}]}], ",", 
+       "\[IndentingNewLine]", 
+       RowBox[{"\"\<Phase\>\"", "->", 
+        RowBox[{"Mod", "[", 
+         RowBox[{"phaseRaw", ",", 
+          RowBox[{"2", " ", "Pi"}]}], "]"}]}], ",", "\[IndentingNewLine]", 
+       "\[IndentingNewLine]", 
+       RowBox[{"\"\<OrientationRaw\>\"", "->", "orientationRaw"}], ",", 
+       "\[IndentingNewLine]", 
+       RowBox[{"\"\<PhaseRaw\>\"", "->", "phaseRaw"}], ",", 
+       "\[IndentingNewLine]", "\[IndentingNewLine]", 
+       RowBox[{"\"\<OrientationSign\>\"", "->", 
+        RowBox[{"Sign", "[", 
+         RowBox[{"r1", "-", "rN"}], "]"}]}]}], "\[IndentingNewLine]", 
+      "|>"}]}]}], "\[IndentingNewLine]", "]"}]}]], "Input",
+ CellChangeTimes->{{3.993943742348489*^9, 3.993943830202588*^9}},
+ CellLabel->"In[47]:=",ExpressionUUID->"42c40d4c-5231-4600-bc1c-d097313c510e"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+coordsExample = canonicalPairCoordinates[pExample];
+coordsExample\
+\>", "Input",
+ CellLabel->"In[48]:=",ExpressionUUID->"326dd3a1-cda2-4c6e-ad70-2d146281da1a"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"c1\"\>", "\[Rule]", 
+    RowBox[{
+     RowBox[{"-", "0.3367446118864339`"}], "+", 
+     RowBox[{"1.1495020656791672`", " ", "\[ImaginaryI]"}]}]}], ",", 
+   RowBox[{"\<\"cNMinus1\"\>", "\[Rule]", 
+    RowBox[{"0.23573439211993455`", "\[VeryThinSpace]", "-", 
+     RowBox[{"0.39687542074263504`", " ", "\[ImaginaryI]"}]}]}], ",", 
+   RowBox[{"\<\"MajorAxis\"\>", "\[Rule]", "1.6594180718131273`"}], ",", 
+   RowBox[{"\<\"MinorAxis\"\>", "\[Rule]", "0.7362045467436584`"}], ",", 
+   RowBox[{"\<\"AxisRatio\"\>", "\[Rule]", "2.254017689992515`"}], ",", 
+   RowBox[{"\<\"Orientation\"\>", "\[Rule]", "0.4104764820664081`"}], ",", 
+   RowBox[{"\<\"Phase\"\>", "\[Rule]", "1.4452946485407505`"}], ",", 
+   RowBox[{"\<\"OrientationRaw\"\>", "\[Rule]", "0.4104764820664081`"}], ",", 
+   
+   RowBox[{"\<\"PhaseRaw\"\>", "\[Rule]", "1.4452946485407505`"}], ",", 
+   RowBox[{"\<\"OrientationSign\"\>", "\[Rule]", "1"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{3.992805343781169*^9, 3.99394387966965*^9, 
+  3.994364379334907*^9, 3.99597908172087*^9},
+ CellLabel->"Out[49]=",ExpressionUUID->"01093191-ff8f-4577-a622-926ae8532e1d"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["4. Canonical coefficient representative", "Section",ExpressionUUID->"e56b1425-13c2-40b1-954f-b24d0f72a7b8"],
+
+Cell["\<\
+After removing overall orientation and phase, a nondegenerate pair-plane \
+element may be represented by real coefficients whose sum and difference are \
+the semi-axis lengths.\
+\>", "Text",ExpressionUUID->"e4ee0708-c51f-40de-be86-55e265f406db"],
+
+Cell["\<\
+canonicalCoefficients[p_List] := Module[{coords, a, b, s},
+  coords = canonicalPairCoordinates[p];
+  a = coords[\"MajorAxis\"];
+  b = coords[\"MinorAxis\"];
+  s = coords[\"OrientationSign\"];
+  <|
+    \"c1Canonical\" -> (a + s b)/2,
+    \"cNMinus1Canonical\" -> (a - s b)/2
+  |>
+];\
+\>", "Input",
+ CellLabel->"In[50]:=",ExpressionUUID->"2610c287-d41a-46f6-a981-9ff3318dcf1d"],
+
+Cell[CellGroupData[{
+
+Cell["canonicalCoefficients[pExample]", "Input",
+ CellLabel->"In[51]:=",ExpressionUUID->"1368c0b5-a061-4fb3-9439-23b665b74f67"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"c1Canonical\"\>", "\[Rule]", "1.1978113092783929`"}], ",", 
+   RowBox[{"\<\"cNMinus1Canonical\"\>", "\[Rule]", "0.4616067625347344`"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{3.992805343787652*^9, 3.9939438796851377`*^9, 
+  3.994364379341091*^9, 3.995979081741123*^9},
+ CellLabel->"Out[51]=",ExpressionUUID->"60116d21-b403-4126-a740-8fd35eb425de"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["5. Canonical pair-plane representative", "Section",ExpressionUUID->"c2e364c1-8186-4a71-a275-62bfe4cdfcf8"],
+
+Cell["\<\
+canonicalPairRepresentative[p_List] := Module[{n, coeffs, c},
+  n = Length[p];
+  coeffs = canonicalCoefficients[p];
+  c = ConstantArray[0, n];
+  c[[2]] = coeffs[\"c1Canonical\"];
+  c[[n]] = coeffs[\"cNMinus1Canonical\"];
+  fourierSynthesis[c]
+];\
+\>", "Input",
+ CellLabel->"In[52]:=",ExpressionUUID->"c5a36f5d-644b-4edc-8e38-e78b4f6d6e2e"],
+
+Cell["canonicalExample = canonicalPairRepresentative[pExample];", "Input",
+ CellLabel->"In[53]:=",ExpressionUUID->"2390e511-47a1-453c-b2e3-494573affbe9"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["6. Reconstruction map", "Section",ExpressionUUID->"8bd35efe-0571-48ab-8819-6bd55058c959"],
+
+Cell["\<\
+The original first harmonic is recovered from the canonical representative by \
+reintroducing orientation and phase.\
+\>", "Text",ExpressionUUID->"52bfaffc-ba3f-4c45-ab76-23218affeb17"],
+
+Cell["\<\
+reconstructPairFromCanonical[
+  canonical_List,
+  coords_Association
+] :=
+ Module[
+  {
+    n, c,
+    c1Canonical, cNCanonical,
+    psi, delta,
+    result
+  },
+
+  n = Length[canonical];
+  c = fourierCoefficients[canonical];
+
+  c1Canonical = c[[2]];
+  cNCanonical = c[[n]];
+
+  psi = coords[\"OrientationRaw\"];
+  delta = coords[\"PhaseRaw\"];
+
+  result = ConstantArray[0, n];
+
+  result[[2]] =
+    c1Canonical Exp[I (psi + delta)];
+
+  result[[n]] =
+    cNCanonical Exp[I (psi - delta)];
+
+  fourierSynthesis[result]
+]\
+\>", "Input",
+ CellChangeTimes->{3.993943861699575*^9},
+ CellLabel->"In[54]:=",ExpressionUUID->"7719872d-3618-46d9-83be-b2cf759703d7"],
+
+Cell["\<\
+reconstructedPair = reconstructPairFromCanonical[canonicalExample, \
+coordsExample];
+reconstructionError = Norm[N[reconstructedPair - pPair]];
+reconstructionQ = reconstructionError < 10^-10;\
+\>", "Input",
+ CellLabel->"In[55]:=",ExpressionUUID->"700bb831-3673-4d7d-95a6-95dfdaebe863"],
+
+Cell[CellGroupData[{
+
+Cell["reconstructionError", "Input",
+ CellLabel->"In[58]:=",ExpressionUUID->"b00eead1-c343-4081-b70a-16ae08a0bcb6"],
+
+Cell[BoxData["4.266150252213274`*^-16"], "Output",
+ CellChangeTimes->{3.99280534381179*^9, 3.9939438797163677`*^9, 
+  3.994364379365323*^9, 3.995979081760854*^9},
+ CellLabel->"Out[58]=",ExpressionUUID->"31b85cb5-c17b-426a-accf-55e8638a579b"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["reconstructionQ", "Input",
+ CellLabel->"In[59]:=",ExpressionUUID->"b59792cb-3e75-4e00-a7ff-32a99635e925"],
+
+Cell[BoxData["True"], "Output",
+ CellChangeTimes->{3.992805343815411*^9, 3.993943879718597*^9, 
+  3.994364379368675*^9, 3.995979081763945*^9},
+ CellLabel->"Out[59]=",ExpressionUUID->"802da461-36ee-4434-8ce7-8dd29ec8af87"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["7. Scale-free canonical representative", "Section",ExpressionUUID->"5d10ee0c-a7e6-4bdc-9f5c-297c00f3cf15"],
+
+Cell["\<\
+Dividing by the major semi-axis removes overall size. The resulting \
+representative is determined by the minor-to-major axis ratio.\
+\>", "Text",ExpressionUUID->"e5675119-0132-4c8b-bfc3-87476b65624d"],
+
+Cell["\<\
+scaleFreeCanonicalRepresentative[p_List] := Module[{canonical, major},
+  canonical = canonicalPairRepresentative[p];
+  major = canonicalPairCoordinates[p][\"MajorAxis\"];
+  canonical/major
+];
+
+shapeParameter[p_List] := Module[{coords},
+  coords = canonicalPairCoordinates[p];
+  coords[\"MinorAxis\"]/coords[\"MajorAxis\"]
+];\
+\>", "Input",
+ CellLabel->"In[60]:=",ExpressionUUID->"c6156293-0928-453c-b512-ee224972ddd7"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+{
+  shapeParameter[pExample],
+  Norm[scaleFreeCanonicalRepresentative[pExample]]
+}\
+\>", "Input",
+ CellLabel->"In[63]:=",ExpressionUUID->"649f94d6-8988-4772-868a-41b83d60ebe1"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"0.4436522412578407`", ",", "0.7735720106018267`"}], 
+  "}"}]], "Output",
+ CellChangeTimes->{3.992805343827845*^9, 3.993943879731592*^9, 
+  3.9943643793776207`*^9, 3.995979081771798*^9},
+ CellLabel->"Out[63]=",ExpressionUUID->"ccccab3d-21fc-487e-be88-bb4a63cae3e4"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["8. Similarity invariance", "Section",ExpressionUUID->"e48261cc-0574-4e92-aeb6-5f1f3111d4d0"],
+
+Cell["\<\
+Translation, nonzero complex scaling, and rotation do not change the \
+scale-free canonical shape.\
+\>", "Text",ExpressionUUID->"d683bc89-fd41-4cc2-8f89-48aadd04722d"],
+
+Cell["\<\
+similarityTransform[p_List, eta_, z0_] :=
+  eta N[p] + z0;
+
+etaExample = 2.4 Exp[0.73 I];
+z0Example = -1.1 + 0.8 I;
+pTransformed = similarityTransform[pExample, etaExample, z0Example];\
+\>", "Input",
+ CellLabel->"In[64]:=",ExpressionUUID->"c0a6b757-5e76-4a75-b820-3c652149e6f5"],
+
+Cell["\<\
+shapeInvariantError = Norm[N[
+  scaleFreeCanonicalRepresentative[pExample] -
+  scaleFreeCanonicalRepresentative[pTransformed]
+]];
+shapeInvariantQ = shapeInvariantError < 10^-10;\
+\>", "Input",
+ CellLabel->"In[69]:=",ExpressionUUID->"32898488-6614-4ea6-9da2-2b4450acda1c"],
+
+Cell[CellGroupData[{
+
+Cell["shapeInvariantError", "Input",
+ CellLabel->"In[71]:=",ExpressionUUID->"383c610f-7622-4c09-848d-f12f01f1713b"],
+
+Cell[BoxData["1.7880278822442372`*^-16"], "Output",
+ CellChangeTimes->{3.992805343844893*^9, 3.993943879743361*^9, 
+  3.99436437939572*^9, 3.995979081787813*^9},
+ CellLabel->"Out[71]=",ExpressionUUID->"2c6ce9be-3707-4fc5-8166-6ed5b1b5007b"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["shapeInvariantQ", "Input",
+ CellLabel->"In[72]:=",ExpressionUUID->"ea3e9578-f3bd-4860-addf-4b3be9483edd"],
+
+Cell[BoxData["True"], "Output",
+ CellChangeTimes->{3.992805343848197*^9, 3.993943879745645*^9, 
+  3.994364379399078*^9, 3.99597908179248*^9},
+ CellLabel->"Out[72]=",ExpressionUUID->"f3a9e39b-9f68-4a35-9ae1-80d64ec118f5"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["9. Coordinate transformation under similarity", "Section",ExpressionUUID->"28fbe8db-09ad-4ee2-97f8-b722b47c3968"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+coordsTransformed = canonicalPairCoordinates[pTransformed];
+coordinateComparison = <|
+  \"AxisRatioOriginal\" -> coordsExample[\"AxisRatio\"],
+  \"AxisRatioTransformed\" -> coordsTransformed[\"AxisRatio\"],
+  \"OrientationShift\" -> Mod[
+    coordsTransformed[\"Orientation\"] - coordsExample[\"Orientation\"],
+    Pi
+  ],
+  \"ExpectedOrientationShift\" -> Mod[Arg[etaExample], Pi],
+  \"ScaleFactor\" -> \
+coordsTransformed[\"MajorAxis\"]/coordsExample[\"MajorAxis\"],
+  \"ExpectedScaleFactor\" -> Abs[etaExample]
+|>;
+coordinateComparison\
+\>", "Input",
+ CellLabel->"In[73]:=",ExpressionUUID->"c45bdc7f-f2c4-482a-a1ed-4e150941a10c"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"AxisRatioOriginal\"\>", "\[Rule]", "2.254017689992515`"}], ",", 
+   RowBox[{"\<\"AxisRatioTransformed\"\>", "\[Rule]", "2.254017689992514`"}], 
+   ",", 
+   RowBox[{"\<\"OrientationShift\"\>", "\[Rule]", "0.7299999999999999`"}], ",", 
+   RowBox[{"\<\"ExpectedOrientationShift\"\>", "\[Rule]", "0.73`"}], ",", 
+   RowBox[{"\<\"ScaleFactor\"\>", "\[Rule]", "2.4000000000000004`"}], ",", 
+   RowBox[{"\<\"ExpectedScaleFactor\"\>", "\[Rule]", 
+    "2.4000000000000004`"}]}], "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{3.9928053438514853`*^9, 3.993943879747834*^9, 
+  3.994364379402603*^9, 3.995979081799398*^9},
+ CellLabel->"Out[75]=",ExpressionUUID->"6a430bb4-8fc3-4eba-b43b-5c77472643dd"]
+}, Open  ]],
+
+Cell["\<\
+orientationShiftError = Abs[N[
+  Sin[
+    coordinateComparison[\"OrientationShift\"] -
+    coordinateComparison[\"ExpectedOrientationShift\"]
+  ]
+]];
+scaleFactorError = Abs[N[
+  coordinateComparison[\"ScaleFactor\"] -
+  coordinateComparison[\"ExpectedScaleFactor\"]
+]];\
+\>", "Input",
+ CellLabel->"In[76]:=",ExpressionUUID->"814061cb-3b26-4a83-b92f-40dff1e11300"],
+
+Cell[CellGroupData[{
+
+Cell["{orientationShiftError, scaleFactorError}", "Input",
+ CellLabel->"In[78]:=",ExpressionUUID->"848bdf3f-3bc5-4ddb-943a-c2991f6d7887"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"1.1102230246251565`*^-16", ",", "0.`"}], "}"}]], "Output",
+ CellChangeTimes->{3.992805343862618*^9, 3.99394387975168*^9, 
+  3.994364379412541*^9, 3.995979081813405*^9},
+ CellLabel->"Out[78]=",ExpressionUUID->"b98aa0fc-82bc-4437-b611-c28a805ab3f5"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["10. Canonical uniqueness test", "Section",ExpressionUUID->"fe93a773-e8f7-448c-bc22-eb9453f1b174"],
+
+Cell["\<\
+Two nondegenerate first-harmonic polygons have the same scale-free canonical \
+representative exactly when their pair-plane ellipses differ only by \
+translation and nonzero complex scaling.\
+\>", "Text",ExpressionUUID->"aaa8e65a-e55c-4445-8a85-debe5aa4f570"],
+
+Cell["\<\
+sameCanonicalShapeQ[p_List, q_List, tol_: 10^-10] :=
+  TrueQ[
+    Norm[N[
+      scaleFreeCanonicalRepresentative[p] -
+      scaleFreeCanonicalRepresentative[q]
+    ]] < tol
+  ];\
+\>", "Input",
+ CellLabel->"In[79]:=",ExpressionUUID->"7150bf9e-887f-4f14-be31-c92a7bc47cd7"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+{
+  sameCanonicalShapeQ[pExample, pTransformed],
+  sameCanonicalShapeQ[pExample, pExample + 0.2 fourierVector[nExample, 2]]
+}\
+\>", "Input",
+ CellLabel->"In[80]:=",ExpressionUUID->"1cbd4bed-e273-470c-9c71-84cc498ed112"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"True", ",", "True"}], "}"}]], "Output",
+ CellChangeTimes->{3.992805343893084*^9, 3.993943879768856*^9, 
+  3.994364379429558*^9, 3.995979081830079*^9},
+ CellLabel->"Out[80]=",ExpressionUUID->"fedd9c8a-664c-4b6a-962c-f616263c3a0f"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["11. Canonical pair-plane basis coordinates", "Section",ExpressionUUID->"63312707-903f-4ca4-b240-3f705cb0dc2d"],
+
+Cell["\<\
+canonicalBasisCoordinates[p_List] := Module[{canonical, c, n},
+  canonical = canonicalPairRepresentative[p];
+  n = Length[p];
+  c = fourierCoefficients[canonical];
+  {c[[2]], c[[n]]}
+];\
+\>", "Input",
+ CellLabel->"In[81]:=",ExpressionUUID->"07407a91-1a6b-4f39-b819-49114edc8d59"],
+
+Cell[CellGroupData[{
+
+Cell["canonicalBasisCoordinates[pExample]", "Input",
+ CellLabel->"In[82]:=",ExpressionUUID->"ebba773c-9c0c-4585-a705-0fbad73b8ea2"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"1.197811309278393`", "\[VeryThinSpace]", "+", 
+    RowBox[{"0.`", " ", "\[ImaginaryI]"}]}], ",", 
+   RowBox[{"0.4616067625347347`", "\[VeryThinSpace]", "-", 
+    RowBox[{"1.3877787807814457`*^-17", " ", "\[ImaginaryI]"}]}]}], 
+  "}"}]], "Output",
+ CellChangeTimes->{3.992805343902933*^9, 3.993943879778212*^9, 
+  3.994364379436987*^9, 3.995979081837244*^9},
+ CellLabel->"Out[82]=",ExpressionUUID->"89242f29-4437-438d-8e01-58288fa29fa0"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["12. Axis-ratio and eccentricity invariants", "Section",ExpressionUUID->"e3259ea5-cd2f-482a-a69a-c80c1a65524a"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+canonicalEccentricity[p_List] := Module[{q},
+  q = shapeParameter[p];
+  Sqrt[Max[0, 1 - q^2]]
+];
+
+{
+  shapeParameter[pExample],
+  canonicalEccentricity[pExample],
+  canonicalEccentricity[pTransformed]
+}\
+\>", "Input",
+ CellLabel->"In[83]:=",ExpressionUUID->"cf146938-48b9-44dc-ad1d-cd0d7c31f60f"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+  "0.4436522412578407`", ",", "0.896199023000413`", ",", 
+   "0.8961990230004129`"}], "}"}]], "Output",
+ CellChangeTimes->{3.992805343912918*^9, 3.993943879782794*^9, 
+  3.994364379444092*^9, 3.9959790818461637`*^9},
+ CellLabel->"Out[85]=",ExpressionUUID->"6ae79c42-c21c-476e-8ba2-e09aeebf24fa"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["13. Visualization", "Section",ExpressionUUID->"a31b9890-454b-4e85-ad82-1cfe9a387588"],
+
+Cell["\<\
+complexPoints[p_List] :=
+  N@Transpose[{Re[N[p]], Im[N[p]]}];
+
+polygonGraphic[p_List, title_] := Module[{pts},
+  pts = complexPoints[p];
+  Graphics[
+    {
+      Thick,
+      Line[Append[pts, First[pts]]],
+      PointSize[0.018],
+      Point[pts]
+    },
+    Axes -> True,
+    AspectRatio -> 1,
+    PlotRange -> All,
+    PlotLabel -> title,
+    ImageSize -> Large
+  ]
+];\
+\>", "Input",
+ CellLabel->"In[86]:=",ExpressionUUID->"01842842-58a3-4d51-a1fd-f7bb840d9923"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+GraphicsRow[
+  {
+    polygonGraphic[pPair, \"Original first harmonic\"],
+    polygonGraphic[canonicalExample, \"Canonical pair-plane \
+representative\"],
+    polygonGraphic[
+      scaleFreeCanonicalRepresentative[pExample],
+      \"Scale-free canonical representative\"
+    ]
+  },
+  ImageSize -> Large
+]\
+\>", "Input",
+ CellLabel->"In[89]:=",ExpressionUUID->"ad97afb7-145f-4b06-980a-b028306a6bdf"],
+
+Cell[BoxData[
+ GraphicsBox[{{}, {InsetBox[
+     GraphicsBox[
+      {Thickness[Large], 
+       LineBox[{{-0.02915913878654583, 
+        0.2172645980266959}, {-0.24845291945522593`, 
+        0.10552643446701168`}, {-0.4011739409987235, -0.034487451988244155`}, \
+{-0.44640072902720224`, -0.16526045353424285`}, {-0.37201480221217775`, \
+-0.25175205001494005`}, {-0.19794780957197625`, -0.2707868880012545}, {
+        0.02915913878654583, -0.2172645980266959}, {
+        0.24845291945522593`, -0.10552643446701168`}, {0.40117394099872355`, 
+        0.034487451988244225`}, {0.44640072902720224`, 
+        0.16526045353424285`}, {0.37201480221217764`, 0.25175205001494005`}, {
+        0.19794780957197625`, 0.2707868880012545}, {-0.02915913878654583, 
+        0.2172645980266959}}], 
+       {PointSize[0.018], 
+        PointBox[{{-0.02915913878654583, 
+         0.2172645980266959}, {-0.24845291945522593`, 
+         0.10552643446701168`}, {-0.4011739409987235, \
+-0.034487451988244155`}, {-0.44640072902720224`, -0.16526045353424285`}, \
+{-0.37201480221217775`, -0.25175205001494005`}, {-0.19794780957197625`, \
+-0.2707868880012545}, {0.02915913878654583, -0.2172645980266959}, {
+         0.24845291945522593`, -0.10552643446701168`}, {0.40117394099872355`, 
+         0.034487451988244225`}, {0.44640072902720224`, 
+         0.16526045353424285`}, {0.37201480221217764`, 
+         0.25175205001494005`}, {0.19794780957197625`, 0.2707868880012545}}]}},
+      AspectRatio->1,
+      Axes->True,
+      ImageSize->Large,
+      PlotLabel->FormBox["\"Original first harmonic\"", TraditionalForm],
+      PlotRange->All], {103.2, -109.90473721634119}, 
+     ImageScaled[{0.5, 0.5}], {192., 205.40947443268237},
+     BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}], 
+    InsetBox[
+     GraphicsBox[
+      {Thickness[Large], 
+       LineBox[{{0.47903273522971945`, 0.}, {0.4148545179532819, 
+        0.10626197331026942`}, {0.23951636761485978`, 0.1840511366859146}, {
+        0., 0.21252394662053886`}, {-0.23951636761485962`, 
+        0.18405113668591463`}, {-0.4148545179532819, 
+        0.10626197331026942`}, {-0.47903273522971945`, 
+        0.}, {-0.4148545179532819, -0.10626197331026942`}, \
+{-0.23951636761485962`, -0.18405113668591463`}, {0., -0.21252394662053886`}, {
+        0.23951636761485978`, -0.1840511366859146}, {
+        0.4148545179532819, -0.10626197331026942`}, {0.47903273522971945`, 
+        0.}}], 
+       {PointSize[0.018], 
+        PointBox[{{0.47903273522971945`, 0.}, {0.4148545179532819, 
+         0.10626197331026942`}, {0.23951636761485978`, 0.1840511366859146}, {
+         0., 0.21252394662053886`}, {-0.23951636761485962`, 
+         0.18405113668591463`}, {-0.4148545179532819, 
+         0.10626197331026942`}, {-0.47903273522971945`, 
+         0.}, {-0.4148545179532819, -0.10626197331026942`}, \
+{-0.23951636761485962`, -0.18405113668591463`}, {0., -0.21252394662053886`}, {
+         0.23951636761485978`, -0.1840511366859146}, {
+         0.4148545179532819, -0.10626197331026942`}}]}},
+      AspectRatio->1,
+      Axes->True,
+      ImageSize->Large,
+      PlotLabel->FormBox[
+       "\"Canonical pair-plane representative\"", TraditionalForm],
+      PlotRange->All], {309.6, -109.90473721634119}, 
+     ImageScaled[{0.5, 0.5}], {192., 205.40947443268237},
+     BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}], 
+    InsetBox[
+     GraphicsBox[
+      {Thickness[Large], 
+       LineBox[{{0.2886751345948129, 0.}, {0.25, 0.0640356852291988}, {
+        0.1443375672974065, 0.11091306031446017`}, {0., 
+        0.1280713704583976}, {-0.14433756729740638`, 
+        0.1109130603144602}, {-0.25, 
+        0.0640356852291988}, {-0.2886751345948129, 
+        0.}, {-0.25, -0.0640356852291988}, {-0.14433756729740638`, \
+-0.1109130603144602}, {0., -0.1280713704583976}, {
+        0.1443375672974065, -0.11091306031446017`}, {
+        0.25, -0.0640356852291988}, {0.2886751345948129, 0.}}], 
+       {PointSize[0.018], 
+        PointBox[{{0.2886751345948129, 0.}, {0.25, 0.0640356852291988}, {
+         0.1443375672974065, 0.11091306031446017`}, {0., 
+         0.1280713704583976}, {-0.14433756729740638`, 
+         0.1109130603144602}, {-0.25, 
+         0.0640356852291988}, {-0.2886751345948129, 
+         0.}, {-0.25, -0.0640356852291988}, {-0.14433756729740638`, \
+-0.1109130603144602}, {0., -0.1280713704583976}, {
+         0.1443375672974065, -0.11091306031446017`}, {
+         0.25, -0.0640356852291988}}]}},
+      AspectRatio->1,
+      Axes->True,
+      ImageSize->Large,
+      PlotLabel->FormBox[
+       "\"Scale-free canonical representative\"", TraditionalForm],
+      PlotRange->All], {516., -109.90473721634119}, ImageScaled[{0.5, 0.5}], {192., 205.40947443268237},
+     
+     BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}]}, {}},
+  ImageSize->Large,
+  Method->{"IgnoreImageSizeAutomaticLimit" -> True},
+  PlotRange->{{0, 619.2}, {-219.80947443268238`, 0}},
+  PlotRangePadding->Automatic]], "Output",
+ CellChangeTimes->{3.99280534401793*^9, 3.9939438798732233`*^9, 
+  3.994364379537386*^9, 3.995979081932968*^9},
+ CellLabel->"Out[89]=",ExpressionUUID->"706b3935-6fb8-4b69-86dd-2e6ddc0a8c30"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["14. Representative family", "Section",ExpressionUUID->"8db2445c-385b-438b-a22c-9f379b0c9bc6"],
+
+Cell["\<\
+shapeParameters = {0.1, 0.3, 0.5, 0.7, 0.9};
+representativeFamily = Table[
+  Module[{c},
+    c = ConstantArray[0, nExample];
+    c[[2]] = (1 + q)/2;
+    c[[nExample]] = (1 - q)/2;
+    fourierSynthesis[c]
+  ],
+  {q, shapeParameters}
+];\
+\>", "Input",
+ CellLabel->"In[90]:=",ExpressionUUID->"aaf48d0a-7755-4b44-aaf6-fa9bed064b09"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+GraphicsGrid[
+  Partition[
+    MapThread[
+      polygonGraphic[#1, Row[{\"minor/major = \", #2}]] &,
+      {representativeFamily, shapeParameters}
+    ],
+    3,
+    3,
+    {1, 1},
+    Nothing
+  ],
+  ImageSize -> Large
+]\
+\>", "Input",
+ CellLabel->"In[92]:=",ExpressionUUID->"ec919703-0510-48a6-94c5-67198698a216"],
+
+Cell[BoxData[
+ GraphicsBox[{{}, {{InsetBox[
+      GraphicsBox[
+       {Thickness[Large], 
+        LineBox[{{0.2886751345948129, 0.}, {0.25000000000000006`, 
+         0.014433756729740649`}, {0.1443375672974065, 0.02500000000000001}, {
+         0., 0.028867513459481298`}, {-0.1443375672974064, 
+         0.02500000000000001}, {-0.25000000000000006`, 
+         0.014433756729740649`}, {-0.2886751345948129, 
+         0.}, {-0.25000000000000006`, -0.014433756729740649`}, \
+{-0.1443375672974064, -0.02500000000000001}, {0., -0.028867513459481298`}, {
+         0.1443375672974065, -0.02500000000000001}, {
+         0.25000000000000006`, -0.014433756729740649`}, {0.2886751345948129, 
+         0.}}], 
+        {PointSize[0.018], 
+         PointBox[{{0.2886751345948129, 0.}, {0.25000000000000006`, 
+          0.014433756729740649`}, {0.1443375672974065, 0.02500000000000001}, {
+          0., 0.028867513459481298`}, {-0.1443375672974064, 
+          0.02500000000000001}, {-0.25000000000000006`, 
+          0.014433756729740649`}, {-0.2886751345948129, 
+          0.}, {-0.25000000000000006`, -0.014433756729740649`}, \
+{-0.1443375672974064, -0.02500000000000001}, {0., -0.028867513459481298`}, {
+          0.1443375672974065, -0.02500000000000001}, {
+          0.25000000000000006`, -0.014433756729740649`}}]}},
+       AspectRatio->1,
+       Axes->True,
+       ImageSize->Large,
+       PlotLabel->FormBox[
+         TemplateBox[{"\"minor/major = \"", "0.1`"}, "RowDefault"], 
+         TraditionalForm],
+       PlotRange->All], {309.6, -313.8105968942669}, 
+      ImageScaled[{0.5, 0.5}], {576., 584.4211937885336},
+      BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}], 
+     InsetBox[
+      GraphicsBox[
+       {Thickness[Large], 
+        LineBox[{{0.2886751345948129, 0.}, {0.25000000000000006`, 
+         0.04330127018922194}, {0.1443375672974065, 0.07500000000000001}, {0.,
+          0.08660254037844389}, {-0.1443375672974064, 
+         0.07500000000000002}, {-0.25000000000000006`, 
+         0.04330127018922194}, {-0.2886751345948129, 
+         0.}, {-0.25000000000000006`, -0.04330127018922194}, \
+{-0.1443375672974064, -0.07500000000000002}, {0., -0.08660254037844389}, {
+         0.1443375672974065, -0.07500000000000001}, {
+         0.25000000000000006`, -0.04330127018922194}, {0.2886751345948129, 
+         0.}}], 
+        {PointSize[0.018], 
+         PointBox[{{0.2886751345948129, 0.}, {0.25000000000000006`, 
+          0.04330127018922194}, {0.1443375672974065, 0.07500000000000001}, {
+          0., 0.08660254037844389}, {-0.1443375672974064, 
+          0.07500000000000002}, {-0.25000000000000006`, 
+          0.04330127018922194}, {-0.2886751345948129, 
+          0.}, {-0.25000000000000006`, -0.04330127018922194}, \
+{-0.1443375672974064, -0.07500000000000002}, {0., -0.08660254037844389}, {
+          0.1443375672974065, -0.07500000000000001}, {
+          0.25000000000000006`, -0.04330127018922194}}]}},
+       AspectRatio->1,
+       Axes->True,
+       ImageSize->Large,
+       PlotLabel->FormBox[
+         TemplateBox[{"\"minor/major = \"", "0.3`"}, "RowDefault"], 
+         TraditionalForm],
+       PlotRange->All], {928.8000000000002, -313.8105968942669}, 
+      ImageScaled[{0.5, 0.5}], {576., 574.6638638796109},
+      BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}], 
+     InsetBox[
+      GraphicsBox[
+       {Thickness[Large], 
+        LineBox[{{0.2886751345948129, 0.}, {0.25000000000000006`, 
+         0.07216878364870322}, {0.1443375672974065, 0.125}, {0., 
+         0.1443375672974065}, {-0.1443375672974064, 
+         0.12500000000000006`}, {-0.25000000000000006`, 
+         0.07216878364870322}, {-0.2886751345948129, 
+         0.}, {-0.25000000000000006`, -0.07216878364870322}, \
+{-0.1443375672974064, -0.12500000000000006`}, {0., -0.1443375672974065}, {
+         0.1443375672974065, -0.125}, {
+         0.25000000000000006`, -0.07216878364870322}, {0.2886751345948129, 
+         0.}}], 
+        {PointSize[0.018], 
+         PointBox[{{0.2886751345948129, 0.}, {0.25000000000000006`, 
+          0.07216878364870322}, {0.1443375672974065, 0.125}, {0., 
+          0.1443375672974065}, {-0.1443375672974064, 
+          0.12500000000000006`}, {-0.25000000000000006`, 
+          0.07216878364870322}, {-0.2886751345948129, 
+          0.}, {-0.25000000000000006`, -0.07216878364870322}, \
+{-0.1443375672974064, -0.12500000000000006`}, {0., -0.1443375672974065}, {
+          0.1443375672974065, -0.125}, {
+          0.25000000000000006`, -0.07216878364870322}}]}},
+       AspectRatio->1,
+       Axes->True,
+       ImageSize->Large,
+       PlotLabel->FormBox[
+         TemplateBox[{"\"minor/major = \"", "0.5`"}, "RowDefault"], 
+         TraditionalForm],
+       PlotRange->All], {1548., -313.8105968942669}, 
+      ImageScaled[{0.5, 0.5}], {576., 584.4211937885337},
+      BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}]}, {
+     InsetBox[
+      GraphicsBox[
+       {Thickness[Large], 
+        LineBox[{{0.2886751345948129, 0.}, {0.25000000000000006`, 
+         0.10103629710818449`}, {0.1443375672974065, 0.175}, {0., 
+         0.20207259421636903`}, {-0.1443375672974064, 
+         0.17500000000000004`}, {-0.25000000000000006`, 
+         0.10103629710818449`}, {-0.2886751345948129, 
+         0.}, {-0.25000000000000006`, -0.10103629710818449`}, \
+{-0.1443375672974064, -0.17500000000000004`}, {0., -0.20207259421636903`}, {
+         0.1443375672974065, -0.175}, {
+         0.25000000000000006`, -0.10103629710818449`}, {0.2886751345948129, 
+         0.}}], 
+        {PointSize[0.018], 
+         PointBox[{{0.2886751345948129, 0.}, {0.25000000000000006`, 
+          0.10103629710818449`}, {0.1443375672974065, 0.175}, {0., 
+          0.20207259421636903`}, {-0.1443375672974064, 
+          0.17500000000000004`}, {-0.25000000000000006`, 
+          0.10103629710818449`}, {-0.2886751345948129, 
+          0.}, {-0.25000000000000006`, -0.10103629710818449`}, \
+{-0.1443375672974064, -0.17500000000000004`}, {0., -0.20207259421636903`}, {
+          0.1443375672974065, -0.175}, {
+          0.25000000000000006`, -0.10103629710818449`}}]}},
+       AspectRatio->1,
+       Axes->True,
+       ImageSize->Large,
+       PlotLabel->FormBox[
+         TemplateBox[{"\"minor/major = \"", "0.7`"}, "RowDefault"], 
+         TraditionalForm],
+       PlotRange->All], {309.6, -936.5531257283393}, 
+      ImageScaled[{0.5, 0.5}], {576., 574.6638638796107},
+      BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}], 
+     InsetBox[
+      GraphicsBox[
+       {Thickness[Large], 
+        LineBox[{{0.28867513459481287`, 0.}, {0.25000000000000006`, 
+         0.12990381056766578`}, {0.14433756729740646`, 
+         0.22499999999999998`}, {0., 
+         0.2598076211353316}, {-0.14433756729740638`, 
+         0.22500000000000003`}, {-0.25000000000000006`, 
+         0.12990381056766578`}, {-0.28867513459481287`, 
+         0.}, {-0.25000000000000006`, -0.12990381056766578`}, \
+{-0.14433756729740638`, -0.22500000000000003`}, {0., -0.2598076211353316}, {
+         0.14433756729740646`, -0.22499999999999998`}, {
+         0.25000000000000006`, -0.12990381056766578`}, {0.28867513459481287`, 
+         0.}}], 
+        {PointSize[0.018], 
+         PointBox[{{0.28867513459481287`, 0.}, {0.25000000000000006`, 
+          0.12990381056766578`}, {0.14433756729740646`, 
+          0.22499999999999998`}, {0., 
+          0.2598076211353316}, {-0.14433756729740638`, 
+          0.22500000000000003`}, {-0.25000000000000006`, 
+          0.12990381056766578`}, {-0.28867513459481287`, 
+          0.}, {-0.25000000000000006`, -0.12990381056766578`}, \
+{-0.14433756729740638`, -0.22500000000000003`}, {0., -0.2598076211353316}, {
+          0.14433756729740646`, -0.22499999999999998`}, {
+          0.25000000000000006`, -0.12990381056766578`}}]}},
+       AspectRatio->1,
+       Axes->True,
+       ImageSize->Large,
+       PlotLabel->FormBox[
+         TemplateBox[{"\"minor/major = \"", "0.9`"}, "RowDefault"], 
+         TraditionalForm],
+       PlotRange->All], {928.8000000000002, -936.5531257283393}, 
+      ImageScaled[{0.5, 0.5}], {576., 574.6638638796106},
+      BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}], 
+     TagBox[
+      InsetBox["", {1548., -936.5531257283393}, {Center, Center}, {576.0000000000002, 574.663863879611},
+       
+       BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}],
+      "InsetString"]}}, {}},
+  ImageSize->Large,
+  Method->{"IgnoreImageSizeAutomaticLimit" -> True},
+  PlotRange->{{0, 1857.6000000000001`}, {-1245.4850576681447`, 0}},
+  PlotRangePadding->Automatic]], "Output",
+ CellChangeTimes->{3.992805344187554*^9, 3.993943879982102*^9, 
+  3.9943643796671*^9, 3.9959790820522213`*^9},
+ CellLabel->"Out[92]=",ExpressionUUID->"1a9ad6d7-c332-4be7-b5ed-ffd44442bb25"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["15. Automated verification report", "Section",ExpressionUUID->"54b609e2-b369-4556-87be-c86e5e0b4931"],
+
+Cell["\<\
+verificationReport[] := verificationReport[20];
+
+verificationReport[maxN_Integer?Positive] := Module[{rows},
+  rows = Table[
+    Module[
+      {p, pair, coords, canonical, reconstructed, eta, z0, transformed, \
+reconstructionError, invariantError, scaleError},
+      SeedRandom[8000 + n];
+      p = RandomReal[{-1, 1}, n] + I RandomReal[{-1, 1}, n];
+      p = centerPolygon[p];
+      If[!nondegeneratePairPlaneQ[p, 10^-6],
+        p = p + 0.2 fourierVector[n, 1]
+      ];
+      pair = pairPlaneProjection[p];
+      coords = canonicalPairCoordinates[p];
+      canonical = canonicalPairRepresentative[p];
+      reconstructed = reconstructPairFromCanonical[canonical, coords];
+      eta = 1.8 Exp[0.4 I];
+      z0 = 0.7 - 0.3 I;
+      transformed = similarityTransform[p, eta, z0];
+      reconstructionError = Norm[N[reconstructed - pair]];
+      invariantError = Norm[N[
+        scaleFreeCanonicalRepresentative[p] -
+        scaleFreeCanonicalRepresentative[transformed]
+      ]];
+      scaleError = Abs[N[
+        canonicalPairCoordinates[transformed][\"MajorAxis\"]/
+        canonicalPairCoordinates[p][\"MajorAxis\"] - Abs[eta]
+      ]];
+      <|
+        \"n\" -> n,
+        \"Nondegenerate pair-plane\" -> TrueQ[nondegeneratePairPlaneQ[p]],
+        \"Canonical reconstruction\" -> TrueQ[reconstructionError < 10^-9],
+        \"Similarity invariance\" -> TrueQ[invariantError < 10^-9],
+        \"Scale covariance\" -> TrueQ[scaleError < 10^-9]
+      |>
+    ],
+    {n, 5, maxN}
+  ];
+  Dataset[rows]
+];\
+\>", "Input",
+ CellChangeTimes->{{3.994365187300596*^9, 3.9943651882110023`*^9}},
+ CellLabel->"In[93]:=",ExpressionUUID->"fe833eaf-72ab-48af-bd8c-a6aa10351cb9"],
+
+Cell[CellGroupData[{
+
+Cell["verificationReport[]", "Input",
+ CellLabel->"In[96]:=",ExpressionUUID->"f80659ba-edb8-4989-83fb-dde11af652d9"],
+
+Cell[BoxData[
+ TagBox[
+  TagBox[
+   DynamicModuleBox[{TypeSystem`NestedGrid`PackagePrivate`$state$$ = <|
+    "InitialData" -> {<|
+       "n" -> 5, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 6, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 7, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 8, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 9, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 10, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 11, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 12, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 13, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 14, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 15, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 16, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 17, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 18, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 19, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>, <|
+       "n" -> 20, "Nondegenerate pair-plane" -> True, 
+        "Canonical reconstruction" -> True, "Similarity invariance" -> True, 
+        "Scale covariance" -> True|>}, "AllowEmbedding" -> True, 
+     "InitialShape" -> 
+     TypeSystem`PackageScope`HeaderShape[<|{All, "n"} -> 
+        1, {All, "Nondegenerate pair-plane"} -> 
+        1, {All, "Canonical reconstruction"} -> 
+        1, {All, "Similarity invariance"} -> 1, {All, "Scale covariance"} -> 
+        1|>, 
+       TypeSystem`PackageScope`Limited[
+        TypeSystem`PackageScope`ColumnShape[
+         TypeSystem`PackageScope`Limited[
+          
+          TypeSystem`PackageScope`RowShape[<|
+           "n" -> TypeSystem`PackageScope`AtomShape[34], 
+            "Nondegenerate pair-plane" -> 
+            TypeSystem`PackageScope`AtomShape[36], "Canonical reconstruction" -> 
+            TypeSystem`PackageScope`AtomShape[36], "Similarity invariance" -> 
+            TypeSystem`PackageScope`AtomShape[36], "Scale covariance" -> 
+            TypeSystem`PackageScope`AtomShape[36]|>], 
+          DirectedInfinity[1], 5, {All}]], 16, 
+        DirectedInfinity[1], {}]], "InitialType" -> TypeSystem`Vector[
+       TypeSystem`Struct[{
+        "n", "Nondegenerate pair-plane", "Canonical reconstruction", 
+         "Similarity invariance", "Scale covariance"}, {
+         TypeSystem`Atom[Integer], 
+         TypeSystem`Atom[TypeSystem`Boolean], 
+         TypeSystem`Atom[TypeSystem`Boolean], 
+         TypeSystem`Atom[TypeSystem`Boolean], 
+         TypeSystem`Atom[TypeSystem`Boolean]}], 16], "Meta" -> <||>, 
+     "RowTarget" -> 20, "ColumnTarget" -> 10, "Shape" -> 
+     TypeSystem`PackageScope`HeaderShape[<|{All, "n"} -> 
+        1, {All, "Nondegenerate pair-plane"} -> 
+        1, {All, "Canonical reconstruction"} -> 
+        1, {All, "Similarity invariance"} -> 1, {All, "Scale covariance"} -> 
+        1|>, 
+       TypeSystem`PackageScope`Limited[
+        TypeSystem`PackageScope`ColumnShape[
+         TypeSystem`PackageScope`Limited[
+          
+          TypeSystem`PackageScope`RowShape[<|
+           "n" -> TypeSystem`PackageScope`AtomShape[34], 
+            "Nondegenerate pair-plane" -> 
+            TypeSystem`PackageScope`AtomShape[36], "Canonical reconstruction" -> 
+            TypeSystem`PackageScope`AtomShape[36], "Similarity invariance" -> 
+            TypeSystem`PackageScope`AtomShape[36], "Scale covariance" -> 
+            TypeSystem`PackageScope`AtomShape[36]|>], 
+          DirectedInfinity[1], 5, {All}]], 16, 
+        DirectedInfinity[1], {}]], "Type" -> TypeSystem`Vector[
+       TypeSystem`Struct[{
+        "n", "Nondegenerate pair-plane", "Canonical reconstruction", 
+         "Similarity invariance", "Scale covariance"}, {
+         TypeSystem`Atom[Integer], 
+         TypeSystem`Atom[TypeSystem`Boolean], 
+         TypeSystem`Atom[TypeSystem`Boolean], 
+         TypeSystem`Atom[TypeSystem`Boolean], 
+         TypeSystem`Atom[TypeSystem`Boolean]}], 16], "Path" -> {}, 
+     "DisplayedRowCount" -> 16, "DisplayedColumnCount" -> 5, "DataRowCount" -> 
+     16, "DataColumnCount" -> 5, "SortPaths" -> {}, "SortDirections" -> {}, 
+     "HiddenItemsMap" -> Null, "UpdateType" -> 1|>, 
+    TypeSystem`NestedGrid`PackagePrivate`$outputID$$, 
+    TypeSystem`NestedGrid`PackagePrivate`$path$$ = {}, 
+    TypeSystem`NestedGrid`PackagePrivate`$vPos$$ = 1, 
+    TypeSystem`NestedGrid`PackagePrivate`$hPos$$ = 1, 
+    TypeSystem`NestedGrid`PackagePrivate`$grid$$ = 
+    DynamicModule[{
+     TypeSystem`NestedGrid`PackagePrivate`renderedGrid = Deploy[
+        Style[
+         Grid[{{
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["n", 
+                  Style[
+                  "n", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "n"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{All, "n"},
+                 "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["Nondegenerate pair-plane", 
+                  Style[
+                  "Nondegenerate pair-plane", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "Nondegenerate pair-plane"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "Nondegenerate pair-plane"}, "ColumnHeader", True], 
+               "Mouse"], ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["Canonical reconstruction", 
+                  Style[
+                  "Canonical reconstruction", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "Canonical reconstruction"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "Canonical reconstruction"}, "ColumnHeader", True], 
+               "Mouse"], ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["Similarity invariance", 
+                  Style[
+                  "Similarity invariance", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "Similarity invariance"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "Similarity invariance"}, "ColumnHeader", True], 
+               "Mouse"], ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["Scale covariance", 
+                  Style[
+                  "Scale covariance", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "Scale covariance"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "Scale covariance"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["5"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["6"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["7"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["8"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["9"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["10"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["11"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["12"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["13"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{9, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{9, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{9, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{9, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{9, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["14"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{10, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{10, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{10, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{10, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{10, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["15"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{11, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{11, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{11, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{11, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{11, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["16"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{12, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{12, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{12, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{12, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{12, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["17"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{13, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{13, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{13, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{13, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{13, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["18"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{14, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{14, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{14, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{14, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{14, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["19"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{15, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{15, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{15, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{15, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{15, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["20"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{16, 
+                 Key["n"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{16, 
+                 Key["Nondegenerate pair-plane"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{16, 
+                 Key["Canonical reconstruction"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{16, 
+                 Key["Similarity invariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["True"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{16, 
+                 Key["Scale covariance"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{36, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}}, 
+          BaseStyle -> {
+           ContextMenu -> 
+            Dynamic[TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger; 
+              Which[TypeSystem`NestedGrid`PackagePrivate`$lastOutputID =!= 
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                 TypeSystem`NestedGrid`PackagePrivate`$outputID$$], {}, 
+                TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger === 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenuTrigger, 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenu, True, 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenuTrigger = 
+                 TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger; 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenu = 
+                 Block[{TypeSystem`NestedGrid`PackagePrivate`$globalScrollPos = \
+{TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$}}, 
+                   
+                   With[{TypeSystem`NestedGrid`PackagePrivate`lastPath$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPathType, 
+                    TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$\
+lastPathIsLeafHeader, TypeSystem`NestedGrid`PackagePrivate`headerHidden$ = And[
+                    MatchQ[TypeSystem`NestedGrid`PackagePrivate`$lastPathType, 
+                    Alternatives["RowHeader", "ColumnHeader"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`headerHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$]], 
+                    TypeSystem`NestedGrid`PackagePrivate`allHidden$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`allHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`anyHidden$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`anyHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`columnSortDirection[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$[
+                    "SortPaths"], 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$[
+                    "SortDirections"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`haveData$ = Not[
+                    FailureQ[
+                    TypeSystem`NestedGrid`PackagePrivate`datasetInitialData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$]]], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$ = Not[
+                    FreeQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, Keys]]}, 
+                    Join[{
+                    If[
+                    Or[
+                    Not[TypeSystem`NestedGrid`PackagePrivate`haveData$], 
+                    Not[TypeSystem`NestedGrid`PackagePrivate`anyHidden$], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$], 
+                    Nothing, 
+                    MenuItem[
+                    "Show " <> 
+                    Which[TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "Item", "", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "RowHeader", "Row", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "ColumnHeader", "Column", True, ""], 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateHiddenItems[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "remove"]], MenuEvaluator -> Automatic]], 
+                    If[
+                    Or[
+                    Not[TypeSystem`NestedGrid`PackagePrivate`haveData$], 
+                    TypeSystem`NestedGrid`PackagePrivate`pathEmptyQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$, 
+                    And[
+                    TypeSystem`NestedGrid`PackagePrivate`allHidden$, 
+                    TypeSystem`NestedGrid`PackagePrivate`headerHidden$]], 
+                    Nothing, 
+                    MenuItem[
+                    "Hide " <> 
+                    Which[TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "Item", "", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "RowHeader", "Row", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "ColumnHeader", "Column", True, ""], 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateHiddenItems[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, "add"]], 
+                    MenuEvaluator -> Automatic]], Delimiter}, 
+                    If[
+                    And[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MatchQ[TypeSystem`NestedGrid`PackagePrivate`lastPathType$, 
+                    Alternatives["ColumnHeader", "KeyDummy"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$, 
+                    Not[TypeSystem`NestedGrid`PackagePrivate`allHidden$]], {
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    "Ascending", 
+                    MenuItem["Sort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "Ascending"]], MenuEvaluator -> Automatic], Nothing], 
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    "Descending", 
+                    MenuItem["Reverse Sort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "Descending"]], MenuEvaluator -> Automatic], Nothing], 
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    None, 
+                    MenuItem["Unsort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, None]], 
+                    MenuEvaluator -> Automatic], Nothing], Delimiter}, {}], {
+                    MenuItem["Copy Position to Clipboard", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentPosition[
+                    TypeSystem`NestedGrid`PackagePrivate`copyClip]], 
+                    MenuEvaluator -> Automatic], 
+                    If[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MenuItem["Copy Data to Clipboard", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`copyClip]], 
+                    MenuEvaluator -> Automatic], Nothing], Delimiter, 
+                    MenuItem["Paste Position in New Cell", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentPosition[
+                    TypeSystem`NestedGrid`PackagePrivate`cellPaste]], 
+                    MenuEvaluator -> Automatic], 
+                    If[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MenuItem["Paste Data in New Cell", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`cellPaste]], 
+                    MenuEvaluator -> Automatic], Nothing]}]]]]], FontFamily -> 
+            "Source Sans Pro", FontSize -> 14, FontWeight -> Plain}, Dividers -> 
+          All, FrameStyle -> 
+          RGBColor[0.749003690406716, 0.749003690406716, 0.749003690406716], 
+          Spacings -> {0, 0}, Alignment -> Left, 
+          BaseStyle -> {
+           FontFamily -> "Source Sans Pro", FontSize -> 14, FontWeight -> 
+            Plain}], LineBreakWithin -> False, ContextMenu -> {}, NumberMarks -> 
+         False, ShowAutoStyles -> False]], 
+      TypeSystem`NestedGrid`PackagePrivate`initialQ = True}, 
+     Dynamic[
+      TypeSystem`NestedGrid`PackagePrivate`setupViewPath[
+      TypeSystem`NestedGrid`PackagePrivate`$path$$, If[
+         Not[TypeSystem`NestedGrid`PackagePrivate`initialQ], 
+         Module[{
+          TypeSystem`NestedGrid`PackagePrivate`tmpGrid$ = $Failed, 
+           TypeSystem`NestedGrid`PackagePrivate`tmpData$ = 
+           TypeSystem`NestedGrid`PackagePrivate`datasetData[
+            TypeSystem`NestedGrid`PackagePrivate`$state$$]}, 
+          TypeSystem`NestedGrid`PackagePrivate`tmpGrid$ = If[
+             FailureQ[TypeSystem`NestedGrid`PackagePrivate`tmpData$], 
+             TypeSystem`NestedGrid`PackagePrivate`renderedGrid, 
+             TypeSystem`NestedGrid`PackagePrivate`renderGrid[
+             TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+              TypeSystem`NestedGrid`PackagePrivate`localHold[
+              TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+             TypeSystem`NestedGrid`PackagePrivate`tmpData$]]; If[
+            Not[
+             FailureQ[TypeSystem`NestedGrid`PackagePrivate`tmpGrid$]], 
+            TypeSystem`NestedGrid`PackagePrivate`renderedGrid = 
+            TypeSystem`NestedGrid`PackagePrivate`tmpGrid$]; Null]]; 
+       TypeSystem`NestedGrid`PackagePrivate`initialQ = False; 
+       TypeSystem`NestedGrid`PackagePrivate`$vPos$$; 
+       TypeSystem`NestedGrid`PackagePrivate`$hPos$$; If[
+         FailureQ[TypeSystem`NestedGrid`PackagePrivate`renderedGrid], 
+         TypeSystem`SparseGrid[
+          TypeSystem`H["(data no longer present)"]], 
+         TypeSystem`NestedGrid`PackagePrivate`renderedGrid]], 
+      TrackedSymbols :> {
+       TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$hPos$$}], 
+     DynamicModuleValues :> {}], 
+    TypeSystem`NestedGrid`PackagePrivate`$topBar$$ = Dynamic[
+     TypeSystem`NestedGrid`PackagePrivate`makeFramedBar[
+      TypeSystem`PackageScope`SubViewPathbar[
+      TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+       TypeSystem`NestedGrid`PackagePrivate`updateState[
+       TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+        TypeSystem`NestedGrid`PackagePrivate`localHold[
+        TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]]], 
+     TrackedSymbols :> {TypeSystem`NestedGrid`PackagePrivate`$path$$}], 
+    TypeSystem`NestedGrid`PackagePrivate`$bottomBar$$ = Dynamic[
+     Replace[
+      Replace[
+      TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$, {
+       TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][Null, 
+          Blank[]] -> "", TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`path$, 
+           Blank[]], 
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`pathType$, 
+           Blank[]], 
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$, 
+           Blank[]]] :> (
+         Increment[TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger]; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPath = 
+          TypeSystem`NestedGrid`PackagePrivate`path$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPathType = 
+          TypeSystem`NestedGrid`PackagePrivate`pathType$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPathIsLeafHeader = 
+          TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastOutputID = 
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+           TypeSystem`NestedGrid`PackagePrivate`$outputID$$]; 
+         TypeSystem`NestedGrid`PackagePrivate`makePathTrail[
+          TypeSystem`NestedGrid`PackagePrivate`path$, 
+           TypeSystem`NestedGrid`PackagePrivate`makePathElements]), Null :> 
+        Spacer[10], Blank[] :> Spacer[10]}], 
+      Pattern[TypeSystem`NestedGrid`PackagePrivate`bar, 
+        Except[
+         Alternatives[
+          Blank[Spacer], ""]]] :> 
+      TypeSystem`NestedGrid`PackagePrivate`makeFramedPathbar[
+       TypeSystem`NestedGrid`PackagePrivate`bar]], 
+     TrackedSymbols :> {
+      TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$}], 
+    TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$ = Null}, 
+    DynamicWrapperBox[
+     DynamicBox[ToBoxes[
+       Dataset`DatasetContent[
+       2, "Path" -> Hold[TypeSystem`NestedGrid`PackagePrivate`$path$$], 
+        "Grid" -> Hold[TypeSystem`NestedGrid`PackagePrivate`$grid$$], "State" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$state$$], "VPos" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$vPos$$], "HPos" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$hPos$$], "TopBar" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$topBar$$], "BottomBar" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$bottomBar$$], "OutputID" -> 
+        Hold[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]], StandardForm],
+      ImageSizeCache->{
+       598.435796875, {223.71566772460938`, 229.44760131835938`}},
+      TrackedSymbols:>{
+       TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$grid$$}], 
+     TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$ = 
+     MouseAnnotation[],
+     ImageSizeCache->{
+      598.435796875, {223.71566772460938`, 229.44760131835938`}}],
+    BaseStyle->{
+     LineBreakWithin -> False, 
+      LightDarkAutoColorRules -> <|"MarkedColors" -> True|>},
+    DynamicModuleValues:>{},
+    Initialization:>(TypeSystem`NestedGrid`PackagePrivate`$outputID$$ = 
+     CreateUUID[]),
+    UnsavedVariables:>{TypeSystem`NestedGrid`PackagePrivate`$outputID$$}],
+   Deploy,
+   DefaultBaseStyle->"Deploy"],
+  Dataset`InterpretDataset[1],
+  Editable->False,
+  SelectWithContents->True,
+  Selectable->False]], "Output",
+ CellChangeTimes->{3.992805344666677*^9, 3.9939438803517513`*^9, 
+  3.9943643802762003`*^9, 3.9959790832483997`*^9},
+ CellLabel->"Out[96]=",ExpressionUUID->"46dea217-40be-4c52-a4aa-43d019280dc5"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Conclusion", "Section",ExpressionUUID->"df15fd96-d4a8-4f6d-8e97-5a4d2ef433ea"],
+
+Cell["\<\
+The canonical pair-plane construction separates intrinsic shape from \
+translation, rotation, and scale. A nondegenerate first harmonic is \
+represented canonically by its ordered semi-axis data, or equivalently by a \
+scale-free minor-to-major ratio together with a fixed real Fourier \
+coefficient pair. Reconstruction restores orientation, phase, and size.\
+\>", "Text",ExpressionUUID->"b8989cfc-31a5-4010-a147-794d8e2fb1ee"]
+}, Open  ]]
+}, Open  ]]
+},
+Saveable->True,
+WindowSize->{808, 911},
+WindowMargins->{{Automatic, 336}, {Automatic, 28}},
+WindowTitle->"canonical-pair-plane.nb",
+FrontEndVersion->"14.3 for Mac OS X ARM (64-bit) (July 8, 2025)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"4d4e49de-7ab2-485e-800b-4671571059ac"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "CanonicalHeader"->{
+  Cell[613, 23, 114, 2, 96, "Title",ExpressionUUID->"23d1da86-f815-4e6c-9721-87da1b2ff210",
+   CellTags->"CanonicalHeader"],
+  Cell[730, 27, 128, 2, 52, "Subtitle",ExpressionUUID->"5a676d58-4e34-463b-973b-cfed9569b096",
+   CellTags->"CanonicalHeader"],
+  Cell[883, 33, 114, 2, 66, "Section",ExpressionUUID->"cf71c4a1-70c2-429a-a816-d2f4893f8604",
+   CellTags->"CanonicalHeader"],
+  Cell[1000, 37, 271, 6, 55, "Text",ExpressionUUID->"39dd6531-3a7d-401c-9f8a-a440cc185bb0",
+   CellTags->"CanonicalHeader"],
+  Cell[1308, 48, 113, 2, 66, "Section",ExpressionUUID->"4b082c4a-f023-41ea-b9f8-266667cf205c",
+   CellTags->"CanonicalHeader"],
+  Cell[1424, 52, 272, 6, 55, "Text",ExpressionUUID->"5f686de8-5216-48dc-bf9a-102e23a133ec",
+   CellTags->"CanonicalHeader"],
+  Cell[1733, 63, 114, 2, 66, "Section",ExpressionUUID->"e4c0609f-2b8a-4c34-8ec3-6cea17ac2f6a",
+   CellTags->"CanonicalHeader"],
+  Cell[1850, 67, 271, 6, 33, "Text",ExpressionUUID->"975dd99c-0aaa-4226-8be1-cac8a4369deb",
+   CellTags->"CanonicalHeader"],
+  Cell[2158, 78, 121, 2, 66, "Section",ExpressionUUID->"a90c231a-5d78-4da7-a851-388297b7a059",
+   CellTags->"CanonicalHeader"],
+  Cell[2304, 84, 1220, 69, 1155, "Input",ExpressionUUID->"8e859ce8-5d2c-4379-84e3-a6fe331819de",
+   InitializationCell->True,
+   CellTags->"CanonicalHeader"],
+  Cell[3549, 157, 626, 14, 41, "Print",ExpressionUUID->"b41f2a84-ca13-4be9-9153-5ae3ca6d90f1",
+   CellTags->"CanonicalHeader"],
+  Cell[4178, 173, 630, 14, 41, "Print",ExpressionUUID->"535e71e1-4e37-4d42-8419-7bf00f2ab285",
+   CellTags->"CanonicalHeader"],
+  Cell[4811, 189, 642, 15, 41, "Print",ExpressionUUID->"b73441e5-2c70-45b9-8e3c-d8e476cea60e",
+   CellTags->"CanonicalHeader"],
+  Cell[5456, 206, 640, 15, 41, "Print",ExpressionUUID->"993ca5e5-b08e-475e-ace9-f1f87156646f",
+   CellTags->"CanonicalHeader"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"CanonicalHeader", 122506, 2849}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[613, 23, 114, 2, 96, "Title",ExpressionUUID->"23d1da86-f815-4e6c-9721-87da1b2ff210",
+ CellTags->"CanonicalHeader"],
+Cell[730, 27, 128, 2, 52, "Subtitle",ExpressionUUID->"5a676d58-4e34-463b-973b-cfed9569b096",
+ CellTags->"CanonicalHeader"],
+Cell[CellGroupData[{
+Cell[883, 33, 114, 2, 66, "Section",ExpressionUUID->"cf71c4a1-70c2-429a-a816-d2f4893f8604",
+ CellTags->"CanonicalHeader"],
+Cell[1000, 37, 271, 6, 55, "Text",ExpressionUUID->"39dd6531-3a7d-401c-9f8a-a440cc185bb0",
+ CellTags->"CanonicalHeader"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[1308, 48, 113, 2, 66, "Section",ExpressionUUID->"4b082c4a-f023-41ea-b9f8-266667cf205c",
+ CellTags->"CanonicalHeader"],
+Cell[1424, 52, 272, 6, 55, "Text",ExpressionUUID->"5f686de8-5216-48dc-bf9a-102e23a133ec",
+ CellTags->"CanonicalHeader"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[1733, 63, 114, 2, 66, "Section",ExpressionUUID->"e4c0609f-2b8a-4c34-8ec3-6cea17ac2f6a",
+ CellTags->"CanonicalHeader"],
+Cell[1850, 67, 271, 6, 33, "Text",ExpressionUUID->"975dd99c-0aaa-4226-8be1-cac8a4369deb",
+ CellTags->"CanonicalHeader"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[2158, 78, 121, 2, 66, "Section",ExpressionUUID->"a90c231a-5d78-4da7-a851-388297b7a059",
+ CellTags->"CanonicalHeader"],
+Cell[CellGroupData[{
+Cell[2304, 84, 1220, 69, 1155, "Input",ExpressionUUID->"8e859ce8-5d2c-4379-84e3-a6fe331819de",
+ InitializationCell->True,
+ CellTags->"CanonicalHeader"],
+Cell[CellGroupData[{
+Cell[3549, 157, 626, 14, 41, "Print",ExpressionUUID->"b41f2a84-ca13-4be9-9153-5ae3ca6d90f1",
+ CellTags->"CanonicalHeader"],
+Cell[4178, 173, 630, 14, 41, "Print",ExpressionUUID->"535e71e1-4e37-4d42-8419-7bf00f2ab285",
+ CellTags->"CanonicalHeader"],
+Cell[4811, 189, 642, 15, 41, "Print",ExpressionUUID->"b73441e5-2c70-45b9-8e3c-d8e476cea60e",
+ CellTags->"CanonicalHeader"],
+Cell[5456, 206, 640, 15, 41, "Print",ExpressionUUID->"993ca5e5-b08e-475e-ace9-f1f87156646f",
+ CellTags->"CanonicalHeader"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[6157, 228, 111, 0, 66, "Section",ExpressionUUID->"10db9c37-5c7d-469f-9572-6d732599dfe4"],
+Cell[6271, 230, 2051, 94, 1572, "Input",ExpressionUUID->"676db42c-bbc2-450d-a692-6dc63087fecf"],
+Cell[8325, 326, 287, 7, 98, "Input",ExpressionUUID->"465aeee2-3cae-4edb-9290-34be4ae7410b"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[8649, 338, 106, 0, 66, "Section",ExpressionUUID->"d1a327b0-285d-4282-895f-6be643bb10e8"],
+Cell[8758, 340, 74, 0, 33, "Text",ExpressionUUID->"14c51ed5-0ada-437a-b389-d7154b011983"],
+Cell[8835, 342, 380, 11, 25, "DisplayFormula",ExpressionUUID->"ba238cd0-08f0-47bb-aa44-516203ac2237"],
+Cell[9218, 355, 90, 0, 33, "Text",ExpressionUUID->"c212ce5d-9e36-4109-8b57-1b87f8a353aa"],
+Cell[9311, 357, 276, 8, 25, "DisplayFormula",ExpressionUUID->"569fc6fd-d6f6-492e-b0e0-0708deb1a7ff"],
+Cell[9590, 367, 265, 6, 81, "Input",ExpressionUUID->"cd4e0f28-e9b0-4ceb-9395-b4e802deb4dd"],
+Cell[CellGroupData[{
+Cell[9880, 377, 129, 1, 29, "Input",ExpressionUUID->"16350497-4c3e-47e4-862c-bd76e5f12fcb"],
+Cell[10012, 380, 220, 3, 33, "Output",ExpressionUUID->"f28b08c3-c3d0-4397-af88-004955357b09"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[10281, 389, 109, 0, 66, "Section",ExpressionUUID->"5c827078-7e5b-4bb3-8e75-e62b4edb7da3"],
+Cell[10393, 391, 178, 3, 33, "Text",ExpressionUUID->"779a8a6d-d850-478f-ae40-2e5e33c41232"],
+Cell[10574, 396, 3780, 83, 989, "Input",ExpressionUUID->"42c40d4c-5231-4600-bc1c-d097313c510e"],
+Cell[CellGroupData[{
+Cell[14379, 483, 169, 4, 46, "Input",ExpressionUUID->"326dd3a1-cda2-4c6e-ad70-2d146281da1a"],
+Cell[14551, 489, 1209, 22, 74, "Output",ExpressionUUID->"01093191-ff8f-4577-a622-926ae8532e1d"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[15809, 517, 113, 0, 66, "Section",ExpressionUUID->"e56b1425-13c2-40b1-954f-b24d0f72a7b8"],
+Cell[15925, 519, 255, 4, 55, "Text",ExpressionUUID->"e4ee0708-c51f-40de-be86-55e265f406db"],
+Cell[16183, 525, 385, 12, 185, "Input",ExpressionUUID->"2610c287-d41a-46f6-a981-9ff3318dcf1d"],
+Cell[CellGroupData[{
+Cell[16593, 541, 127, 1, 29, "Input",ExpressionUUID->"1368c0b5-a061-4fb3-9439-23b665b74f67"],
+Cell[16723, 544, 441, 8, 33, "Output",ExpressionUUID->"60116d21-b403-4126-a740-8fd35eb425de"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[17213, 558, 112, 0, 66, "Section",ExpressionUUID->"c2e364c1-8186-4a71-a275-62bfe4cdfcf8"],
+Cell[17328, 560, 349, 10, 150, "Input",ExpressionUUID->"c5a36f5d-644b-4edc-8e38-e78b4f6d6e2e"],
+Cell[17680, 572, 153, 1, 29, "Input",ExpressionUUID->"2390e511-47a1-453c-b2e3-494573affbe9"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[17870, 578, 95, 0, 66, "Section",ExpressionUUID->"8bd35efe-0571-48ab-8819-6bd55058c959"],
+Cell[17968, 580, 195, 3, 55, "Text",ExpressionUUID->"52bfaffc-ba3f-4c45-ab76-23218affeb17"],
+Cell[18166, 585, 659, 34, 549, "Input",ExpressionUUID->"7719872d-3618-46d9-83be-b2cf759703d7"],
+Cell[18828, 621, 294, 6, 64, "Input",ExpressionUUID->"700bb831-3673-4d7d-95a6-95dfdaebe863"],
+Cell[CellGroupData[{
+Cell[19147, 631, 115, 1, 29, "Input",ExpressionUUID->"b00eead1-c343-4081-b70a-16ae08a0bcb6"],
+Cell[19265, 634, 241, 3, 33, "Output",ExpressionUUID->"31b85cb5-c17b-426a-accf-55e8638a579b"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[19543, 642, 111, 1, 29, "Input",ExpressionUUID->"b59792cb-3e75-4e00-a7ff-32a99635e925"],
+Cell[19657, 645, 221, 3, 33, "Output",ExpressionUUID->"802da461-36ee-4434-8ce7-8dd29ec8af87"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[19927, 654, 112, 0, 66, "Section",ExpressionUUID->"5d10ee0c-a7e6-4bdc-9f5c-297c00f3cf15"],
+Cell[20042, 656, 211, 3, 55, "Text",ExpressionUUID->"e5675119-0132-4c8b-bfc3-87476b65624d"],
+Cell[20256, 661, 428, 12, 185, "Input",ExpressionUUID->"c6156293-0928-453c-b512-ee224972ddd7"],
+Cell[CellGroupData[{
+Cell[20709, 677, 186, 6, 81, "Input",ExpressionUUID->"649f94d6-8988-4772-868a-41b83d60ebe1"],
+Cell[20898, 685, 304, 6, 33, "Output",ExpressionUUID->"ccccab3d-21fc-487e-be88-bb4a63cae3e4"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[21251, 697, 98, 0, 66, "Section",ExpressionUUID->"e48261cc-0574-4e92-aeb6-5f1f3111d4d0"],
+Cell[21352, 699, 177, 3, 33, "Text",ExpressionUUID->"d683bc89-fd41-4cc2-8f89-48aadd04722d"],
+Cell[21532, 704, 288, 8, 116, "Input",ExpressionUUID->"c0a6b757-5e76-4a75-b820-3c652149e6f5"],
+Cell[21823, 714, 281, 7, 98, "Input",ExpressionUUID->"32898488-6614-4ea6-9da2-2b4450acda1c"],
+Cell[CellGroupData[{
+Cell[22129, 725, 115, 1, 29, "Input",ExpressionUUID->"383c610f-7622-4c09-848d-f12f01f1713b"],
+Cell[22247, 728, 240, 3, 33, "Output",ExpressionUUID->"2c6ce9be-3707-4fc5-8166-6ed5b1b5007b"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[22524, 736, 111, 1, 29, "Input",ExpressionUUID->"ea3e9578-f3bd-4860-addf-4b3be9483edd"],
+Cell[22638, 739, 220, 3, 33, "Output",ExpressionUUID->"f3a9e39b-9f68-4a35-9ae1-80d64ec118f5"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[22907, 748, 119, 0, 66, "Section",ExpressionUUID->"28fbe8db-09ad-4ee2-97f8-b722b47c3968"],
+Cell[CellGroupData[{
+Cell[23051, 752, 642, 16, 237, "Input",ExpressionUUID->"c45bdc7f-f2c4-482a-a1ed-4e150941a10c"],
+Cell[23696, 770, 770, 13, 53, "Output",ExpressionUUID->"6a430bb4-8fc3-4eba-b43b-5c77472643dd"]
+}, Open  ]],
+Cell[24481, 786, 373, 12, 185, "Input",ExpressionUUID->"814061cb-3b26-4a83-b92f-40dff1e11300"],
+Cell[CellGroupData[{
+Cell[24879, 802, 137, 1, 29, "Input",ExpressionUUID->"848bdf3f-3bc5-4ddb-943a-c2991f6d7887"],
+Cell[25019, 805, 287, 5, 35, "Output",ExpressionUUID->"b98aa0fc-82bc-4437-b611-c28a805ab3f5"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[25355, 816, 103, 0, 66, "Section",ExpressionUUID->"fe93a773-e8f7-448c-bc22-eb9453f1b174"],
+Cell[25461, 818, 269, 4, 55, "Text",ExpressionUUID->"aaa8e65a-e55c-4445-8a85-debe5aa4f570"],
+Cell[25733, 824, 281, 9, 133, "Input",ExpressionUUID->"7150bf9e-887f-4f14-be31-c92a7bc47cd7"],
+Cell[CellGroupData[{
+Cell[26039, 837, 229, 6, 81, "Input",ExpressionUUID->"1cbd4bed-e273-470c-9c71-84cc498ed112"],
+Cell[26271, 845, 269, 5, 33, "Output",ExpressionUUID->"fedd9c8a-664c-4b6a-962c-f616263c3a0f"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[26589, 856, 116, 0, 66, "Section",ExpressionUUID->"63312707-903f-4ca4-b240-3f705cb0dc2d"],
+Cell[26708, 858, 289, 8, 116, "Input",ExpressionUUID->"07407a91-1a6b-4f39-b819-49114edc8d59"],
+Cell[CellGroupData[{
+Cell[27022, 870, 131, 1, 29, "Input",ExpressionUUID->"ebba773c-9c0c-4585-a705-0fbad73b8ea2"],
+Cell[27156, 873, 488, 10, 35, "Output",ExpressionUUID->"89242f29-4437-438d-8e01-58288fa29fa0"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[27693, 889, 116, 0, 66, "Section",ExpressionUUID->"e3259ea5-cd2f-482a-a69a-c80c1a65524a"],
+Cell[CellGroupData[{
+Cell[27834, 893, 306, 12, 185, "Input",ExpressionUUID->"cf146938-48b9-44dc-ad1d-cd0d7c31f60f"],
+Cell[28143, 907, 335, 7, 33, "Output",ExpressionUUID->"6ae79c42-c21c-476e-8ba2-e09aeebf24fa"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[28527, 920, 91, 0, 66, "Section",ExpressionUUID->"a31b9890-454b-4e85-ad82-1cfe9a387588"],
+Cell[28621, 922, 472, 21, 341, "Input",ExpressionUUID->"01842842-58a3-4d51-a1fd-f7bb840d9923"],
+Cell[CellGroupData[{
+Cell[29118, 947, 407, 14, 202, "Input",ExpressionUUID->"ad97afb7-145f-4b06-980a-b028306a6bdf"],
+Cell[29528, 963, 5168, 100, 221, "Output",ExpressionUUID->"706b3935-6fb8-4b69-86dd-2e6ddc0a8c30"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[34745, 1069, 99, 0, 66, "Section",ExpressionUUID->"8db2445c-385b-438b-a22c-9f379b0c9bc6"],
+Cell[34847, 1071, 338, 12, 185, "Input",ExpressionUUID->"aaf48d0a-7755-4b44-aaf6-fa9bed064b09"],
+Cell[CellGroupData[{
+Cell[35210, 1087, 323, 15, 237, "Input",ExpressionUUID->"ec919703-0510-48a6-94c5-67198698a216"],
+Cell[35536, 1104, 8793, 174, 403, "Output",ExpressionUUID->"1a9ad6d7-c332-4be7-b5ed-ffd44442bb25"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[44378, 1284, 107, 0, 66, "Section",ExpressionUUID->"54b609e2-b369-4556-87be-c86e5e0b4931"],
+Cell[44488, 1286, 1673, 44, 705, "Input",ExpressionUUID->"fe833eaf-72ab-48af-bd8c-a6aa10351cb9"],
+Cell[CellGroupData[{
+Cell[46186, 1334, 116, 1, 29, "Input",ExpressionUUID->"f80659ba-edb8-4989-83fb-dde11af652d9"],
+Cell[46305, 1337, 75193, 1481, 470, "Output",ExpressionUUID->"46dea217-40be-4c52-a4aa-43d019280dc5"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[121547, 2824, 84, 0, 66, "Section",ExpressionUUID->"df15fd96-d4a8-4f6d-8e97-5a4d2ef433ea"],
+Cell[121634, 2826, 438, 6, 99, "Text",ExpressionUUID->"b8989cfc-31a5-4010-a147-794d8e2fb1ee"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+

@@ -1,0 +1,19 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.blg
+*.bcf
+*.run.xml
+
+# TeXShop / editor temporary files
+*.bak
+*.tmp
+*~
+
+# macOS metadata
+.DS_Store

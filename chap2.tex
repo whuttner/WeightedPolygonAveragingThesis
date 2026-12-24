@@ -1,0 +1,2167 @@
+\chapter{Spectral Dominance and Geometric Consequences}
+\label{ch:spectral-dominance}
+
+\section*{Nontechnical Overview}
+\addcontentsline{toc}{section}{Nontechnical Overview}
+
+Take a closed drawing made of straight sides. At each step, move every corner the same share of the way toward the next corner, with all corners moving at once. Keep that share fixed as the steps continue. This chapter explains why repeating such a simple instruction can turn a tangled or dented drawing into one whose outline has no dents or crossings and whose corners all bend the same way.
+
+The explanation uses the simple ingredients introduced in Chapter 1. Some fade faster than others. When the ingredients that remain longest are present and produce a shape that is not flattened into a line, they can eventually determine the drawing's appearance. The proof follows how quickly the other ingredients fade and how small they must become before they can no longer spoil the outline. It also checks that the corners eventually follow their order around the drawing's center. The original drawing continues to shrink toward a point; enlarging it lets us examine its outline.
+
+Once an outline is strictly convex, with no flat corners, further averaging preserves that property. Exchanging the movement share with the fraction left behind leaves the rates of decay unchanged, so a share and its complement untangle a drawing equally fast.
+
+The chapter also estimates the waiting time. More corners generally mean a longer wait. For collections of starting drawings that meet the chapter's conditions, doubling the number of corners gives an upper estimate that grows about fourfold when the movement share is held fixed. This is not a promise for every possible drawing: the estimate also depends on its starting appearance and on how close the surviving shape is to being flat.
+
+The chapter also supplies a computable test that guarantees both strict geometric properties from a given step onward. It measures the remaining irregularities using each pattern's own decay rate and its effect on bending, and compares them with how far the lasting shape is from being flat. Under the chapter's normalization, no fixed positive allowance for arbitrary changes in corner positions works for every number of corners.
+
+\section*{Chapter Roadmap}
+
+
+The main conclusion of this chapter is a coefficient criterion: if the
+two first-harmonic coefficients of a centered polygon have different
+moduli,
+\[
+\Delta=\bigl||c_1|-|c_{n-1}|\bigr|>0,
+\]
+then its averaging iterates eventually become strictly convex and
+strictly radially convex and remain so
+(Corollary~\ref{cor:coefficient-eventual-convexification}). The
+sections build toward this criterion and then quantify it.
+\begin{itemize}
+\item Section~\ref{sec:spectral-structure} computes the eigenvalues of
+$A_{\alpha}^{(n)}$ and shows that, among the nonconstant modes, the
+first-harmonic pair decays most slowly. It also shows that $\alpha$ and
+$1-\alpha$ give the same decay rates.
+\item Section~\ref{sec:gap-asymptotics} measures the separation between
+the first harmonic and the other modes by the logarithmic spectral gap
+$\gamma_n(\alpha)$ and shows that it is of order $\alpha(1-\alpha)/n^2$.
+This sets the time scale for the rest of the chapter.
+\item Section~\ref{sec:mode-dominance} turns the gap into a bound on the
+ratio of the remaining modes to the first harmonic, so rescaled iterates
+approach the first-harmonic polygons.
+\item Section~\ref{sec:convexity} defines the two geometric
+properties, strict convexity and strict radial convexity, the second of
+which requires the vertices to go around the centroid once, in order. It
+shows that the first implies the second and that both survive small
+perturbations (the second among centered polygons).
+\item Section~\ref{sec:convexity-preservation} shows that averaging
+never destroys either property.
+\item Section~\ref{sec:eventual-convexification} combines these facts:
+once the rescaled iterates are close enough to first-harmonic polygons
+with one of the properties, they have it themselves. It ends with the
+coefficient criterion $\Delta>0$.
+\item Section~\ref{sec:convexification-time} bounds when this happens,
+polygon by polygon, and gives a bound of order $n^2/[\alpha(1-\alpha)]$
+for families satisfying a uniform hypothesis.
+\item Section~\ref{pc:sec:geometry} offers, in place of that
+hypothesis, a computable certificate, which Chapter~\ref{ch:numerical-investigation}
+uses to bound the expected waiting time for random polygons.
+\end{itemize}
+These results also provide the foundation for the analysis of the
+limiting first-harmonic geometry in Chapter~\ref{ch:first-harmonic}.
+
+Throughout this chapter, we assume
+\[
+n\ge4,
+\qquad
+0<\alpha<1.
+\]
+This ensures that the first-harmonic frequencies $1$ and $n-1$ are
+distinct and that at least one complementary Fourier mode is present.
+For $n=3$, every centered polygon already lies in $E_{\pm1}$, so the
+complementary-mode estimates below are vacuous and the corresponding
+mode-dominance conclusions hold immediately.
+
+\section{\texorpdfstring{Spectral Structure of $A_{\alpha}^{(n)}$}
+                         {Spectral Structure of A-alpha}}
+\label{sec:spectral-structure}
+                         
+Recall from \eqref{eq:laplacian-averaging-matrix} that
+$A_{\alpha}^{(n)}$ acts by
+\[
+(A_{\alpha}^{(n)} \vec p\,)_j
+=
+(1-\alpha)p_j + \alpha p_{j+1},
+\qquad 0<\alpha<1.
+\]
+
+By Theorem~\ref{thm:circulant-diagonalization}, $A_{\alpha}^{(n)}$ is
+diagonal in the Fourier basis $\{\vec\phi_k\}_{k=0}^{n-1}$, with
+eigenvalues
+\[
+\lambda_k^{(n)}(\alpha)
+=
+(1-\alpha)+\alpha e^{2\pi i k/n},
+\qquad
+\mu_k^{(n)}(\alpha) := |\lambda_k^{(n)}(\alpha)|.
+\]
+Hence, for every polygon $\vec p=\sum_{k=0}^{n-1}c_k\vec\phi_k$ and every
+integer $m\ge0$,
+\[
+(A_{\alpha}^{(n)})^m\vec p
+=
+\sum_{k=0}^{n-1}c_k\bigl(\lambda_k^{(n)}(\alpha)\bigr)^m\vec\phi_k .
+\]
+For $n\ge4$, write
+\[
+E_\perp
+=
+\Span\{\vec\phi_2,\ldots,\vec\phi_{n-2}\}
+=
+(E_0\oplus E_{\pm1})^\perp .
+\]
+Since the Fourier basis is orthonormal (Theorem~\ref{thm:fourier-onb}),
+\[
+\bigl\|(A_{\alpha}^{(n)})^m\vec p\,\bigr\|^2
+=
+\sum_{k=0}^{n-1}\mu_k^{(n)}(\alpha)^{2m}|c_k|^2 ,
+\]
+and, more generally, for any set $K$ of frequencies the projection of
+$(A_{\alpha}^{(n)})^m\vec p$ onto $\Span\{\vec\phi_k:k\in K\}$ has
+squared norm $\sum_{k\in K}\mu_k^{(n)}(\alpha)^{2m}|c_k|^2$; in
+particular, this gives the norms of the projections onto $E_{\pm1}$ and
+onto $E_\perp$.
+
+The constant (centroid) mode has $\mu_0^{(n)}(\alpha)=1$. For
+$1\le k\le n-1$, formula \eqref{eq:mu-squared} below gives
+$0\le\mu_k^{(n)}(\alpha)<1$, because $\sin^2(\pi k/n)>0$ and
+$\alpha(1-\alpha)>0$.
+Lemma~\ref{lem:spectral-ordering} below shows that, among the
+nonconstant modes, the modes $1$ and $n-1$ have the largest magnitude,
+so they form the first-harmonic pair, which dominates, while every mode
+in $E_\perp$ decays strictly faster under iteration.
+
+\input{figures/eigenvalue-locus}
+
+\begin{lemma}[Spectral ordering]
+\label{lem:spectral-ordering}
+For every $0<\alpha<1$ and $n\ge4$,
+\[
+\mu_1^{(n)}(\alpha)>
+\mu_2^{(n)}(\alpha)>\cdots>
+\mu_{\lfloor n/2\rfloor}^{(n)}(\alpha).
+\]
+Moreover,
+\[
+\mu_k^{(n)}(\alpha)
+=\mu_{n-k}^{(n)}(\alpha),
+\qquad 1\le k\le n-1.
+\]
+Consequently,
+\[
+\max_{2\le k\le n-2}\mu_k^{(n)}(\alpha)
+=
+\mu_2^{(n)}(\alpha)
+<
+\mu_1^{(n)}(\alpha)
+=
+\mu_{n-1}^{(n)}(\alpha).
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $0\le k\le n-1$ and write $\theta=2\pi k/n$. Since $\alpha$ is
+real, $\overline{\lambda_k^{(n)}(\alpha)}=(1-\alpha)+\alpha e^{-i\theta}$, so
+\begin{align}
+\mu_k^{(n)}(\alpha)^2
+&=\bigl((1-\alpha)+\alpha e^{i\theta}\bigr)
+  \bigl((1-\alpha)+\alpha e^{-i\theta}\bigr)
+ =(1-\alpha)^2+\alpha(1-\alpha)\bigl(e^{i\theta}+e^{-i\theta}\bigr)+\alpha^2
+ \notag\\
+&=(1-\alpha)^2+\alpha^2+2\alpha(1-\alpha)\cos\theta
+ =1-2\alpha(1-\alpha)(1-\cos\theta)
+ \notag\\
+&=1-4\alpha(1-\alpha)\sin^2\!\left(\frac{\pi k}{n}\right),
+\label{eq:mu-squared}
+\end{align}
+using $(1-\alpha)^2+\alpha^2=1-2\alpha(1-\alpha)$ and
+$1-\cos\theta=2\sin^2(\theta/2)$.
+
+For $1\le k<\ell\le\lfloor n/2\rfloor$ we have
+$0<\pi k/n<\pi\ell/n\le\pi/2$, an interval on which $\sin^2$ is strictly increasing.
+Since $4\alpha(1-\alpha)>0$, it follows that
+$\mu_k^{(n)}(\alpha)^2>\mu_\ell^{(n)}(\alpha)^2$, and hence
+$\mu_k^{(n)}(\alpha)>\mu_\ell^{(n)}(\alpha)$, because both are
+nonnegative. Finally, $\sin(\pi(n-k)/n)=\sin(\pi k/n)$ gives
+$\mu_{n-k}^{(n)}(\alpha)=\mu_k^{(n)}(\alpha)$ for $1\le k\le n-1$. Thus
+the frequencies beyond $\lfloor n/2\rfloor$ repeat the magnitudes
+already listed, in reverse order.
+
+For the consequence, let $2\le k\le n-2$ and put
+$k'=\min\{k,n-k\}$. Then $2\le k'\le\lfloor n/2\rfloor$, a range that
+is nonempty because $n\ge4$, and therefore
+$\mu_k^{(n)}(\alpha)=\mu_{k'}^{(n)}(\alpha)\le\mu_2^{(n)}(\alpha)
+<\mu_1^{(n)}(\alpha)$, with equality in the first inequality exactly when $k\in\{2,n-2\}$.
+In particular, $1$ and $n-1$ are the only nonconstant frequencies of
+largest magnitude.
+\end{proof}
+
+\begin{lemma}[$\alpha\leftrightarrow 1-\alpha$ symmetry]
+\label{lem:alpha-reflection-symmetry}
+Let $0<\alpha<1$, let $S$ be the cyclic shift of
+\eqref{eq:laplacian-averaging-matrix}, and let $R$ denote reversal of
+the cyclic ordering, $(R\vec p\,)_j=p_{-j}$, with indices modulo $n$.
+Then
+\[
+A_{1-\alpha}^{(n)}
+=
+S R A_{\alpha}^{(n)} R.
+\]
+Consequently, for every integer $m\ge0$,
+\[
+\bigl(A_{1-\alpha}^{(n)}\bigr)^m
+=
+S^m R\bigl(A_{\alpha}^{(n)}\bigr)^m R.
+\]
+Moreover,
+\[
+\mu_k^{(n)}(1-\alpha)
+=
+\mu_k^{(n)}(\alpha)
+\qquad
+(0\le k\le n-1).
+\]
+\end{lemma}
+
+\begin{proof}
+Operator products act from right to left. Since
+$(R^2\vec p\,)_j=p_j$, we have $R^2=I$, and
+\[
+(RSR\vec p\,)_j=(SR\vec p\,)_{-j}=(R\vec p\,)_{1-j}=p_{j-1},
+\]
+so $RSR=S^{-1}$. Since $A_\alpha^{(n)}=(1-\alpha)I+\alpha S$, it follows
+that
+\[
+B:=RA_\alpha^{(n)}R=(1-\alpha)I+\alpha S^{-1},
+\qquad
+SB=(1-\alpha)S+\alpha I=A_{1-\alpha}^{(n)}.
+\]
+For the powers, note that $B$ is a polynomial in $S^{-1}$ and therefore commutes with
+$S$, so $(SB)^m=S^mB^m$; and $B^m=R\bigl(A_\alpha^{(n)}\bigr)^mR$
+because $R^2=I$. Hence
+$\bigl(A_{1-\alpha}^{(n)}\bigr)^m=S^mR\bigl(A_\alpha^{(n)}\bigr)^mR$.
+
+Finally, by \eqref{eq:mu-squared}, $\mu_k^{(n)}(\alpha)^2$ depends on
+$\alpha$ only through $\alpha(1-\alpha)$, which is unchanged under $\alpha\mapsto1-\alpha$.
+Since both magnitudes are nonnegative,
+$\mu_k^{(n)}(1-\alpha)=\mu_k^{(n)}(\alpha)$.
+\end{proof}
+
+Lemma~\ref{lem:alpha-reflection-symmetry} reduces the parameter range.
+For every spectral quantity considered below that depends only on the
+eigenvalue magnitudes of \(A_{\alpha}^{(n)}\), the transformation
+\(\alpha\mapsto 1-\alpha\) leaves that quantity unchanged. Accordingly,
+when discussing such spectral quantities it is enough to restrict attention
+to the half-interval
+\[
+0<\alpha\le \frac12.
+\]
+Results about the polygon iterates themselves remain stated for
+\(0<\alpha<1\), because the operator identity also shifts and reverses
+the initial polygon. Corollary~\ref{cor:alpha-reflection-convexification-times}
+extends the same half-interval reduction to the strict-convexity
+and strict-radial-convexity stopping-time distributions of
+reversal-invariant random polygon ensembles (centered ones, in the
+radial case).
+
+\section{Spectral-Gap Asymptotics}
+\label{sec:gap-asymptotics}
+
+Section~\ref{sec:spectral-structure} shows that the first-harmonic pair
+decays most slowly; this section measures by how much. The logarithmic
+spectral gap $\gamma_n(\alpha)$ defined below is the exponential rate at
+which the complementary modes fade relative to the first harmonic, so
+roughly $1/\gamma_n(\alpha)$ averaging steps shrink their relative size
+by a factor of $e$. This quantity sets the time scale for the rest of
+the chapter.
+
+\begin{definition}[Logarithmic spectral gap]
+\label{def:log-spectral-gap}
+For $n\ge4$ and $0<\alpha<1$, define the complementary contraction ratio
+\[
+q_n(\alpha)
+:=
+\frac{\max_{2\le k\le n-2}\mu_k^{(n)}(\alpha)}
+     {\mu_1^{(n)}(\alpha)}
+=
+\frac{\mu_2^{(n)}(\alpha)}{\mu_1^{(n)}(\alpha)}
+\in[0,1),
+\]
+where the middle equality and $q_n(\alpha)<1$ follow from
+Lemma~\ref{lem:spectral-ordering}, and $\mu_1^{(n)}(\alpha)>0$ because,
+by \eqref{eq:mu-squared},
+$\mu_1^{(n)}(\alpha)^2=1-4\alpha(1-\alpha)\sin^2(\pi/n)
+\ge1-\sin^2(\pi/4)=\tfrac12$. Further, define the logarithmic spectral gap in the extended nonnegative
+reals by
+\[
+\gamma_n(\alpha)
+:=
+\begin{cases}
+-\log q_n(\alpha), & q_n(\alpha)>0,\\[4pt]
++\infty, & q_n(\alpha)=0.
+\end{cases}
+\]
+The zero-ratio case occurs exactly at
+\[
+(n,\alpha)=\left(4,\frac12\right).
+\]
+Indeed, for $n=4$ the only complementary frequency is $k=2$, and
+\eqref{eq:mu-squared} gives
+$\mu_2^{(4)}(\alpha)^2=1-4\alpha(1-\alpha)=(1-2\alpha)^2$, so
+\[
+\mu_2^{(4)}(\alpha)=|1-2\alpha|,
+\]
+whereas for $n>4$ one has $\sin(2\pi/n)<1$ and $4\alpha(1-\alpha)\le1$,
+so \eqref{eq:mu-squared} gives
+$\mu_2^{(n)}(\alpha)^2\ge1-\sin^2(2\pi/n)>0$.
+Thus $\gamma_4(1/2)=+\infty$, reflecting the fact that the
+complementary mode is annihilated after one averaging step. For every
+other $(n,\alpha)$,
+\[
+\gamma_n(\alpha)
+=
+\log\!\left(
+\frac{\mu_1^{(n)}(\alpha)}{\mu_2^{(n)}(\alpha)}
+\right)
+\in(0,\infty).
+\]
+\end{definition}
+
+\begin{corollary}[Spectral-gap symmetry]
+\label{cor:alpha-reflection-spectral-gap}
+For every $n\ge4$ and every $0<\alpha<1$,
+\[
+\gamma_n(1-\alpha)=\gamma_n(\alpha).
+\]
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:alpha-reflection-symmetry},
+\[
+\mu_k^{(n)}(1-\alpha)=\mu_k^{(n)}(\alpha)
+\]
+for every $k$. Substituting these identities into
+Definition~\ref{def:log-spectral-gap} gives the result.
+\end{proof}
+
+\begin{lemma}[Large-$n$ spectral-gap asymptotics]\label{lem:gap-asymptotics}
+For fixed $0<\alpha<1$, set
+\[
+t=\alpha(1-\alpha).
+\]
+Then, as $n\to\infty$,
+\[
+\gamma_n(\alpha)
+=
+\frac{6\pi^2 t}{n^2}
++
+\frac{10\pi^4 t(6t-1)}{n^4}
++
+\mathcal{O}(n^{-6}).
+\]
+In particular,
+\[
+\gamma_n(\alpha)
+\sim
+\frac{6\pi^2\alpha(1-\alpha)}{n^2}.
+\]
+Consequently, the leading-order residual satisfies
+\[
+n^4\left(
+\gamma_n(\alpha)
+-
+\frac{6\pi^2\alpha(1-\alpha)}{n^2}
+\right)
+\longrightarrow
+10\pi^4\alpha(1-\alpha)
+\left(6\alpha(1-\alpha)-1\right).
+\]
+\end{lemma}
+
+\begin{proof}
+See Appendix~\ref{subsec:app-spectral-gap}, where the Taylor expansion
+in powers of $x=\pi/n$ is carried through order $n^{-4}$; the displayed
+residual limit follows by subtracting the leading $n^{-2}$ term and
+multiplying by $n^4$.
+\end{proof}
+
+Since $t=\alpha(1-\alpha)\le\frac14$, the arguments of both
+logarithms stay below $4\pi^2/n^2$ uniformly in $\alpha$, and every
+coefficient of the expansion is a polynomial in $t$; hence the implied
+constant in the $\mathcal{O}(n^{-6})$ term can be taken independent of
+$\alpha$. In fact the remainder is at most an absolute constant times
+$t/n^6$, so the relative error of the two-term expansion is
+$\mathcal{O}(n^{-4})$ uniformly in $\alpha$
+(Appendix~\ref{app:analytical-proofs}).
+
+Lemma~\ref{lem:gap-asymptotics} describes $\gamma_n(\alpha)$ for large
+$n$. The following bound holds for every $n\ge4$; its constant $16$
+is smaller than the asymptotic constant $6\pi^2$ by the factor
+$6\pi^2/16\approx3.7$.
+
+\begin{lemma}[Uniform lower bound for the spectral gap]
+\label{lem:gap-lower-bound}
+For every $n\ge4$ and every $0<\alpha<1$,
+\[
+\gamma_n(\alpha)\ge\frac{16\,\alpha(1-\alpha)}{n^2},
+\qquad\text{equivalently}\qquad
+\frac{1}{\gamma_n(\alpha)}\le\frac{n^2}{16\,\alpha(1-\alpha)},
+\]
+with $1/\gamma_4(1/2)=0$.
+\end{lemma}
+
+\begin{proof}
+At $(n,\alpha)=(4,\tfrac12)$, $\gamma_n(\alpha)=+\infty$ and there is
+nothing to prove, so assume $(n,\alpha)\ne(4,\tfrac12)$.
+Set
+\[
+t=\alpha(1-\alpha),
+\qquad
+x=\frac{\pi}{n}.
+\]
+Since $(n,\alpha)\ne(4,\tfrac12)$, the eigenvalue $\mu_2^{(n)}(\alpha)$ is
+nonzero by Definition~\ref{def:log-spectral-gap}, and
+\eqref{eq:mu-squared} gives
+$\mu_k^{(n)}(\alpha)^2=1-4t\sin^2(kx)$. Hence
+\[
+\gamma_n(\alpha)
+=
+\log\frac{\mu_1^{(n)}(\alpha)}{\mu_2^{(n)}(\alpha)}
+=
+\frac12\log\frac{\mu_1^{(n)}(\alpha)^2}{\mu_2^{(n)}(\alpha)^2}
+=
+\frac12
+\log\!\left(
+\frac{1-4t\sin^2 x}
+     {1-4t\sin^2(2x)}
+\right).
+\]
+For $n\ge4$, one has $0<x\le\pi/4$, so $\cos x\ge\cos(\pi/4)$ and
+\[
+\sin(2x)=2\sin x\cos x\ge\sqrt2\,\sin x>\sin x>0;
+\qquad\text{hence}\qquad
+\sin^2(2x)>\sin^2x.
+\]
+The denominator $1-4t\sin^2(2x)=\mu_2^{(n)}(\alpha)^2$ is positive.
+Consequently,
+\[
+\frac{1-4t\sin^2x}
+     {1-4t\sin^2(2x)}
+=
+1+
+\frac{
+4t\bigl(\sin^2(2x)-\sin^2x\bigr)
+}{
+1-4t\sin^2(2x)
+}.
+\]
+Let
+\[
+u=
+\frac{
+4t\bigl(\sin^2(2x)-\sin^2x\bigr)
+}{
+1-4t\sin^2(2x)
+}.
+\]
+Then $u>0$, and the elementary inequality
+\[
+\log(1+u)=\int_0^u\frac{ds}{1+s}\ge\frac{u}{1+u}
+\]
+yields, since
+$1+u=\bigl(1-4t\sin^2x\bigr)/\bigl(1-4t\sin^2(2x)\bigr)$ and hence
+$u/(1+u)=4t\bigl(\sin^2(2x)-\sin^2x\bigr)/\bigl(1-4t\sin^2x\bigr)$,
+\begin{align*}
+\gamma_n(\alpha)
+&\ge
+\frac12\frac{u}{1+u}
+\\
+&=
+\frac{
+2t\bigl(\sin^2(2x)-\sin^2x\bigr)
+}{
+1-4t\sin^2x
+}
+\\
+&\ge
+2t\bigl(\sin^2(2x)-\sin^2x\bigr).
+\end{align*}
+The last inequality follows because
+\[
+0<1-4t\sin^2x=\mu_1^{(n)}(\alpha)^2\le1.
+\]
+
+The identity $\sin^2A-\sin^2B=\sin(A+B)\sin(A-B)$, with $A=2x$ and
+$B=x$, gives
+\[
+\sin^2(2x)-\sin^2x
+=
+\sin(3x)\sin x,
+\]
+which now gives a uniform lower bound. A concave function $f$ on
+$[0,a]$ with $f(0)=0$ satisfies $f(y)\ge\bigl(f(a)/a\bigr)y$ for
+$0\le y\le a$, since its graph lies above the chord. The sine is
+concave on $[0,\pi]$. Since $0<x\le\pi/4$, taking $a=\pi/4$ gives
+\[
+\sin x
+\ge
+\frac{\sin(\pi/4)}{\pi/4}\,x
+=
+\frac{2\sqrt2}{\pi}\,x.
+\]
+Similarly, because $0<3x\le3\pi/4$, taking $a=3\pi/4$ gives
+\[
+\sin(3x)
+\ge
+\frac{\sin(3\pi/4)}{3\pi/4}\,(3x)
+=
+\frac{2\sqrt2}{\pi}\,x.
+\]
+Therefore,
+\[
+\sin^2(2x)-\sin^2x
+=
+\sin(3x)\sin x
+\ge
+\frac{8x^2}{\pi^2}
+=
+\frac{8}{n^2}.
+\]
+Combining the preceding estimates gives
+\[
+\gamma_n(\alpha)
+\ge
+\frac{16t}{n^2}
+=
+\frac{16\alpha(1-\alpha)}{n^2}.
+\]
+\end{proof}
+
+\section{Quantitative Mode Dominance}
+\label{sec:mode-dominance}
+
+This section turns the spectral gap into a statement about polygons.
+In the Euclidean norm, the part of an iterate outside the
+first-harmonic plane $E_{\pm1}$ shrinks, relative to its first-harmonic
+part, by at least the factor $q_n(\alpha)$ at every step. Normalized
+iterates therefore approach $E_{\pm1}$.
+
+
+\begin{theorem}[Quantitative dominance]\label{thm:quant-dominance}
+Let $n\ge4$ and $0<\alpha<1$. If $\vec p\in E_0^\perp$ and
+$\mathrm{proj}_{E_{\pm1}}\vec p\neq 0$, then, for every integer
+$m\ge0$,
+\[
+\frac{\|\mathrm{proj}_{E_\perp}(A_{\alpha}^{(n)})^m\vec p \,\|}
+     {\|\mathrm{proj}_{E_{\pm1}}(A_{\alpha}^{(n)})^m\vec p \,\|}
+\le
+C(\vec p\,)q_n(\alpha)^m,
+\]
+where $q_n(\alpha)$ is defined in
+Definition~\ref{def:log-spectral-gap}, with the convention
+$q_n(\alpha)^0=1$ also when $q_n(\alpha)=0$, and
+\[
+C(\vec p\,)
+=
+\frac{
+\left(\sum_{k=2}^{n-2} |c_k|^2\right)^{1/2}
+}{
+\left(|c_1|^2 + |c_{n-1}|^2\right)^{1/2}
+},
+\]
+where $c_k=\langle\vec p,\vec\phi_k\rangle$ are the Fourier
+coefficients of $\vec p$. Thus $C(\vec p\,)$ is exactly the ratio on
+the left at $m=0$, namely
+$\|\mathrm{proj}_{E_\perp}\vec p\,\|/\|\mathrm{proj}_{E_{\pm1}}\vec p\,\|$.
+\end{theorem}
+
+\begin{proof}
+Since $\vec p\in E_0^\perp$, we have $c_0=0$, so
+\[
+\vec p=\sum_{k=1}^{n-1} c_k \vec\phi_k.
+\]
+Then, as in Section~\ref{sec:spectral-structure},
+\[
+(A_{\alpha}^{(n)})^m\vec p
+=
+\sum_{k=1}^{n-1}
+c_k \bigl(\lambda_k^{(n)}(\alpha)\bigr)^{\! m} \vec\phi_k.
+\]
+By the projection-norm identity of Section~\ref{sec:spectral-structure},
+and since
+$\mu_k^{(n)}(\alpha)\le\mu_2^{(n)}(\alpha)$ for $2\le k\le n-2$ by
+Lemma~\ref{lem:spectral-ordering},
+\[
+\|\mathrm{proj}_{E_\perp}(A_{\alpha}^{(n)})^m\vec p\,\|
+=
+\left(
+\sum_{k=2}^{n-2}
+|c_k|^2 \, |\lambda_k^{(n)}(\alpha)|^{2m}
+\right)^{\! 1/2}
+\le
+\bigl(\mu_2^{(n)}(\alpha)\bigr)^{\! m}
+\left(
+\sum_{k=2}^{n-2} |c_k|^2
+\right)^{\! 1/2}.
+\]
+Similarly, since $\mu_{n-1}^{(n)}(\alpha)=\mu_1^{(n)}(\alpha)$ by
+Lemma~\ref{lem:spectral-ordering},
+\[
+\|\mathrm{proj}_{E_{\pm1}}(A_{\alpha}^{(n)})^m\vec p\,\|
+=
+\bigl(\mu_1^{(n)}(\alpha)\bigr)^{\! m}
+\left(|c_1|^2 + |c_{n-1}|^2\right)^{1/2}.
+\]
+The second expression is positive, because $\mu_1^{(n)}(\alpha)>0$
+(Definition~\ref{def:log-spectral-gap}) and
+$|c_1|^2+|c_{n-1}|^2>0$ by hypothesis. Dividing the first expression by
+the second gives the bound
+\[
+\left(\frac{\mu_2^{(n)}(\alpha)}{\mu_1^{(n)}(\alpha)}\right)^{\!m}
+C(\vec p\,)
+=
+C(\vec p\,)q_n(\alpha)^m;
+\]
+at $m=0$ with $q_n(\alpha)=0$, the factor $\mu_2^{(n)}(\alpha)^0=1$
+matches the convention $q_n(\alpha)^0=1$.
+\end{proof}
+
+The complementary-to-first-harmonic ratio in fact decreases by at least
+the factor
+\[
+q_n(\alpha)
+=
+\frac{\mu_2^{(n)}(\alpha)}{\mu_1^{(n)}(\alpha)}
+\]
+at every step: $A_{\alpha}^{(n)}$ multiplies the norm of every vector
+in $E_{\pm1}$ by exactly $\mu_1^{(n)}(\alpha)$ and the norm of every
+vector in $E_\perp$ by at most $\mu_2^{(n)}(\alpha)$, so the ratio at
+step $m+1$ is at most $q_n(\alpha)$ times the ratio at step $m$.
+When $q_n(\alpha)>0$, this is equivalently exponential decay at rate
+$\gamma_n(\alpha)$, since $q_n(\alpha)^m=e^{-m\gamma_n(\alpha)}$.
+At the exceptional point $(n,\alpha)=(4,1/2)$, one has
+$q_n(\alpha)=0$, so the complementary component vanishes after one
+iteration rather than decaying exponentially.
+
+\begin{corollary}[Directional convergence]
+\label{cor:directional-convergence}
+Under the hypotheses of Theorem~\ref{thm:quant-dominance}, the iterates
+$(A_{\alpha}^{(n)})^m\vec p$ are nonzero and, for every integer $m\ge0$,
+\[
+\operatorname{dist}\!\left(
+\frac{(A_{\alpha}^{(n)})^m\vec p}{\|(A_{\alpha}^{(n)})^m\vec p\,\|},
+E_{\pm1}
+\right)
+\le
+C(\vec p\,)q_n(\alpha)^m
+\longrightarrow 0
+\qquad(m\to\infty).
+\]
+\end{corollary}
+
+\begin{proof}
+Since $A_{\alpha}^{(n)}$ maps $E_0^\perp=E_{\pm1}\oplus E_\perp$ into
+itself, write $(A_{\alpha}^{(n)})^m\vec p=\vec x_m+\vec y_m$
+with $\vec x_m\in E_{\pm1}$ and $\vec y_m\in E_\perp$. By the proof of
+Theorem~\ref{thm:quant-dominance}, $\|\vec x_m\|>0$, so the iterate is
+nonzero. The distance from a vector to the subspace $E_{\pm1}$ is the
+norm of its component orthogonal to $E_{\pm1}$, which here is the
+$E_\perp$ component, and $\|\vec x_m+\vec y_m\|\ge\|\vec x_m\|$ by the
+Pythagorean theorem. Hence, by Theorem~\ref{thm:quant-dominance},
+\[
+\mathrm{dist}\!\left(
+\frac{\vec x_m+\vec y_m}{\|\vec x_m+\vec y_m\|},
+E_{\pm1}
+\right)
+=
+\frac{\|\vec y_m\|}{\|\vec x_m+\vec y_m\|}
+\le
+\frac{\|\vec y_m\|}{\|\vec x_m\|}
+\le
+C(\vec p\,)q_n(\alpha)^m,
+\]
+which tends to $0$ because $0\le q_n(\alpha)<1$.
+\end{proof}
+
+\section{Two Geometric Properties}
+\label{sec:convexity}
+
+This section defines the two geometric properties that the rest of the
+chapter tracks along the averaging orbit: strict convexity and strict
+radial convexity. It shows that the first implies the second and that
+both survive small perturbations of the vertices (strict radial
+convexity among centered polygons). Openness is what
+allows the convergence results of Section~\ref{sec:mode-dominance} to
+transfer a property from the limiting first-harmonic polygons to the
+iterates themselves.
+
+\begin{definition}[Simple polygon]
+A polygon
+\[
+\vec p=(p_0,\ldots,p_{n-1})^{\mathsf T}
+\]
+is \emph{simple} if nonadjacent edges are disjoint and adjacent
+edges intersect only at their common endpoint, where all indices
+are understood modulo $n$.
+\end{definition}
+
+\begin{definition}[Convexity and strict convexity]
+\label{def:strict-convexity}
+Let
+\[
+\vec p=(p_0,\ldots,p_{n-1})^{\mathsf T}
+\]
+be a polygon, not necessarily simple. No orientation of the cyclic vertex
+ordering is prescribed.
+
+The polygon is \emph{convex} if its polygonal boundary is the boundary of
+its convex hull.
+
+Writing
+\[
+e_j=p_{j+1}-p_j,
+\]
+with indices modulo $n$ (so $e_{n-1}=p_0-p_{n-1}$), a polygon with a
+zero edge is not strictly convex. Otherwise, define the signed turning
+angles
+\[
+\tau_j
+=
+\operatorname{Arg}\!\left(\frac{e_{j+1}}{e_j}\right)
+\in(-\pi,\pi].
+\]
+The polygon is \emph{strictly convex} if either
+\[
+0<\tau_j<\pi
+\qquad
+\text{for every }j,
+\qquad
+\sum_{j=0}^{n-1}\tau_j=2\pi,
+\]
+or
+\[
+-\pi<\tau_j<0
+\qquad
+\text{for every }j,
+\qquad
+\sum_{j=0}^{n-1}\tau_j=-2\pi.
+\]
+\end{definition}
+
+Thus the definition is orientation-neutral: all consecutive turns must
+have one strict sign, no turn may be zero or equal to \(\pi\) in
+magnitude, and the total signed turning must be exactly \(\pm2\pi\).
+
+Equivalently, a polygon is strictly convex exactly when it is simple,
+its polygonal boundary is the boundary of its convex hull, and every
+vertex is an extreme point of that hull (so, in particular, no three
+consecutive vertices are collinear). This is the polygonal form of the
+classical fact that a closed curve whose curvature has one sign and
+whose tangent turns exactly once is simple and
+convex~\cite{doCarmo1976diffgeo}. In outline, for the counterclockwise
+case: lift the edge directions to real numbers $\psi_j$ with
+$\psi_{j+1}=\psi_j+\tau_j$; the total-turn condition gives
+$\psi_n=\psi_0+2\pi$, so the directions increase strictly through
+exactly one turn, in steps smaller than $\pi$. For a unit vector
+$u=e^{i\varphi}$, the height $\langle p_j,u\rangle$ changes by
+$\langle e_j,u\rangle=|e_j|\cos(\psi_j-\varphi)$, so along the cycle it
+increases on one block of consecutive indices and decreases on the
+complementary block. If $\psi_j-\pi/2<\varphi<\psi_{j+1}-\pi/2$, then
+the height increases strictly into $p_{j+1}$ and decreases strictly out
+of it, so $p_{j+1}$ is the unique maximizer. Thus every vertex is an
+exposed point of the convex hull, and the arcs of directions exposing
+consecutive vertices occur in order around the circle; hence the
+vertices are listed in boundary order and the polygon is simple.
+Conversely, a convex polygon traversed counterclockwise with every
+vertex extreme turns strictly left at every vertex, and the interior
+angles of a simple polygon sum to $(n-2)\pi$, which forces
+$\sum_j\tau_j=2\pi$.
+
+For a strictly convex polygon the consecutive edge-turn determinants
+have one common nonzero sign, because
+$\det(e_j,e_{j+1})=|e_j|\,|e_{j+1}|\sin\tau_j$; equivalently, either
+\[
+\det(e_j,e_{j+1})>0
+\qquad
+\text{for every }j,
+\]
+or
+\[
+\det(e_j,e_{j+1})<0
+\qquad
+\text{for every }j.
+\]
+The first case corresponds to counterclockwise orientation and the second
+to clockwise orientation.
+
+For an arbitrary polygon, however, the local same-sign determinant
+condition alone is not sufficient: a self-intersecting star traversal can
+have all turns of one sign. The total-turn condition above excludes such
+multiple-winding traversals and is therefore included explicitly.
+
+\begin{lemma}[Openness of strict convexity]
+\label{lem:strict-convexity-open}
+For fixed $n\ge4$, the set of strictly convex polygons in
+$\mathbb C^n$ is open in the Euclidean topology.
+\end{lemma}
+
+\begin{proof}
+Fix a strictly convex polygon
+$\vec p=(p_0,\ldots,p_{n-1})^{\mathsf T}$, and write
+\[
+e_j=p_{j+1}-p_j,
+\qquad
+E_j=[p_j,p_{j+1}].
+\]
+By Definition~\ref{def:strict-convexity} and the characterization
+following it, every edge is nonzero, the polygon is simple, and all
+determinants
+\[
+\det(e_j,e_{j+1})
+\]
+have one common nonzero sign. Hence the finite quantities
+\[
+a:=\min_j\|e_j\|,
+\qquad
+b:=\min_j|\!\det(e_j,e_{j+1})|
+\]
+are strictly positive. Moreover, because nonadjacent edges of a simple
+polygon are disjoint compact segments, their pairwise distances have a
+strictly positive minimum
+\[
+d:=\min_{E_j\,\text{nonadjacent to}\,E_k}
+\operatorname{dist}(E_j,E_k)>0.
+\]
+
+If $\|\vec q-\vec p\,\|_2<\varepsilon$, then $|q_j-p_j|<\varepsilon$
+for every $j$, so every edge vector changes by less than $2\varepsilon$
+and every point of every edge segment moves by less than
+$\varepsilon$. Hence, if $\varepsilon\le\min\{a,d\}/2$, every edge of
+$\vec q$ has length greater than $a-2\varepsilon\ge0$, and every pair
+of nonadjacent edges of $\vec q$ is at distance greater than
+$d-2\varepsilon\ge0$. Moreover,
+\[
+|\det(e',f')-\det(e,f)|\le|e'-e|\,|f'|+|e|\,|f'-f|,
+\]
+so a further reduction of $\varepsilon$ keeps every consecutive-edge
+determinant within $b$ of its value for $\vec p$. For such
+$\varepsilon$, whenever
+\[
+\|\vec q-\vec p\,\|_2<\varepsilon,
+\]
+the polygon $\vec q$ has no zero edge, every consecutive-edge
+determinant has the same sign as for $\vec p$, and every pair of
+nonadjacent edges remains disjoint. Adjacent edges meet only at their
+common vertex because their determinant is nonzero. Thus $\vec q$ is
+simple.
+
+Let $\tau_j(\vec q)\in(-\pi,\pi]$ be its signed turning angles. The
+preserved determinant sign implies either
+\[
+0<\tau_j(\vec q\,)<\pi
+\quad\text{for every }j,
+\]
+or
+\[
+-\pi<\tau_j(\vec q\,)<0
+\quad\text{for every }j.
+\]
+For a simple polygon, the interior angles equal $\pi-\tau_j(\vec q\,)$
+when it is traversed counterclockwise and $\pi+\tau_j(\vec q\,)$ when
+it is traversed clockwise, and they sum to $(n-2)\pi$. Hence
+$\sum_j(\pi\mp\tau_j(\vec q\,))=(n-2)\pi$, so the total signed turning
+is $+2\pi$ or $-2\pi$; this is
+the polygonal form of the theorem of turning
+tangents~\cite{hopf1935}. Since all the turning angles have one sign,
+the total has that same sign. Hence $\vec q$ satisfies
+Definition~\ref{def:strict-convexity} and is strictly convex.
+Therefore every strictly convex polygon has a Euclidean neighborhood
+consisting entirely of strictly convex polygons.
+\end{proof}
+
+Figure~\ref{fig:determinant-parallelogram} illustrates the determinant
+condition used in this proof.
+
+\input{figures/determinant-parallelogram}
+
+The second property is a weaker, star-shaped form of untangling:
+viewed from the centroid, the vertices go around exactly once and in
+order, although the polygon may still have dents.
+
+\begin{definition}[Radial and strict radial convexity]
+\label{def:radial-and-strict-radial-convexity}
+Let $\vec p=(p_0,\dots,p_{n-1})^{\mathsf T}$ be centered.
+A centered polygon with a vertex at the origin is not radially convex.
+Otherwise, write $p_j = r_j e^{i\theta_j}$ with $r_j>0$. No orientation of the
+cyclic vertex ordering is prescribed.
+
+The polygon is \emph{radially convex} if its arguments admit real
+representatives $\theta_0,\dots,\theta_{n-1}$ for which either
+\[
+\theta_0 \le \theta_1 \le \cdots \le \theta_{n-1}
+< \theta_0+2\pi,
+\]
+or
+\[
+\theta_0 \ge \theta_1 \ge \cdots \ge \theta_{n-1}
+> \theta_0-2\pi.
+\]
+It is \emph{strictly radially convex} if the corresponding
+inequalities are strict; that is, either
+\[
+\theta_0 < \theta_1 < \cdots < \theta_{n-1}
+< \theta_0+2\pi,
+\]
+or
+\[
+\theta_0 > \theta_1 > \cdots > \theta_{n-1}
+> \theta_0-2\pi.
+\]
+Thus clockwise and counterclockwise radial orderings are treated
+symmetrically.
+\end{definition}
+
+\input{figures/radial-convexity}
+
+\begin{lemma}[Strict convexity implies strict radial convexity]
+\label{lem:sc-implies-src}
+Every centered strictly convex polygon is strictly radially convex.
+\end{lemma}
+
+\begin{proof}
+Let $\vec p$ be centered and strictly convex, and let $P$ be the convex
+hull of its vertices. By the characterization following
+Definition~\ref{def:strict-convexity}, the
+vertices are distinct extreme points of $P$, listed in boundary order,
+and they are not all collinear, so $P$ has nonempty interior. The
+centroid $0=\frac1n\sum_jp_j$ is a convex combination of the vertices
+with all weights positive, so it lies in the interior of $P$; in
+particular no vertex is $0$. Every ray from an interior point of a
+compact convex set meets its boundary exactly once, so the direction
+map $x\mapsto x/|x|$ is a homeomorphism from $\partial P$ onto the unit
+circle, preserving or reversing orientation. Traversing $\partial P$
+once in the order $p_0,p_1,\dots,p_{n-1}$ therefore carries the
+arguments of the vertices strictly monotonically through exactly one
+turn, which is strict radial convexity.
+\end{proof}
+
+\begin{lemma}[Stability of strict radial convexity]
+\label{lem:radial-stability}
+Let $\vec q=(q_0,\ldots,q_{n-1})^{\mathsf T}$ be strictly radially
+convex in the sense of
+Definition~\ref{def:radial-and-strict-radial-convexity}. Then
+there exists $\varepsilon>0$ such that every centered polygon
+$\vec z=(z_0,\ldots,z_{n-1})^{\mathsf T}$ satisfying
+\[
+\|\vec z-\vec q\,\|<\varepsilon
+\]
+is strictly radially convex.
+\end{lemma}
+
+\begin{proof}
+It suffices to treat the counterclockwise case; the clockwise case is
+identical with all angular inequalities reversed. Choose real
+representatives $\theta_0,\ldots,\theta_{n-1}$ of the arguments of the
+vertices of $\vec q$ such that
+\[
+\theta_0<\theta_1<\cdots<\theta_{n-1}<\theta_0+2\pi.
+\]
+Set
+\[
+\rho(\vec q\,)=\min_{0\le j\le n-1}|q_j|>0
+\]
+and
+\[
+\Theta(\vec q\,)
+=
+\min\!\left(
+\{\theta_{j+1}-\theta_j:0\le j\le n-2\}
+\cup
+\{\theta_0+2\pi-\theta_{n-1}\}
+\right)>0.
+\]
+Since the $n$ angular gaps sum to $2\pi$, we have
+$\Theta(\vec q\,)\le2\pi/n$, so $\eta:=\Theta(\vec q\,)/4<\pi/2$.
+Set $\varepsilon=\rho(\vec q\,)\sin\eta$. If
+$\|\vec z-\vec q\,\|<\varepsilon$, then
+$|z_j-q_j|<|q_j|\sin\eta$ for every $j$; since the disk of radius
+$|q_j|\sin\eta$ about $q_j$ omits the origin and is seen from the
+origin within the angle $\eta$ of the direction of $q_j$, every $z_j$
+is nonzero and one may choose arguments $\varphi_j$ satisfying
+\[
+|\varphi_j-\theta_j|<\frac{\Theta(\vec q\,)}{4}
+\qquad
+(0\le j\le n-1).
+\]
+It follows that, for $0\le j\le n-2$,
+\[
+\varphi_{j+1}-\varphi_j
+>
+(\theta_{j+1}-\theta_j)-\frac{\Theta(\vec q\,)}{2}
+\ge
+\frac{\Theta(\vec q\,)}{2}>0,
+\]
+and likewise
+\[
+\varphi_0+2\pi-\varphi_{n-1}
+>
+(\theta_0+2\pi-\theta_{n-1})
+-
+\frac{\Theta(\vec q\,)}{2}
+\ge
+\frac{\Theta(\vec q\,)}{2}>0.
+\]
+Thus
+\[
+\varphi_0<\varphi_1<\cdots<\varphi_{n-1}<\varphi_0+2\pi,
+\]
+so $\vec z$ is strictly radially convex.
+\end{proof}
+
+\section{Preservation under Averaging}
+\label{sec:convexity-preservation}
+
+The results of this section are purely geometric and do not use the
+spectral gap; they hold for every $n\ge3$.
+Once a polygon is strictly convex, averaging keeps it so, and the same
+holds for strict radial convexity. For strict convexity this follows
+because each new vertex lies in the relative interior of an edge of
+the old polygon; for strict radial convexity, because each new vertex
+lies strictly between two consecutive old vertices as seen from the
+centroid at the origin. As a consequence, the first step at which an iterate has
+either property, studied in Section~\ref{sec:convexification-time}, is
+also the step after which every iterate has it.
+
+\begin{lemma}[Edge-point polygon]
+\label{lem:edge-point-polygon}
+Let $\vec p=(p_0,\ldots,p_{n-1})^{\mathsf T}$, with $n\ge3$, be a
+strictly convex polygon, with either cyclic orientation, and let
+\[
+P=\operatorname{conv}\{p_0,\ldots,p_{n-1}\}.
+\]
+By the characterization following Definition~\ref{def:strict-convexity},
+the vertices are listed in that orientation along $\partial P$. For
+each $j$, choose a point
+$q_j$ in the relative interior of the edge
+\[
+E_j=[p_j,p_{j+1}],
+\]
+where all indices are understood modulo $n$. Then the points
+\[
+q_0,\ldots,q_{n-1}
+\]
+are the vertices, in the same cyclic orientation, of a strictly
+convex polygon contained in $P$.
+\end{lemma}
+
+\begin{proof}
+The two orientations are symmetric, so it suffices to prove the
+counterclockwise case; the clockwise case follows by reversing all
+cyclic orderings below. Let
+\[
+Q=\operatorname{conv}\{q_0,\ldots,q_{n-1}\}.
+\]
+Since every $q_j$ belongs to $P$ and $P$ is convex, we have
+\[
+Q\subseteq P.
+\]
+
+We first prove that every $q_j$ is an exposed point of $Q$. Fix an
+index $j$, and let $L_j$ be the line containing the edge
+\[
+E_j=[p_j,p_{j+1}].
+\]
+By the characterization following
+Definition~\ref{def:strict-convexity}, $E_j$ is an edge of the convex
+polygon $P$, so the line $L_j$ is a supporting line of $P$. Thus $P$
+is contained in one of the closed half-planes bounded by $L_j$.
+Moreover, no vertex other than $p_j$ and $p_{j+1}$ lies on $L_j$,
+because every vertex is an extreme point of $P$; hence
+\[
+P\cap L_j=E_j.
+\]
+
+The point $q_j$ lies in the relative interior of $E_j$, so
+$q_j\in L_j$. We claim that
+\[
+q_k\notin L_j
+\qquad
+\text{whenever }k\neq j.
+\]
+Indeed, $E_k\cap L_j\subseteq P\cap L_j=E_j$, and since the polygon
+is simple, $E_k\cap E_j$ is empty or a common endpoint. As $q_k$ lies
+in the relative interior of $E_k$, it is not an endpoint, so
+$q_k\notin L_j$.
+
+It follows that every $q_k$ with $k\neq j$ lies strictly in the open
+half-plane bounded by $L_j$ that contains the interior of $P$.
+Therefore $L_j$ is also a supporting line of $Q$, and
+\[
+Q\cap L_j=\{q_j\}.
+\]
+Thus $q_j$ is uniquely exposed by $L_j$ and is therefore a vertex of
+$Q$. Since $j$ was arbitrary, every point
+\[
+q_0,\ldots,q_{n-1}
+\]
+is a vertex of $Q$. In particular, these points are pairwise distinct.
+
+It remains to verify their cyclic order. The $n\ge3$ points $q_j$ are
+distinct extreme points of $Q$, so they are not collinear, and $Q$ has
+an interior point $o$, which is also an interior point of $P$. Every
+ray from $o$ meets $\partial P$ exactly once and $\partial Q$ exactly
+once, so, as in the proof of Lemma~\ref{lem:sc-implies-src}, the
+direction map $x\mapsto(x-o)/|x-o|$ is an orientation-preserving
+homeomorphism of each boundary onto the unit circle. Each $q_j$ lies
+on both boundaries, and $\partial P$ is traversed counterclockwise as
+$E_0,E_1,\ldots,E_{n-1}$ by the characterization following
+Definition~\ref{def:strict-convexity}. As the ray turns
+counterclockwise, it therefore meets the points $q_j$ in the order in
+which they lie on $\partial P$, which is $q_0,q_1,\ldots,q_{n-1}$
+because the edges $E_0,E_1,\ldots,E_{n-1}$ occur in that order, and
+also in the order in which they occur as vertices along $\partial Q$.
+Hence the cyclic order of the vertices of $Q$ is
+$q_0,q_1,\ldots,q_{n-1}$.
+
+Finally, the polygon $(q_0,\ldots,q_{n-1})$ lists the vertices of $Q$,
+each an extreme point, in counterclockwise order along $\partial Q$.
+Hence it is simple and its polygonal boundary is $\partial Q$, so it is
+strictly convex by the characterization following
+Definition~\ref{def:strict-convexity}.
+
+Consequently,
+\[
+(q_0,\ldots,q_{n-1})
+\]
+is a strictly convex polygon contained in $P$.
+\end{proof}
+
+\begin{theorem}[Strict convexity preservation]
+\label{thm:convexity-preservation}
+Let $0<\alpha<1$ and $n\ge3$, and let
+\[
+\vec p=(p_0,\ldots,p_{n-1})^{\mathsf T}
+\]
+be a strictly convex polygon, with either cyclic orientation. Then
+$A_{\alpha}^{(n)}\vec p$ is strictly convex and has the same cyclic
+orientation.
+\end{theorem}
+
+\begin{proof}
+Write
+\[
+A_{\alpha}^{(n)}\vec p=(q_0,\ldots,q_{n-1})^{\mathsf T},
+\qquad
+q_j=(1-\alpha)p_j+\alpha p_{j+1},
+\]
+with all indices understood modulo $n$. Since $0<\alpha<1$ and
+$p_j\ne p_{j+1}$ (the edges of a strictly convex polygon are nonzero by
+Definition~\ref{def:strict-convexity}), each $q_j$ lies in the
+relative interior of the edge $[p_j,p_{j+1}]$. Therefore Lemma~\ref{lem:edge-point-polygon}
+applies and shows that the points $q_0,\ldots,q_{n-1}$ are the
+vertices, in the same cyclic orientation as the original polygon, of
+a strictly convex polygon. Hence $A_{\alpha}^{(n)}\vec p$ is strictly
+convex.
+\end{proof}
+
+\begin{proposition}[Strict radial convexity preservation]
+\label{prop:radial-preservation}
+Let $0<\alpha<1$ and $n\ge3$, and let $\vec p$ be a centered, strictly
+radially convex polygon. Then $A_{\alpha}^{(n)}\vec p$ is strictly radially
+convex, with the same orientation.
+\end{proposition}
+
+\begin{proof}
+We treat the counterclockwise case; the clockwise case is the same with
+all angular inequalities reversed. Write $p_j=r_je^{i\theta_j}$ with
+\[
+\theta_0<\theta_1<\cdots<\theta_{n-1}<\theta_0+2\pi,
+\]
+and put $\theta_n=\theta_0+2\pi$. The increments
+$\delta_j=\theta_{j+1}-\theta_j$ are positive and sum to $2\pi$.
+
+Each increment satisfies $\delta_j<\pi$. Indeed, if $\delta_j\ge\pi$ for
+some $j$, then every vertex has its argument in an arc of length
+$2\pi-\delta_j\le\pi$, so all vertices lie in a closed half-plane bounded
+by a line $\ell$ through the origin. Their signed distances to $\ell$
+are then nonnegative and, because the polygon is centered, sum to zero,
+so every vertex lies on $\ell$. The vertices would then take at most
+two directions from the origin, contradicting the existence of
+$n\ge3$ distinct arguments.
+
+Now
+\[
+q_j=(A_{\alpha}^{(n)}\vec p\,)_j
+=(1-\alpha)r_je^{i\theta_j}+\alpha r_{j+1}e^{i\theta_{j+1}}
+\]
+is a combination with positive coefficients of two nonzero vectors that
+make the angle $\delta_j\in(0,\pi)$. Hence $q_j\ne0$, and
+$q_j=s_je^{i\psi_j}$ with $\theta_j<\psi_j<\theta_{j+1}$. It follows that
+\[
+\psi_0<\psi_1<\cdots<\psi_{n-1}<\theta_n=\theta_0+2\pi<\psi_0+2\pi.
+\]
+Finally, $A_{\alpha}^{(n)}$ maps centered polygons to centered polygons
+(it maps $E_0^\perp$ into itself; see Section~\ref{sec:spectral-structure}):
+each vertex of $\vec p$ appears in exactly two of the $q_j$, with total
+weight $1$. Thus $A_{\alpha}^{(n)}\vec p$ is centered and
+strictly radially convex, with counterclockwise orientation.
+\end{proof}
+
+\section{Eventual Strict Convexity and Strict Radial Convexity}
+\label{sec:eventual-convexification}
+
+Section~\ref{sec:mode-dominance} shows that rescaled iterates approach
+the first-harmonic plane $E_{\pm1}$. They need not approach a single
+polygon, however. Write $\lambda_1=\rho e^{i\vartheta}$ with
+$\rho=\mu_1^{(n)}(\alpha)$, so that
+$\lambda_{n-1}=\overline{\lambda_1}=\rho e^{-i\vartheta}$, and
+$S=(|c_1|^2+|c_{n-1}|^2)^{1/2}$. The normalized first-harmonic part of
+the $m$th iterate has vertices
+\[
+\frac{c_1e^{i(t_j+m\vartheta)}+c_{n-1}e^{-i(t_j+m\vartheta)}}{S\sqrt n},
+\qquad
+t_j=\frac{2\pi j}{n}.
+\]
+At each step the vertices therefore slide along one fixed ellipse,
+advancing by $\vartheta$ in the curve parameter. Since
+$\operatorname{Im}\lambda_1=\alpha\sin(2\pi/n)>0$, we have
+$0<\vartheta<\pi$, so this vertex vector changes from step to step, and in
+general it has no limit. What persists is the collection
+of first-harmonic polygons that the orbit visits. The orbit closure
+$\mathcal K_1(\vec p;\alpha)$ defined below gathers them. Since
+$s\mapsto\bigl(c_1e^{i(t_j+s)}+c_{n-1}e^{-i(t_j+s)}\bigr)_j/(S\sqrt n)$
+is continuous and $2\pi$-periodic, $\mathcal K_1(\vec p;\alpha)$
+consists of exactly these rotated samplings for $s$ in the closure of
+$\{m\vartheta\bmod2\pi:m\ge0\}$. This closure is finite when
+$\vartheta/\pi$ is rational, because the rotation by $\vartheta$ is
+then periodic, and it is the whole circle otherwise, because the orbit
+of an irrational rotation is dense; in that case
+$\mathcal K_1(\vec p;\alpha)$ is a continuum. Rescaled
+iterates approach this set (Corollary~\ref{cor:orbit-relative-convergence}),
+so if every polygon in it is strictly convex, or strictly radially
+convex, then so are all sufficiently late iterates
+(Theorem~\ref{thm:eventual-convexity}).
+The discussion preceding
+Corollary~\ref{cor:coefficient-eventual-convexification} shows that
+this hypothesis holds exactly when $\Delta>0$.
+
+\input{figures/convexification-timeline}
+
+\begin{corollary}[Orbit-relative directional convergence]
+\label{cor:orbit-relative-convergence}
+Let $n\ge4$ and $0<\alpha<1$, and let $\vec p\in E_0^\perp$ satisfy
+\[
+\operatorname{proj}_{E_{\pm1}}\vec p\neq 0.
+\]
+For each $m\ge 0$, define
+\[
+\vec x_m
+=
+\operatorname{proj}_{E_{\pm1}}(A_{\alpha}^{(n)})^m\vec p
+\]
+and
+\[
+\widehat{\vec x}_m
+=
+\frac{\vec x_m}{\|\vec x_m\|}.
+\]
+Let
+\[
+\mathcal K_1(\vec p;\alpha)
+=
+\overline{
+\left\{
+\widehat{\vec x}_m:m\ge 0
+\right\}
+}.
+\]
+Then
+\[
+\operatorname{dist}\!\left(
+\frac{(A_{\alpha}^{(n)})^m\vec p}{\|(A_{\alpha}^{(n)})^m\vec p\,\|},
+\mathcal K_1(\vec p;\alpha)
+\right)
+\longrightarrow 0
+\qquad
+\text{as }m\to\infty.
+\]
+More precisely, if
+\[
+\vec y_m
+=
+\operatorname{proj}_{E_\perp}(A_{\alpha}^{(n)})^m\vec p
+\]
+and
+\[
+r_m=\frac{\|\vec y_m\|}{\|\vec x_m\|},
+\]
+then, for every $m\ge0$,
+\[
+\operatorname{dist}\!\left(
+\frac{(A_{\alpha}^{(n)})^m\vec p}{\|(A_{\alpha}^{(n)})^m\vec p\,\|},
+\mathcal K_1(\vec p;\alpha)
+\right)
+\le
+2r_m
+\le
+2C(\vec p\,)q_n(\alpha)^m.
+\]
+\end{corollary}
+
+\begin{proof}
+Since $A_{\alpha}^{(n)}$ maps $E_0^\perp=E_{\pm1}\oplus E_\perp$ into
+itself and leaves $E_{\pm1}$ and $E_\perp$ invariant, we may write
+\[
+(A_{\alpha}^{(n)})^m\vec p=\vec x_m+\vec y_m,
+\qquad
+\vec x_m=(A_{\alpha}^{(n)})^m\vec x_0 .
+\]
+Here $\vec x_0=\operatorname{proj}_{E_{\pm1}}\vec p\neq 0$ by
+hypothesis, and $\mu_1^{(n)}(\alpha)>0$ by
+Definition~\ref{def:log-spectral-gap}, so
+\[
+\|\vec x_m\|=\mu_1^{(n)}(\alpha)^m\|\vec x_0\|>0
+\qquad(m\ge0).
+\]
+By Theorem~\ref{thm:quant-dominance},
+\[
+r_m
+=
+\frac{\|\vec y_m\|}{\|\vec x_m\|}
+\le
+C(\vec p\,)q_n(\alpha)^m
+\longrightarrow 0,
+\]
+because $0\le q_n(\alpha)<1$.
+
+Set
+\[
+\widehat{\vec p}_m
+=
+\frac{(A_{\alpha}^{(n)})^m\vec p}{\|(A_{\alpha}^{(n)})^m\vec p\,\|}.
+\]
+Since $\widehat{\vec x}_m\in\mathcal K_1(\vec p;\alpha)$, we have
+\[
+\operatorname{dist}\!\left(
+\widehat{\vec p}_m,
+\mathcal K_1(\vec p;\alpha)
+\right)
+\le
+\left\|
+\widehat{\vec p}_m-\widehat{\vec x}_m
+\right\|.
+\]
+Furthermore,
+\[
+\begin{aligned}
+\left\|
+\widehat{\vec p}_m-\widehat{\vec x}_m
+\right\|
+&=
+\left\|
+\frac{\vec x_m+\vec y_m}
+{\|\vec x_m+\vec y_m\|}
+-
+\frac{\vec x_m}{\|\vec x_m\|}
+\right\| \\
+&\le
+\left\|
+\frac{\vec y_m}{\|\vec x_m+\vec y_m\|}
+\right\|
++
+\left\|
+\frac{\vec x_m}{\|\vec x_m+\vec y_m\|}
+-
+\frac{\vec x_m}{\|\vec x_m\|}
+\right\| \\
+&=
+\frac{\|\vec y_m\|}
+{\|\vec x_m+\vec y_m\|}
++
+\frac{
+\left|
+\|\vec x_m\|-\|\vec x_m+\vec y_m\|
+\right|
+}{
+\|\vec x_m+\vec y_m\|
+}.
+\end{aligned}
+\]
+By the reverse triangle inequality,
+$\bigl|\|\vec x_m\|-\|\vec x_m+\vec y_m\|\bigr|\le\|\vec y_m\|$, and,
+since $\vec x_m\perp\vec y_m$, the Pythagorean theorem gives
+$\|\vec x_m+\vec y_m\|\ge\|\vec x_m\|$. Consequently, for every $m\ge0$,
+\[
+\left\|
+\widehat{\vec p}_m-\widehat{\vec x}_m
+\right\|
+\le
+\frac{2\|\vec y_m\|}{\|\vec x_m\|}
+=
+2r_m
+\le
+2C(\vec p\,)q_n(\alpha)^m,
+\]
+which tends to zero. Therefore
+\[
+\operatorname{dist}\!\left(
+\widehat{\vec p}_m,
+\mathcal K_1(\vec p;\alpha)
+\right)
+\longrightarrow 0.
+\]
+\end{proof}
+
+\begin{theorem}[Eventual strict convexity and strict radial convexity]
+\label{thm:eventual-convexity}
+Let $n\ge4$ and $0<\alpha<1$, and let $\vec p\in E_0^\perp$ satisfy
+\[
+\operatorname{proj}_{E_{\pm1}}\vec p\neq 0.
+\]
+Let $\mathcal P$ denote either strict convexity or strict radial
+convexity, and suppose that every polygon in the normalized
+first-harmonic orbit closure $\mathcal K_1(\vec p;\alpha)$ has property
+$\mathcal P$. Then there exists an integer $M\ge 0$ such that
+$(A_{\alpha}^{(n)})^m\vec p$ has property $\mathcal P$ for every
+$m\ge M$.
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal U_{\mathcal P}$ be the set of centered polygons having
+property $\mathcal P$. It is open in $E_0^\perp$: for strict convexity,
+intersect the open set of Lemma~\ref{lem:strict-convexity-open} with
+$E_0^\perp$; for strict radial convexity, use
+Lemma~\ref{lem:radial-stability}. By hypothesis,
+$\mathcal K_1(\vec p;\alpha)\subset\mathcal U_{\mathcal P}$, and
+$\mathcal K_1(\vec p;\alpha)\subset E_{\pm1}\subset E_0^\perp$.
+
+The set $\mathcal K_1(\vec p;\alpha)$ is compact, being a closed
+subset of the unit sphere in the finite-dimensional space $E_{\pm1}$.
+The function
+$d(\vec z\,)=\operatorname{dist}(\vec z,E_0^\perp\setminus\mathcal U_{\mathcal P})$
+is continuous on $E_0^\perp$ and positive on $\mathcal U_{\mathcal P}$,
+so it attains a positive minimum $\varepsilon$ on
+$\mathcal K_1(\vec p;\alpha)$. (If the complement is empty, take
+$\varepsilon=1$.) If $\vec z\in E_0^\perp$ and
+$\|\vec z-\vec k\,\|<\varepsilon$ for some
+$\vec k\in\mathcal K_1(\vec p;\alpha)$, then
+$d(\vec z\,)\ge d(\vec k\,)-\|\vec z-\vec k\,\|>0$, so $\vec z$ has
+property $\mathcal P$.
+
+By Corollary~\ref{cor:orbit-relative-convergence}, the normalized
+iterates, which are centered, satisfy
+\[
+\operatorname{dist}\!\left(
+\frac{(A_{\alpha}^{(n)})^m\vec p}{\|(A_{\alpha}^{(n)})^m\vec p\,\|},
+\mathcal K_1(\vec p;\alpha)
+\right)
+\longrightarrow 0,
+\]
+so there exists $M\ge0$ such that this distance is less than
+$\varepsilon$ for every $m\ge M$. Since $\mathcal K_1(\vec p;\alpha)$
+is compact, the distance is attained at some
+$\vec k\in\mathcal K_1(\vec p;\alpha)$, and hence the normalized
+iterate has property $\mathcal P$ for every $m\ge M$. Multiplication
+by the positive scalar $\|(A_{\alpha}^{(n)})^m\vec p\,\|$ preserves
+both properties, so $(A_{\alpha}^{(n)})^m\vec p$ has property
+$\mathcal P$ for every $m\ge M$.
+\end{proof}
+
+By Theorem~\ref{thm:convexity-preservation} and
+Proposition~\ref{prop:radial-preservation}, the conclusion holds from
+the first step at which the iterate has property $\mathcal P$, not
+merely from some later step.
+
+The hypothesis of Theorem~\ref{thm:eventual-convexity} concerns the
+whole orbit closure, which is not given directly by the initial
+polygon. It reduces to a condition on two Fourier coefficients. For a
+polygon with first-harmonic coefficients $c_1$ and $c_{n-1}$, define
+\begin{equation}
+\Delta=\bigl||c_1|-|c_{n-1}|\bigr|.
+\label{eq:first-harmonic-gap}
+\end{equation}
+The corresponding first-harmonic ellipse has smaller semiaxis
+$\Delta/\sqrt n$, so $\Delta>0$ excludes collapse to a line segment or a
+point. By the description of $\mathcal K_1(\vec p;\alpha)$ above,
+each of its elements has vertices $L_s(e^{it_j})/(S\sqrt n)$, where
+$L_s(z)=c_1e^{is}z+c_{n-1}e^{-is}\overline z$ for some real $s$. If
+$\Delta>0$, each $L_s$ is invertible, and every polygon in
+$\mathcal K_1(\vec p;\alpha)$ is strictly convex and strictly radially
+convex, by Lemma~\ref{pc:lem:smooth} with $h=0$ and Step~4 of the proof
+of Proposition~\ref{pc:prop:certificate}. If $|c_1|=|c_{n-1}|>0$
+(the case $c_1=c_{n-1}=0$ is excluded by
+$\operatorname{proj}_{E_{\pm1}}\vec p\neq0$), write
+$c_1e^{is}=|c_1|e^{i\mu}$ and $c_{n-1}e^{-is}=|c_1|e^{i\nu}$; then
+\[
+L_s(e^{i\theta})
+=|c_1|\bigl(e^{i(\mu+\theta)}+e^{i(\nu-\theta)}\bigr)
+=2|c_1|\cos\!\Bigl(\theta+\frac{\mu-\nu}{2}\Bigr)e^{i(\mu+\nu)/2},
+\]
+so every polygon in $\mathcal K_1(\vec p;\alpha)$ has its vertices on
+a line through the origin; they take at most two directions from the
+origin, so the polygon is neither strictly convex nor strictly radially
+convex.
+Thus, for either property, the hypothesis of
+Theorem~\ref{thm:eventual-convexity} holds exactly when $\Delta>0$,
+which gives the following criterion.
+
+\begin{corollary}[Coefficient criterion for eventual convexification]
+\label{cor:coefficient-eventual-convexification}
+Let $n\ge4$, and let
+\[
+\vec p=\sum_{k=1}^{n-1}c_k\vec\phi_k
+\]
+be a centered polygon with nonzero first-harmonic projection. If
+\[
+\Delta>0,
+\]
+then, for every $0<\alpha<1$, there exists an integer $M$ such that
+for all $m\ge M$ the iterate
+\[
+(A_{\alpha}^{(n)})^m\vec p
+\]
+is both strictly convex and strictly radially convex.
+\end{corollary}
+
+\begin{proof}
+By the discussion preceding this corollary, every polygon in
+$\mathcal K_1(\vec p;\alpha)$ is both strictly convex and strictly
+radially convex. Theorem~\ref{thm:eventual-convexity}, applied to each
+property, gives integers $M_{\mathrm{sc}}$ and $M_{\mathrm{src}}$; take
+$M=\max\{M_{\mathrm{sc}},M_{\mathrm{src}}\}$.
+\end{proof}
+
+An explicit $M$ is also available. Let $W_m$ be the mode-weighted
+quantity defined in Section~\ref{pc:sec:geometry}. By
+Lemma~\ref{lem:spectral-ordering}, $|\lambda_k/\lambda_1|<1$ for
+$2\le k\le n-2$, so each of the finitely many terms of $W_m$ tends to
+zero and $W_m\to0$ as $m\to\infty$. For the first $M$ with
+$W_M<\Delta/4$, Proposition~\ref{pc:prop:certificate}, whose proof in
+Section~\ref{pc:sec:geometry} does not use this corollary, shows that
+$(A_{\alpha}^{(n)})^m\vec p$ is strictly convex and strictly radially
+convex for every $m\ge M$.
+
+\section{Convexification Time Scale}
+\label{sec:convexification-time}
+
+Let $M_{\mathrm{sc}}(\vec p; \alpha)$ and
+$M_{\mathrm{src}}(\vec p; \alpha)$ denote the minimal integers $m$
+such that $(A_{\alpha}^{(n)})^m\vec p$ is strictly convex and
+strictly radially convex in the sense of
+Definitions~\ref{def:strict-convexity}
+and~\ref{def:radial-and-strict-radial-convexity}, respectively. All such minima are over nonnegative integers, and a
+minimum over an empty set is $+\infty$. Since strict radial convexity
+is defined only for centered polygons, $M_{\mathrm{src}}(\vec p;\alpha)$
+is defined only for centered $\vec p$; this suffices, because
+$A_{\alpha}^{(n)}$ maps $E_0^\perp$ into itself, so every iterate of a
+centered polygon is centered. By
+Lemma~\ref{lem:sc-implies-src}, for every centered polygon,
+\[
+M_{\mathrm{src}}(\vec p;\alpha)\le M_{\mathrm{sc}}(\vec p;\alpha).
+\]
+By Theorem~\ref{thm:convexity-preservation} and
+Proposition~\ref{prop:radial-preservation}, every later iterate also
+has the corresponding property.
+
+\begin{corollary}[Symmetry of convexification times]
+\label{cor:alpha-reflection-convexification-times}
+For every polygon $\vec p$ and every $0<\alpha<1$,
+\[
+M_{\mathrm{sc}}(\vec p;1-\alpha)
+=
+M_{\mathrm{sc}}(R\vec p;\alpha),
+\]
+and, if $\vec p$ is centered,
+\[
+M_{\mathrm{src}}(\vec p;1-\alpha)
+=
+M_{\mathrm{src}}(R\vec p;\alpha),
+\]
+as elements of $\{0,1,2,\dots\}\cup\{+\infty\}$.
+
+If a random initial polygon $\vec P_n$ has a distribution invariant
+under reversal (and, in the statements about $M_{\mathrm{src}}$, is
+centered almost surely),
+\[
+R\vec P_n\stackrel{d}{=}\vec P_n,
+\]
+then
+\[
+M_{\mathrm{sc}}(\vec P_n;1-\alpha)
+\stackrel{d}{=}
+M_{\mathrm{sc}}(\vec P_n;\alpha),
+\qquad
+M_{\mathrm{src}}(\vec P_n;1-\alpha)
+\stackrel{d}{=}
+M_{\mathrm{src}}(\vec P_n;\alpha).
+\]
+In particular, since these times are nonnegative, their expectations,
+taken in $[0,+\infty]$, agree:
+\[
+\mathbb E\,M_{\mathrm{sc}}(\vec P_n;1-\alpha)
+=
+\mathbb E\,M_{\mathrm{sc}}(\vec P_n;\alpha),
+\]
+and
+\[
+\mathbb E\,M_{\mathrm{src}}(\vec P_n;1-\alpha)
+=
+\mathbb E\,M_{\mathrm{src}}(\vec P_n;\alpha).
+\]
+Thus, for reversal-invariant random polygon ensembles, it is enough
+to study the parameter range
+\[
+0<\alpha\le\frac12.
+\]
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:alpha-reflection-symmetry},
+\[
+\bigl(A_{1-\alpha}^{(n)}\bigr)^m\vec p
+=
+S^mR\bigl(A_{\alpha}^{(n)}\bigr)^mR\vec p.
+\]
+Strict convexity and strict radial convexity are invariant under
+cyclic relabeling and reversal of the cyclic ordering. Indeed,
+Definitions~\ref{def:strict-convexity}
+and~\ref{def:radial-and-strict-radial-convexity} admit either
+orientation; a cyclic shift only renumbers the turning angles and the
+arguments, while reversing the ordering negates every turning angle
+and reverses the order of the arguments, which exchanges the two
+alternatives in each definition. Therefore,
+for each $m$, the iterate
+\[
+\bigl(A_{1-\alpha}^{(n)}\bigr)^m\vec p
+\]
+has either property if and only if
+\[
+\bigl(A_{\alpha}^{(n)}\bigr)^mR\vec p
+\]
+has the same property. Taking the least such $m$ gives the two
+stopping-time identities.
+
+Each stopping time is a Borel function of the polygon. Indeed, for
+every $m$, the set of polygons $\vec q$ with
+$M_{\mathcal P}(\vec q;\alpha)\le m$ is the union over $0\le j\le m$ of
+the preimages under the continuous maps $(A_{\alpha}^{(n)})^j$ of the set
+of polygons having property $\mathcal P$, which is open by
+Lemma~\ref{lem:strict-convexity-open} (in $E_0^\perp$, by
+Lemma~\ref{lem:radial-stability}, for strict radial convexity). If
+$R\vec P_n\stackrel{d}{=}\vec P_n$, the identities above give
+\[
+M_{\mathcal P}(\vec P_n;1-\alpha)
+=
+M_{\mathcal P}(R\vec P_n;\alpha)
+\stackrel{d}{=}
+M_{\mathcal P}(\vec P_n;\alpha),
+\]
+which is the stated equality in distribution. Since the stopping times are nonnegative, equal
+distributions give equal expectations in $[0,+\infty]$, whether or not
+these are finite.
+\end{proof}
+
+The quantitative mode-dominance estimate in
+Theorem~\ref{thm:quant-dominance} yields corresponding upper bounds
+for these convexification times.
+
+\begin{proposition}[Spectral upper bound for convexification time]
+\label{prop:spectral-upper-bound}
+
+Fix a centered polygon $\vec p\in E_0^\perp$ satisfying
+\[
+\operatorname{proj}_{E_{\pm1}}\vec p\neq 0.
+\]
+Write
+\[
+\vec x_m
+=
+\operatorname{proj}_{E_{\pm1}}(A_{\alpha}^{(n)})^m\vec p,
+\qquad
+\vec y_m
+=
+\operatorname{proj}_{E_\perp}(A_{\alpha}^{(n)})^m\vec p.
+\]
+
+Let $\mathcal P$ denote either strict convexity or strict radial
+convexity, and suppose that every polygon in the closure of the
+normalized first-harmonic orbit
+\[
+\mathcal K_1(\vec p;\alpha)
+=
+\overline{
+\left\{
+\frac{\vec x_m}{\|\vec x_m\|}
+:
+m\ge 0
+\right\}
+}
+\subset E_{\pm1}
+\]
+has property $\mathcal P$. Let $M_{\mathcal P}(\vec p;\alpha)$ denote
+the least nonnegative integer $m$ for which $(A_{\alpha}^{(n)})^m\vec p$
+has property $\mathcal P$, let
+\[
+C(\vec p\,)
+=
+\frac{
+\left(\sum_{k=2}^{n-2}|c_k|^2\right)^{1/2}
+}{
+\left(|c_1|^2+|c_{n-1}|^2\right)^{1/2}
+},
+\]
+let $\gamma_n(\alpha)$ be the logarithmic spectral gap from
+Definition~\ref{def:log-spectral-gap}, and, for $t>0$, let
+$\log^{+}t=\max\{0,\log t\}$.
+
+Then there exists a constant
+$\varepsilon_{\mathcal P}(\vec p;\alpha)>0$ such that the following
+holds. If
+\[
+C(\vec p\,)=0,
+\]
+then
+\[
+M_{\mathcal P}(\vec p;\alpha)=0.
+\]
+If instead $C(\vec p\,)>0$ and
+\[
+(n,\alpha)=\left(4,\frac12\right),
+\]
+then
+\[
+M_{\mathcal P}(\vec p;\alpha)\le1.
+\]
+For $C(\vec p\,)>0$ and every other $(n,\alpha)$,
+\[
+M_{\mathcal P}(\vec p; \alpha)
+\le
+1+
+\left\lceil
+\frac{
+\log^{+}\!\left(
+C(\vec p\,)/\varepsilon_{\mathcal P}(\vec p;\alpha)
+\right)
+}{
+\gamma_n(\alpha)
+}
+\right\rceil .
+\]
+\end{proposition}
+
+By the discussion preceding
+Corollary~\ref{cor:coefficient-eventual-convexification}, the
+hypothesis on $\mathcal K_1(\vec p;\alpha)$ holds, for either
+property, exactly when $\Delta>0$.
+
+\begin{proof}
+By Theorem~\ref{thm:quant-dominance},
+\[
+\frac{\|\vec y_m\|}{\|\vec x_m\|}
+\le
+C(\vec p\,)q_n(\alpha)^m.
+\]
+This form remains valid at the exceptional point
+$(n,\alpha)=(4,1/2)$, where $q_n(\alpha)=0$.
+
+The set $\mathcal K_1(\vec p;\alpha)$ is compact. Indeed, it is the closure
+of a subset of the unit sphere in the finite-dimensional space
+$E_{\pm1}$.
+
+For either property, the set
+$\mathcal U_{\mathcal P}$ of centered polygons having property
+$\mathcal P$ is open in $E_0^\perp$: for strict convexity, intersect
+the open set of Lemma~\ref{lem:strict-convexity-open} with
+$E_0^\perp$; for strict radial convexity,
+Lemma~\ref{lem:radial-stability} gives openness among centered
+polygons directly. This suffices, because every iterate
+$(A_{\alpha}^{(n)})^m\vec p$ is centered and
+$\mathcal K_1(\vec p;\alpha)\subset E_{\pm1}\subset E_0^\perp$.
+
+By hypothesis,
+\[
+\mathcal K_1(\vec p;\alpha)\subset\mathcal U_{\mathcal P}.
+\]
+As in the proof of Theorem~\ref{thm:eventual-convexity}, the distance
+$d(\vec z\,)=\operatorname{dist}\bigl(\vec z,\,E_0^\perp\setminus\mathcal U_{\mathcal P}\bigr)$
+attains a positive minimum $\varepsilon_{\mathcal P}(\vec p;\alpha)$ on
+the compact set $\mathcal K_1(\vec p;\alpha)$, and every
+$\vec z\in E_0^\perp$ with $\|\vec z-\vec k\,\|<\varepsilon_{\mathcal P}(\vec p;\alpha)$
+for some $\vec k\in\mathcal K_1(\vec p;\alpha)$ has property
+$\mathcal P$. (If the complement of $\mathcal U_{\mathcal P}$ is empty,
+any $\varepsilon_{\mathcal P}(\vec p;\alpha)>0$ serves.)
+
+Suppose first that $C(\vec p\,)=0$. Then
+\[
+\sum_{k=2}^{n-2}|c_k|^2=0,
+\]
+so $\vec p\in E_{\pm1}$ and $\vec y_m=0$ for every $m\ge0$.
+In particular,
+\[
+\frac{\vec p}{\|\vec p\,\|}
+=
+\frac{\vec x_0}{\|\vec x_0\|}
+\in
+\mathcal K_1(\vec p;\alpha).
+\]
+By hypothesis this normalized polygon has property $\mathcal P$.
+Both strict convexity and strict radial convexity are invariant under
+multiplication by a positive scalar, so $\vec p$ itself has property
+$\mathcal P$. Hence
+\[
+M_{\mathcal P}(\vec p;\alpha)=0.
+\]
+This proves the stated conclusion in the case $C(\vec p\,)=0$.
+
+Assume henceforth that $C(\vec p\,)>0$.
+
+For each $m$, use the normalized first harmonic
+\[
+\widehat{\vec x}_m
+=
+\frac{\vec x_m}{\|\vec x_m\|}
+\in\mathcal K_1(\vec p;\alpha).
+\]
+Here $\vec x_m=(A_{\alpha}^{(n)})^m\vec x_0\neq0$, because
+$A_{\alpha}^{(n)}$ commutes with the projection onto $E_{\pm1}$ and is
+injective there, its eigenvalues on $E_{\pm1}$ having modulus
+$\mu_1^{(n)}(\alpha)>0$. We may therefore normalize $(A_{\alpha}^{(n)})^m\vec p$ by
+$\|\vec x_m\|$ and write
+\[
+\frac{(A_{\alpha}^{(n)})^m\vec p}{\|\vec x_m\|}
+=
+\widehat{\vec x}_m
++
+\frac{\vec y_m}{\|\vec x_m\|}.
+\]
+Consequently, Theorem~\ref{thm:quant-dominance} gives
+\[
+\left\|
+\frac{(A_{\alpha}^{(n)})^m\vec p}{\|\vec x_m\|}
+-
+\widehat{\vec x}_m
+\right\|
+=
+\frac{\|\vec y_m\|}{\|\vec x_m\|}
+\le
+C(\vec p\,)q_n(\alpha)^m.
+\]
+
+If $(n,\alpha)=(4,1/2)$, then
+$\mu_2^{(4)}(1/2)=|1-2\cdot\tfrac12|=0$ by
+Definition~\ref{def:log-spectral-gap}, so $q_n(\alpha)=0$. Taking $m=1$
+gives
+\[
+\vec y_1=0,
+\qquad
+\frac{A_{1/2}^{(4)}\vec p}{\|\vec x_1\|}
+=
+\widehat{\vec x}_1
+\in
+\mathcal K_1(\vec p;1/2).
+\]
+Hence $A_{1/2}^{(4)}\vec p/\|\vec x_1\|$ has property $\mathcal P$. By
+invariance under multiplication by a positive scalar, so does the
+first iterate $A_{1/2}^{(4)}\vec p$, and therefore
+\[
+M_{\mathcal P}(\vec p;1/2)\le1.
+\]
+This proves the exceptional case.
+
+Assume now that $(n,\alpha)\ne(4,1/2)$. Then
+$q_n(\alpha)>0$, $\gamma_n(\alpha)<\infty$, and
+\[
+q_n(\alpha)^m=e^{-m\gamma_n(\alpha)}.
+\]
+Choose $m$ so that
+\[
+C(\vec p\,)e^{-m\gamma_n(\alpha)}
+<
+\varepsilon_{\mathcal P}(\vec p;\alpha).
+\]
+Then the normalized polygon
+$(A_{\alpha}^{(n)})^m\vec p/\|\vec x_m\|$ lies in
+$\mathcal U_{\mathcal P}$ and therefore has property $\mathcal P$.
+Both strict convexity and strict radial convexity are invariant under
+multiplication by a positive scalar, so $(A_{\alpha}^{(n)})^m\vec p$ itself
+has property $\mathcal P$.
+
+The displayed strict inequality is guaranteed whenever
+\[
+m
+>
+\frac{
+\log\!\left(
+C(\vec p\,)/\varepsilon_{\mathcal P}(\vec p;\alpha)
+\right)
+}{
+\gamma_n(\alpha)
+}.
+\]
+Since $C(\vec p\,)>0$, the ratio
+$C(\vec p\,)/\varepsilon_{\mathcal P}(\vec p;\alpha)$ is positive.
+Write $L=\log^{+}\!\bigl(C(\vec p\,)/\varepsilon_{\mathcal P}(\vec p;\alpha)\bigr)/\gamma_n(\alpha)$.
+If $C(\vec p\,)\le\varepsilon_{\mathcal P}(\vec p;\alpha)$, then
+$L=0$ and $m=1$ satisfies the strict inequality, since
+$\gamma_n(\alpha)>0$. Otherwise the least integer exceeding the
+threshold $L$ is $\lfloor L\rfloor+1\le1+\lceil L\rceil$. In both
+cases
+\[
+M_{\mathcal P}(\vec p; \alpha)
+\le
+1+
+\left\lceil
+\frac{
+\log^{+}\!\left(
+C(\vec p\,)/\varepsilon_{\mathcal P}(\vec p;\alpha)
+\right)
+}{
+\gamma_n(\alpha)
+}
+\right\rceil .
+\]
+This proves the result.
+\end{proof}
+
+\begin{corollary}[Conditional family bound from a bounded logarithmic ratio]
+\label{cor:uniform-quadratic-upper-bound}
+Fix
+\[
+\delta\in\left(0,\frac12\right),
+\qquad
+I_\delta=[\delta,1-\delta].
+\]
+Let $\{\vec p_n\}_{n\ge4}$ be a family of centered polygons whose
+first-harmonic coefficients satisfy $\Delta>0$ (see
+\eqref{eq:first-harmonic-gap}) for every $n\ge4$. By the remark
+following Proposition~\ref{prop:spectral-upper-bound}, the hypotheses
+of that proposition then hold for every $n\ge4$, every
+$0<\alpha<1$, and each
+\[
+\mathcal P\in
+\{\text{strict convexity},\text{ strict radial convexity}\}.
+\]
+
+Assume, moreover, that the logarithmic numerator is uniformly bounded:
+there exists $B_\delta<\infty$ such that
+\[
+\log^+\!\left(
+\frac{C(\vec p_n)}{\varepsilon_{\mathcal P}(\vec p_n;\alpha)}
+\right)\le B_\delta
+\]
+whenever $C(\vec p_n)>0$, for all $n\ge4$, $\alpha\in I_\delta$,
+and both properties. For $C=0$, take this logarithmic numerator to be zero.
+This condition allows the tolerances
+$\varepsilon_{\mathcal P}(\vec p_n;\alpha)$ to tend to zero as
+$n\to\infty$, provided $C(\vec p_n)$ decreases comparably; it does not
+require a tolerance bounded below uniformly in $n$.
+
+Then, for every $n\ge4$, every $\alpha\in I_\delta$, and both
+properties,
+\[
+M_{\mathcal P}(\vec p_n;\alpha)
+\le
+\left(\frac1{32}+\frac{B_\delta}{16}\right)
+\frac{n^2}{\alpha(1-\alpha)}.
+\]
+In particular,
+\[
+M_{\mathrm{sc}}(\vec p_n;\alpha),
+\qquad
+M_{\mathrm{src}}(\vec p_n;\alpha)
+=
+\mathcal{O}_\delta\!\left(
+\frac{n^2}{\alpha(1-\alpha)}
+\right)
+\]
+uniformly for $\alpha\in I_\delta$.
+
+Since
+\[
+\alpha(1-\alpha)
+\ge
+\delta(1-\delta)
+\qquad
+(\alpha\in I_\delta),
+\]
+it follows also that
+\[
+M_{\mathrm{sc}}(\vec p_n;\alpha),
+\qquad
+M_{\mathrm{src}}(\vec p_n;\alpha)
+=
+\mathcal{O}_\delta(n^2)
+\]
+uniformly for $\alpha\in I_\delta$.
+\end{corollary}
+
+\begin{proof}
+Fix
+\[
+\delta\in\left(0,\frac12\right),
+\qquad
+I_\delta=[\delta,1-\delta],
+\]
+and let $\mathcal P$ denote either strict convexity or strict radial
+convexity. By the assumed bound, the constant
+$B_\delta$ satisfies
+\[
+\log^{+}\!\left(
+\frac{C(\vec p_n)}
+     {\varepsilon_{\mathcal P}(\vec p_n;\alpha)}
+\right)
+\le B_\delta
+\]
+for every $n\ge4$, every $\alpha\in I_\delta$, and both choices of
+$\mathcal P$.
+
+At the exceptional point $(n,\alpha)=(4,1/2)$,
+Proposition~\ref{prop:spectral-upper-bound} already gives
+\[
+M_{\mathcal P}(\vec p_4;1/2)\le1,
+\]
+which is stronger than the asserted quadratic estimate. We may therefore
+assume for the remainder of the proof that
+\[
+(n,\alpha)\ne\left(4,\frac12\right).
+\]
+For these nonexceptional pairs,
+Proposition~\ref{prop:spectral-upper-bound} gives
+\[
+M_{\mathcal P}(\vec p_n;\alpha)
+\le
+1+
+\left\lceil
+\frac{B_\delta}{\gamma_n(\alpha)}
+\right\rceil .
+\]
+By Lemma~\ref{lem:gap-lower-bound},
+\[
+\frac{1}{\gamma_n(\alpha)}
+\le
+\frac{n^2}
+     {16\alpha(1-\alpha)}.
+\]
+
+Using $\lceil y\rceil\le y+1$, we conclude for the nonexceptional pairs that
+\[
+M_{\mathcal P}(\vec p_n;\alpha)
+\le
+2+
+\frac{B_\delta}{16}
+\frac{n^2}{\alpha(1-\alpha)}.
+\]
+Since $n\ge4$ and $\alpha(1-\alpha)\le\frac14$, we have
+$n^2/[\alpha(1-\alpha)]\ge64$, so the constant $2$ is absorbed:
+\[
+M_{\mathcal P}(\vec p_n;\alpha)
+\le
+\left(\frac1{32}+\frac{B_\delta}{16}\right)
+\frac{n^2}{\alpha(1-\alpha)}.
+\]
+Thus, uniformly for $\alpha\in I_\delta$,
+\[
+M_{\mathcal P}(\vec p_n;\alpha)
+=
+\mathcal{O}_\delta\!\left(
+\frac{n^2}{\alpha(1-\alpha)}
+\right).
+\]
+Applying this conclusion to strict convexity and strict radial
+convexity gives
+\[
+M_{\mathrm{sc}}(\vec p_n;\alpha),
+\quad
+M_{\mathrm{src}}(\vec p_n;\alpha)
+=
+\mathcal{O}_\delta\!\left(
+\frac{n^2}{\alpha(1-\alpha)}
+\right).
+\]
+
+Finally, since
+\[
+\alpha(1-\alpha)\ge\delta(1-\delta)
+\qquad
+(\alpha\in I_\delta),
+\]
+the same estimate implies
+\[
+M_{\mathrm{sc}}(\vec p_n;\alpha),
+\quad
+M_{\mathrm{src}}(\vec p_n;\alpha)
+=
+\mathcal{O}_\delta(n^2)
+\]
+uniformly on $I_\delta$.
+\end{proof}
+
+The boundedness of the logarithmic numerator is a genuine hypothesis,
+not a consequence of the proposition. With the explicit tolerance of
+Section~\ref{pc:sec:geometry}, which is only guaranteed to be of order
+$n^{-5/2}$, the numerator may grow like $\log n$; see the
+\emph{Consequences} paragraph there. Apart from $B_\delta$, the
+parameter $\delta$ enters only through the comparison
+$\alpha(1-\alpha)\ge\delta(1-\delta)$ in the final step.
+
+Whether the order $n^2/[\alpha(1-\alpha)]$ in
+Corollary~\ref{cor:uniform-quadratic-upper-bound} is attained, that is,
+whether a matching lower bound holds, is open; Chapter~\ref{ch:numerical-investigation} discusses the
+numerical evidence and Chapter~\ref{ch:conclusions} the question itself.
+
+\input{probabilistic-convexification/geometric-certificate}
+
+
+\section{Summary}
+\label{sec:spectral-summary}
+
+This chapter analyzed the weighted averaging operator $A_{\alpha}^{(n)}$ by
+means of the Fourier decomposition developed in Chapter~1. The exact
+spectral results include the Fourier eigenvalues of $A_{\alpha}^{(n)}$, their
+moduli, the ordering of the nonconstant modes, and the logarithmic
+spectral gap separating the first-harmonic pair from the complementary
+modes. The large-$n$ expansion of this gap identifies
+\[
+\frac{n^2}{\alpha(1-\alpha)}
+\]
+as the natural inverse spectral time scale. The operator identity
+relating $\alpha$ and $1-\alpha$ shows that the spectrum is invariant
+under this reflection and, for reversal-invariant random polygon
+ensembles, the strict-convexity and strict-radial-convexity stopping
+times have the same distributions at $\alpha$ and $1-\alpha$. Thus
+such numerical studies may be restricted to
+\[
+0<\alpha\le\frac12.
+\]
+
+The geometric conclusions are eventual rather than instantaneous.
+Whenever the normalized iterates approach a nondegenerate
+first-harmonic orbit, the faster decay of the complementary modes
+eventually forces both strict convexity and strict radial convexity,
+and averaging never destroys either property once it is reached.
+These conclusions depend on the limiting first-harmonic geometry and
+therefore exclude degenerate cases, most notably
+\[
+|c_1|=|c_{n-1}|>0,
+\]
+for which the first-harmonic curve collapses to a line segment.
+
+For an individual polygon, the mode-dominance estimate yields an
+upper bound for the convexification time. Its constants depend on the
+polygon through the size of its complementary component, the magnitude
+of its first-harmonic projection, and the stability radius of the
+relevant geometric property; Remark~\ref{pc:rem:explicit-time} makes the
+bound explicit in terms of the Fourier coefficients.
+
+A family-level bound of order $n^2/[\alpha(1-\alpha)]$ follows when the
+logarithmic ratio of initial disturbance to geometric tolerance is
+uniformly bounded. That hypothesis cannot be replaced by a fixed
+Euclidean tolerance, since any such tolerance must shrink as $n$ grows.
+The mode-weighted certificate $W_m<\Delta/4$ of
+Section~\ref{pc:sec:geometry} avoids it, and Chapter~4 combines the
+certificate with the specified sampling law to prove an expected upper
+bound of order $n^2/[\alpha(1-\alpha)]$.
+
+Chapter~3 refines the first-harmonic geometry by classifying the
+possible limiting curves and constructs a normalization under which
+the nondegenerate elliptic limit becomes stationary.

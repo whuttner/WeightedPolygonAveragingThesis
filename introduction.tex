@@ -1,0 +1,228 @@
+\chapter*{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+
+Take a closed polygon with $n$ vertices, possibly tangled, with edges
+crossing one another. Replace every vertex at once by the point a fixed
+fraction $\alpha$ of the way to the next vertex, and repeat. The polygon
+shrinks toward its centroid, but when it is rescaled to stay in view,
+something striking happens: for typical starting polygons the crossings
+disappear, the outline becomes convex, and the vertices approach an
+ellipse. This thesis explains why this happens and asks how long the
+untangling takes.
+
+The explanation is spectral. The averaging rule acts independently on
+each discrete Fourier mode of the polygon, and the modes decay at
+different rates. The two slowest nonconstant modes together trace an
+ellipse, so once the faster modes have faded, the polygon looks like an
+ellipse sampled at equally spaced points. This interaction between
+spectral ordering and geometric shape is the organizing principle behind
+the title \emph{Weighted Polygon Averaging: Spectral Dynamics and
+Limiting Geometry}.
+
+Precisely, the principal model is the averaging operator
+\[
+(A_{\alpha}^{(n)} \vec p\,)_j
+=
+(1-\alpha)p_j+\alpha p_{j+1},
+\qquad 0<\alpha<1,
+\]
+acting on vertex configurations of $n$-gons in $\mathbb C$, with indices
+taken modulo $n$. Throughout, an $n$-gon means a cyclically ordered
+$n$-tuple of planar vertices with consecutive vertices joined by line
+segments; the polygon need not be simple, so nonadjacent edges may
+intersect. The update is one-sided: each vertex moves toward its
+successor only. It should not be confused with symmetric neighbor
+averaging on an undirected cycle graph.
+
+\input{figures/thesis-overview}
+
+The operator $A_{\alpha}^{(n)}$ is linear and circulant, and it preserves
+the centroid. Figure~\ref{fig:thesis-overview} summarizes how the thesis
+uses these properties. Writing the polygon in the discrete Fourier basis
+diagonalizes the operator. The centroid, which corresponds to the
+eigenvalue $1$, never moves; every nonconstant mode decays, and the
+first-harmonic pair decays most slowly. The polygons built from that pair
+alone are real-linear images of the regular $n$-gon, so their vertices
+lie on an ellipse, possibly a circle, which may degenerate to a line
+segment or, if the first harmonic vanishes, to a point.
+
+\section*{Prior Work}
+\phantomsection
+\addcontentsline{toc}{section}{Prior Work}
+
+The midpoint case $\alpha=\tfrac12$ is the classical midpoint-polygon
+transformation, first studied by Darboux~\cite{darboux1878}. Cadwell
+showed that repeated cyclic linear transformations of polygons have
+limiting figures given by affine images of regular polygons, extending
+the familiar parallelogram construction for
+quadrilaterals~\cite{cadwell1953}. Berlekamp, Gilbert, and Sinden
+analyzed the midpoint problem through cyclic eigencomponents and related
+the surviving components to elliptical limiting geometry and generic
+finite-time convexification~\cite{berlekamp1965}. Elmachtoub and Van Loan
+gave a modern eigenanalysis of the convergence of normalized midpoint
+iterates to an ellipse~\cite{elmachtoub2010}.
+
+The tools are standard. Circulant matrices are diagonalized by the
+discrete Fourier basis~\cite{gray2006circulant,stein2003fourier}, and
+the matrix analysis used throughout is classical~\cite{horn2013matrix}.
+The qualitative limiting picture is therefore classical. What it does
+not supply are quantitative answers, uniformly over the weighted
+one-sided family $0<\alpha<1$, to two questions: how fast the limiting
+shape is selected, and how long it takes for the polygon to become
+strictly convex. These questions are the subject of this thesis.
+
+\section*{Main Results}
+\phantomsection
+\addcontentsline{toc}{section}{Main Results}
+
+For $0<\alpha<1$ and centered polygons, that is, polygons with centroid
+at the origin, the thesis proves the following. Results~1--5 are
+theorems; result~6 is numerical.
+
+\begin{enumerate}
+\item \emph{Spectrum and time scale (Chapters~1 and~2).} The averaging
+operator is diagonal in the discrete Fourier basis, and its nonconstant
+eigenvalues are ordered in modulus by frequency. The logarithmic spectral
+gap $\gamma_n(\alpha)$ between the two slowest frequencies satisfies
+\[
+\gamma_n(\alpha)
+=
+\frac{6\pi^2 t}{n^2}
++
+\frac{10\pi^4 t(6t-1)}{n^4}
++
+\mathcal{O}(n^{-6}),
+\qquad
+t=\alpha(1-\alpha).
+\]
+The natural time scale is therefore $n^2/[\alpha(1-\alpha)]$, and it is
+symmetric under $\alpha\leftrightarrow1-\alpha$
+(Lemma~\ref{lem:gap-asymptotics} and
+Corollary~\ref{cor:alpha-reflection-spectral-gap}). A nonasymptotic
+lower bound of the same order,
+$\gamma_n(\alpha)\ge16\alpha(1-\alpha)/n^2$, holds for every $n\ge4$
+(Lemma~\ref{lem:gap-lower-bound}).
+
+\item \emph{Limiting shapes (Chapter~3).} If the polygon has a nonzero
+first-harmonic component, its rescaled iterates approach the
+first-harmonic polygons, whose vertices lie on an ellipse, a circle, or,
+in a degenerate case, a line segment
+(Lemma~\ref{lem:first-harmonic-classification}). Unless that curve is a
+line segment, a time-dependent normalization makes the limit a fixed
+polygon. The error decays like $e^{-m\gamma_n(\alpha)}$, with a constant
+equal to the axis ratio of the limiting ellipse
+(Theorem~\ref{thm:rescaled-convergence}).
+
+\item \emph{Eventual convexity (Chapters~2 and~3).} Strict convexity and
+strict radial convexity, once reached, are never lost
+(Theorem~\ref{thm:convexity-preservation} and
+Proposition~\ref{prop:radial-preservation}). The iterates eventually
+become strictly convex and strictly radially convex whenever the two
+first-harmonic coefficients have different moduli,
+$\Delta=\bigl||c_1|-|c_{n-1}|\bigr|>0$
+(Theorem~\ref{thm:eventual-convexity},
+Corollary~\ref{cor:coefficient-eventual-convexification}, and, through
+the aligned frame of Chapter~3, Corollary~\ref{cor:aligned-convexity}),
+with explicit
+polygon-dependent bounds on when
+(Proposition~\ref{prop:spectral-upper-bound} and
+Remark~\ref{pc:rem:explicit-time}). For families of polygons on
+which $\log^+\bigl(C(\vec p\,)/\varepsilon_{\mathcal P}\bigr)$ is uniformly bounded, these bounds are of
+order $n^2/[\alpha(1-\alpha)]$
+(Corollary~\ref{cor:uniform-quadratic-upper-bound}).
+
+\item \emph{A computable certificate (Section~\ref{pc:sec:geometry}).}
+A single quantity $W_m$, built from each mode's own decay rate and its
+effect on curvature, certifies both properties from a given step onward
+once $W_m<\Delta/4$ (Proposition~\ref{pc:prop:certificate}). In
+contrast, a test based only on the Euclidean size of the
+perturbation cannot be uniform in $n$: for unit-norm polygons, some
+perturbation of size at most $\sqrt{2/n}$ always destroys strict
+convexity (Section~\ref{pc:par:obstruction}), so any such tolerance must
+shrink as $n$ grows. The
+certificate avoids this because averaging has already damped the
+high frequencies that produce sharp local dents.
+
+\item \emph{Random polygons (Chapter~4).} For random polygons with
+independent half-normal vertex radii and uniform directions, a natural
+rotation-invariant model, the expected number of steps until strict
+convexity, and until strict radial convexity, is at most
+$16\,n^2/[\alpha(1-\alpha)]$ for every $n\ge4$
+(Theorem~\ref{pc:thm:main}). The constant is conservative: it is
+about $370$ to $520$ times the observed one
+(Remark~\ref{pc:rem:constant}).
+
+\item \emph{Numerical scaling (Chapter~4).} Over the tested ranges,
+Monte Carlo sample means of these waiting times are consistent with
+$n^2$ growth through $n=95$. Over $16\le n\le24$ they are fitted to
+within $1.4\%$ by $a(\alpha)n^2$, and
+$a(\alpha)\approx\kappa/[6\pi^2\alpha(1-\alpha)]$ to within about $1\%$,
+with $\kappa\approx1.85$ for strict radial convexity and
+$\kappa\approx2.49$ for strict convexity, consistent with results~1
+and~5.
+\end{enumerate}
+
+\section*{Approach}
+\phantomsection
+\addcontentsline{toc}{section}{Approach}
+
+The argument has four stages. First, $A_{\alpha}^{(n)}$ is diagonalized
+in the discrete Fourier basis, which gives explicit eigenvalues, their
+ordering, and the logarithmic spectral gap. Second, spectral dominance
+is translated into geometry: the first-harmonic component is identified
+with a real-linear image of the regular polygon, and its possible shapes
+are classified. Third, perturbation arguments based on determinants and
+on smooth closed curves convert the decay of the remaining modes into
+strict convexity and strict radial convexity at explicit times. Fourth,
+for the random model, small-ball estimates for the Fourier amplitudes
+control the rare polygons whose limiting ellipse is nearly flat, which
+yields the expected bound.
+
+\section*{Scope}
+\phantomsection
+\addcontentsline{toc}{section}{Scope}
+
+The deterministic results apply to every centered polygon that satisfies
+the stated spectral and geometric hypotheses, however it was generated.
+The probabilistic result is an upper bound for one specified random
+model; it does not establish a matching lower bound, an asymptotic
+equivalent, or a limiting constant, and the Monte Carlo results describe
+finite samples rather than proving such statements. Graph-based and
+higher-dimensional analogues, in which the slowest-decaying modes of an
+averaging process on a network might encode a higher-dimensional shape,
+are discussed only as prospective extensions in the Conclusions.
+
+\section*{Organization of the Thesis}
+\phantomsection
+\addcontentsline{toc}{section}{Organization of the Thesis}
+
+Chapter~1 develops the Fourier structure of the averaging operator: its
+diagonalization in the discrete Fourier basis, the separation of the
+centroid mode, the explicit eigenvalues, the Fourier eigenpolygons, the
+pair-plane geometry, and the notation used throughout.
+
+Chapter~2 proves the dominance of the first-harmonic pair, analyzes the
+spectral gap, and derives the geometric consequences: preservation and
+eventual attainment of strict convexity and strict radial convexity,
+explicit time bounds, and the computable certificate of
+Section~\ref{pc:sec:geometry}.
+
+Chapter~3 classifies the limiting first-harmonic shapes and constructs,
+for every nondegenerate first harmonic ($\Delta>0$), the rescaled operator
+$R_{\alpha,\vec p}^{(n)}$, whose iterates converge to a fixed polygon.
+
+Chapter~4 proves the expected bound for random polygons, with the
+detailed probability estimates in Appendix~\ref{pc:app:probability}. It
+then compares the spectral gap with its asymptotic expansion numerically
+and reports Monte Carlo studies of the waiting times for strict
+convexity (SC) and strict radial convexity (SRC).
+
+Chapter~5 summarizes the results, discusses their limitations, and
+identifies future directions, including matching lower bounds, other
+random models, and graph-based and higher-dimensional extensions.
+
+The appendices contain the proof of Lemma~\ref{lem:gap-asymptotics}
+(Appendix~\ref{app:analytical-proofs}), the probability estimates (Appendix~\ref{pc:app:probability}), supplementary
+numerical results (Appendix~\ref{app:numerical-results}), and the
+notebooks, scripts, and computational provenance of every
+numerical result (Appendix~\ref{app:wolfram-notebooks}).

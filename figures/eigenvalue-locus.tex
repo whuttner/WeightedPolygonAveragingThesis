@@ -1,0 +1,30 @@
+\begin{figure}[htbp]
+\centering
+\definecolor{locusInk}{HTML}{15334A}
+\definecolor{locusAccent}{HTML}{007F82}
+\definecolor{locusMuted}{HTML}{596774}
+\definecolor{locusWarm}{HTML}{B33632}
+\begin{tikzpicture}[x=6.1cm,y=6.1cm,>=Stealth]
+  \draw[->,gray!65] (-0.10,0) -- (1.19,0)
+    node[right] {$\operatorname{Re} z$};
+  \draw[->,gray!65] (0,-0.44) -- (0,0.48)
+    node[above] {$\operatorname{Im} z$};
+  \draw[locusAccent,thick] (0.65,0) circle (0.35);
+  \foreach \k in {0,...,11}{%
+    \fill[locusMuted] ({0.65+0.35*cos(30*\k)},{0.35*sin(30*\k)})
+      circle (1.6pt);}
+  \fill[locusInk] (1,0) circle (2.3pt)
+    node[below right,xshift=3pt,yshift=-3pt] {$\lambda_0=1$};
+  \fill[locusWarm] ({0.65+0.35*cos(30)},{0.35*sin(30)}) circle (2.3pt)
+    node[above right,xshift=3pt,yshift=3pt] {$\lambda_1$};
+  \fill[locusWarm] ({0.65+0.35*cos(330)},{0.35*sin(330)}) circle (2.3pt)
+    node[below right,xshift=3pt,yshift=-3pt] {$\lambda_{n-1}$};
+  \fill[locusInk] (0.65,0) circle (1.2pt)
+    node[below left,yshift=-3pt] {$1-\alpha$};
+  \node[font=\small] at (0.55,-0.62)
+    {$\lambda_k=(1-\alpha)+\alpha e^{2\pi i k/n}$
+     \quad (representative illustration: $\alpha=0.35$, $n=12$)};
+\end{tikzpicture}
+\caption[Eigenvalue locus of the weighted cyclic averaging operator]{The eigenvalues of $A_{\alpha}^{(n)}$ lie on the circle centered at $1-\alpha$ with radius $\alpha$. The first-harmonic pair $\lambda_1,\lambda_{n-1}$ has the largest nonconstant modulus, while harmonics with $k$ nearer $n/2$ lie closer to the origin.}
+\label{fig:eigenvalue-locus}
+\end{figure}

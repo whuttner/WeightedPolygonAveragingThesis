@@ -1,0 +1,492 @@
+% !TEX root = ../thesis.tex
+\section{A Mode-Weighted Geometric Certificate}
+\label{pc:sec:geometry}
+
+Proposition~\ref{prop:spectral-upper-bound} bounds the convexification
+time of a single polygon, but it does so coarsely in two respects.
+First, it lets every complementary mode decay at the slowest
+complementary rate, although high frequencies decay much faster.
+Second, it measures the complementary component in the Euclidean norm
+and compares it with a Euclidean stability radius of the limiting
+first-harmonic shape. As shown at the end of this section, such radii
+must shrink as $n$ grows, so this comparison becomes increasingly
+pessimistic for polygons with many vertices.
+
+This section replaces both ingredients with a single computable
+quantity. The idea is to regard the polygon as samples of a smooth
+closed curve, in the spirit of the finite Fourier series approach to
+polygons~\cite{schoenberg1950}. The first harmonic traces an ellipse,
+the shape that governs the limits of normalized midpoint-averaging
+iterates~\cite{darboux1878,berlekamp1965,elmachtoub2010}, and the
+remaining modes perturb it. If the perturbation is small in value, slope, and
+curvature compared with the ellipse's smaller semiaxis, the perturbed
+curve remains strictly convex and star-shaped about its center. Its
+samples then inherit both strict properties. Weighting each mode by its
+own decay rate and by its effect on curvature yields the certificate
+$W_m<\Delta/4$ of Proposition~\ref{pc:prop:certificate}.
+
+\paragraph{Notation.}
+Throughout this section, $n\ge4$ and $0<\alpha<1$. Abbreviate
+\[
+A=A_{\alpha}^{(n)},\qquad
+t_j=\frac{2\pi j}{n},\qquad
+\rho=|\lambda_1|,
+\]
+and write $\lambda_1=\rho e^{i\vartheta}$. Since
+$\lambda_{n-1}=\overline{\lambda_1}$, also
+$\lambda_{n-1}=\rho e^{-i\vartheta}$. By
+Lemma~\ref{lem:spectral-ordering},
+\[
+|\lambda_k|<\rho\qquad(2\le k\le n-2).
+\]
+For a centered polygon $\vec p=\sum_{k=1}^{n-1}c_k\vec\phi_k$, recall
+$\Delta=\bigl||c_1|-|c_{n-1}|\bigr|$ from
+\eqref{eq:first-harmonic-gap}. Thus $\Delta>0$ says exactly that the
+first-harmonic real-linear map is nondegenerate; this includes the
+circular pure modes, in which one of $c_1$ and $c_{n-1}$ vanishes.
+
+\paragraph{The interpolating curve.}
+To pass from vertices to a curve, each frequency needs a
+representative of smallest absolute value. Set
+\[
+\ell(k)=\min(k,n-k),
+\qquad
+\hat k=\begin{cases}k,&0\le k\le n/2,\\k-n,&n/2<k<n,\end{cases}
+\]
+so that $|\hat k|=\ell(k)$. For even $n$, the frequency $n/2$ is
+represented by $+n/2$; either sign gives the same samples. Since $\hat k\equiv k\pmod n$,
+\[
+e^{i\hat k t_j}=e^{ikt_j}\qquad(0\le j\le n-1),
+\]
+so replacing $k$ by $\hat k$ leaves every vertex unchanged while
+keeping the frequencies, and hence the derivatives, of the
+interpolating curve as small as possible. Differentiating
+$e^{i\hat k t}$ $r$ times multiplies it by $(i\hat k)^r$, a factor of
+modulus $\ell(k)^r\le\ell(k)^2$ for $r\le2$.
+This motivates the \emph{mode-weighted complementary size}
+\[
+W_m=\sum_{k=2}^{n-2}\ell(k)^2|c_k|
+\left|\frac{\lambda_k}{\lambda_1}\right|^m,
+\qquad m\ge0,
+\]
+with the convention $0^0=1$. Each
+complementary mode enters with its own decay ratio
+$|\lambda_k/\lambda_1|^m$ and with the weight $\ell(k)^2$ that bounds
+its effect on curvature.
+
+\paragraph{A smooth-curve criterion.}
+The geometric core of the section is the following lemma: a closed
+curve that stays close to the unit circle in value, slope, and
+curvature is strictly convex and winds once around the origin, and so
+is any polygon of equally spaced samples taken from it. The lemma is a
+quantitative, self-contained relative of two classical facts: the
+tangent of a simple closed curve turns exactly once~\cite{hopf1935},
+and a simple closed plane curve is convex exactly when its curvature
+does not change sign~\cite{doCarmo1976diffgeo}.
+
+\begin{lemma}[Smooth perturbations of a circle]
+\label{pc:lem:smooth}
+Let $h:\mathbb R\to\mathbb C$ be twice continuously differentiable and
+$2\pi$-periodic, and suppose
+\[
+\varepsilon=\max\{\|h\|_\infty,\|h'\|_\infty,\|h''\|_\infty\}<\frac14.
+\]
+Then $\gamma(t)=e^{it}+h(t)$ is a regular, simple, strictly convex
+closed curve whose polar argument increases through exactly one turn.
+Consequently, for every $n\ge3$, its values $q_j=\gamma(t_j)$,
+$0\le j\le n-1$, form a
+strictly convex polygon in strict radial order about the origin.
+\end{lemma}
+
+\begin{proof}
+Write $\det(u,v)=\operatorname{Im}(\overline u v)$ for
+$u,v\in\mathbb C$.
+
+\emph{Step 1: Pointwise bounds.} By the reverse triangle inequality,
+$|\gamma|\ge|e^{it}|-|h|\ge1-\varepsilon$ and
+$|\gamma'|=|ie^{it}+h'|\ge1-\varepsilon$.
+Expanding,
+\[
+\det(\gamma,\gamma')
+=\operatorname{Im}\bigl[(e^{-it}+\overline h)(ie^{it}+h')\bigr]
+=1+\operatorname{Im}\bigl[e^{-it}h'+i\overline h e^{it}
++\overline h h'\bigr]
+\ge1-2\varepsilon-\varepsilon^2 ,
+\]
+because the three bracketed terms have moduli at most $\varepsilon$,
+$\varepsilon$, and $\varepsilon^2$. Similarly, since
+$\gamma''=-e^{it}+h''$,
+\[
+\overline{\gamma'}\gamma''
+=(-ie^{-it}+\overline{h'})(-e^{it}+h'')
+=i-ie^{-it}h''-\overline{h'}e^{it}+\overline{h'}h'',
+\]
+so $\det(\gamma',\gamma'')\ge1-2\varepsilon-\varepsilon^2$. The
+function $\varepsilon\mapsto1-2\varepsilon-\varepsilon^2$ is
+decreasing on $[0,\infty)$, so for $\varepsilon<1/4$ both determinants
+exceed $1-\tfrac12-\tfrac1{16}=7/16$.
+
+\emph{Step 2: Polar angle.} For $0\le u\le1$, the curves
+$e^{it}+u\,h(t)$ have modulus at least $1-\varepsilon$, so none passes
+through the origin. By homotopy invariance of the winding number,
+$\gamma$ has the same winding number about the origin as $e^{it}$,
+namely one, and a continuous argument $\theta(t)$ of $\gamma(t)$
+satisfies $\theta(t+2\pi)=\theta(t)+2\pi$. Since
+$\theta'=\operatorname{Im}(\gamma'/\gamma)
+=\operatorname{Im}(\overline\gamma\gamma')/|\gamma|^2
+=\det(\gamma,\gamma')/|\gamma|^2>0$ by Step~1 and
+$t_{n-1}<t_0+2\pi$,
+\[
+\theta(t_0)<\theta(t_1)<\cdots<\theta(t_{n-1})<\theta(t_0)+2\pi .
+\]
+The points $q_j$ are nonzero by Step~1, so this is strict radial order
+about the origin. It also shows that $\gamma$ is simple: if
+$s<t<s+2\pi$, then $\theta(t)-\theta(s)\in(0,2\pi)$, so
+$\gamma(t)\ne\gamma(s)$.
+
+\emph{Step 3: Tangent angle and support points.} The same homotopy
+argument, applied to $ie^{it}+u\,h'(t)$, shows that a continuous lift
+$\tau(t)$ of the tangent angle satisfies $\tau(t+2\pi)=\tau(t)+2\pi$,
+and $\tau'=\det(\gamma',\gamma'')/|\gamma'|^2>0$. Fix a unit vector
+$\nu=e^{i\varphi}$. The projection
+$f(t)=\operatorname{Re}(\overline\nu\gamma(t))$ has derivative
+\[
+f'(t)=|\gamma'(t)|\cos(\tau(t)-\varphi).
+\]
+Over one period, $\tau-\varphi$ increases strictly through a
+half-open interval of length $2\pi$, which contains exactly two zeros
+of the cosine. Hence $f'$ is positive on one arc of the period and
+negative on the complementary arc, and $f$ has exactly one maximizer
+modulo $2\pi$, a strict global one: the parameter at which
+$\tau-\varphi$ crosses $\pi/2$ (mod $2\pi$) increasingly. Each
+parameter $t$ is therefore the maximizer for the outward normal
+$\nu(t)=e^{i(\tau(t)-\pi/2)}$: with $\varphi=\tau(t)-\pi/2$, the
+quantity $\tau-\varphi$ equals $\pi/2$ at $t$ and increases through
+it, so $f'$ changes sign from positive to negative there. In particular, with $\nu_j=\nu(t_j)$,
+\[
+\langle q_j,\nu_j\rangle>\langle q_i,\nu_j\rangle
+\qquad(i\ne j).
+\]
+
+\emph{Step 4: The sampled polygon.} Let $P$ be the convex hull of
+$q_0,\dots,q_{n-1}$. By Step~3, every $q_j$ is an extreme point of $P$,
+and the $q_j$ are pairwise distinct by Step~2. Thus $P$ is a convex polygon
+with exactly these $n$ vertices. For each vertex $v$ of $P$, the
+directions $\nu$ for which $v$ maximizes $\langle\cdot,\nu\rangle$ on
+$P$ form a closed arc $N(v)$ of the unit circle. These arcs cover the
+circle, consecutive arcs share only an endpoint, and they occur
+counterclockwise in the same order as the
+vertices~\cite{schneider2014convexbodies}. Since $\nu_j$ lies
+in $N(q_j)$ and in no other arc, it lies in the interior of $N(q_j)$.
+Since $\tau$ is increasing and
+$\tau(t_{n-1})<\tau(t_0+2\pi)=\tau(t_0)+2\pi$, the angles
+$\tau(t_j)-\pi/2$ increase strictly through less than one full turn,
+so $\nu_0,\dots,\nu_{n-1}$ occur counterclockwise, one in
+the interior of each arc. Hence $q_0,\dots,q_{n-1}$ are the vertices of
+$P$ in counterclockwise order. For a convex polygon traversed
+counterclockwise with every vertex extreme, $q_{j+2}$ lies strictly to
+the left of the directed line from $q_j$ to $q_{j+1}$, so every turning
+angle lies in $(0,\pi)$. Since the polygon is the boundary of $P$,
+simple and traversed once counterclockwise, its turning angles sum to
+$2\pi$. Thus the
+polygon is strictly convex in the sense of
+Definition~\ref{def:strict-convexity}.
+
+\emph{Step 5: The curve.} Let $C$ be the convex hull of the trace of
+$\gamma$. By the supporting-line theorem, every boundary point of $C$
+lies in an exposed face
+$\{z\in C:\langle z,\nu\rangle=\max_C\langle\cdot,\nu\rangle\}$.
+Since the maximum of a linear functional over $C$ equals its maximum
+over the trace, this face is the convex hull of the curve points
+maximizing $\langle\cdot,\nu\rangle$, which by Step~3 is a single
+curve point. Conversely, by Step~3 each curve point $\gamma(t)$ is the
+unique maximizer of $\langle\cdot,\nu(t)\rangle$ over the trace, hence
+over $C$, so it is an exposed point of $C$ and lies on $\partial C$. Hence the trace of $\gamma$ is exactly
+$\partial C$, and $\partial C$ contains no segment, so $\gamma$ is
+strictly convex.
+\end{proof}
+
+\begin{remark}
+\label{pc:rem:threshold}
+The proof uses the hypothesis $\varepsilon<1/4$ only through
+$1-2\varepsilon-\varepsilon^2>0$, which holds for every
+$\varepsilon<\sqrt2-1\approx0.414$. The constant $1/4$ is kept for
+simplicity; replacing it by $\sqrt2-1$ would weaken the hypothesis of
+Proposition~\ref{pc:prop:certificate} to $W_m<(\sqrt2-1)\Delta$ and
+enlarge the tolerance~\eqref{pc:eq:euclidean-lower} by the same factor
+$4(\sqrt2-1)\approx1.66$.
+\end{remark}
+
+\paragraph{The certificate.}
+Applying the lemma requires turning the ellipse traced by the first
+harmonic into a circle. A real-linear change of coordinates does this,
+and it changes neither strict convexity nor strict radial order, apart
+from a possible reversal of orientation. The cost of the change is the
+factor $1/\Delta$, the inverse of the ellipse's smaller singular value.
+
+\begin{proposition}[Mode-weighted convexification certificate]
+\label{pc:prop:certificate}
+Let $\vec p=\sum_{k=1}^{n-1}c_k\vec\phi_k$ be centered. If $\Delta>0$
+and $W_m<\Delta/4$, then $A^m\vec p$ is both strictly convex and
+strictly radially convex. Both properties hold at every later step as
+well.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: Interpolation.} Since $A\vec\phi_k=\lambda_k\vec\phi_k$,
+$(\vec\phi_k)_j=n^{-1/2}e^{ikt_j}$, and $e^{ikt_j}=e^{i\hat k t_j}$,
+\[
+(A^m\vec p\,)_j=n^{-1/2}\sum_{k=1}^{n-1}c_k\lambda_k^m e^{i\hat k t_j}.
+\]
+Here $\lambda_1^m/\rho^m=e^{im\vartheta}$ with $\hat 1=1$, and
+$\lambda_{n-1}^m/\rho^m=e^{-im\vartheta}$ with $\widehat{n-1}=-1$,
+because $n-1>n/2$. Since $\rho>0$, multiplying the vertices of
+$A^m\vec p$ by the positive factor $\sqrt n\,\rho^{-m}$ therefore gives
+\[
+\sqrt n\,\rho^{-m}(A^m\vec p)_j=F_m(t_j)+g_m(t_j),
+\]
+where
+\[
+F_m(t)=c_1e^{im\vartheta}e^{it}+c_{n-1}e^{-im\vartheta}e^{-it},
+\qquad
+g_m(t)=\sum_{k=2}^{n-2}c_k
+\left(\frac{\lambda_k}{\rho}\right)^m e^{i\hat k t}.
+\]
+Thus $F_m(t)=L_m(e^{it})$ for the real-linear map
+$L_m(z)=az+b\overline z$ with $a=c_1e^{im\vartheta}$ and
+$b=c_{n-1}e^{-im\vartheta}$. Writing $a=|a|e^{i\mu}$ and
+$b=|b|e^{i\nu}$,
+\[
+|L_m(e^{i\theta})|
+=\bigl||a|e^{i(\mu+\theta)}+|b|e^{i(\nu-\theta)}\bigr|
+=\bigl||a|+|b|e^{i(\nu-\mu-2\theta)}\bigr|.
+\]
+As $\theta$ varies, the phase $\nu-\mu-2\theta$ covers every angle, so
+$|L_mu|$ over unit vectors $u$ ranges over
+$\bigl[\,\bigl||a|-|b|\bigr|,\;|a|+|b|\,\bigr]$. Thus $L_m$, as a
+real-linear map of $\mathbb R^2$, has singular values $|a|+|b|=|c_1|+|c_{n-1}|$ and
+$\bigl||a|-|b|\bigr|=\Delta$. Since $\Delta>0$, $L_m$ is invertible and
+$\|L_m^{-1}\|=1/\Delta$; see~\cite{horn2013matrix} for singular values and operator norms, and~\cite{ahlfors2006qc} for maps of the form $z\mapsto az+b\overline z$.
+
+\emph{Step 2: Size of the perturbation.} For $2\le k\le n-2$ and
+$r\le2$, we have $|\hat k|^r=\ell(k)^r\le\ell(k)^2$, because
+$\ell(k)\ge1$. Differentiating term by term therefore gives
+\[
+\|g_m^{(r)}\|_\infty
+\le\sum_{k=2}^{n-2}\ell(k)^r|c_k|
+\left|\frac{\lambda_k}{\lambda_1}\right|^m
+\le W_m
+\qquad(r=0,1,2).
+\]
+The map $L_m^{-1}$ is fixed and real-linear, so it commutes with
+differentiation. Hence $h_m=L_m^{-1}\circ g_m$, which is twice
+continuously differentiable and $2\pi$-periodic as a real-linear image
+of a trigonometric polynomial, satisfies
+\[
+\max_{r\le2}\|h_m^{(r)}\|_\infty\le\frac{W_m}{\Delta}<\frac14 .
+\]
+
+\emph{Step 3: Apply the lemma.} Since
+$L_m^{-1}(F_m(t)+g_m(t))=e^{it}+h_m(t)$,
+Lemma~\ref{pc:lem:smooth} shows that the points
+$L_m^{-1}\bigl(\sqrt n\,\rho^{-m}(A^m\vec p)_j\bigr)$ form a strictly
+convex polygon in strict radial order about the origin.
+
+\emph{Step 4: Undo the change of coordinates.} An invertible real-linear
+map $L$ of the plane maps convex hulls to convex hulls and extreme
+points to extreme points, and satisfies
+$\det(Le,Le')=\det L\cdot\det(e,e')$. Hence it maps the vertices of
+a convex polygon, in their cyclic order, to the vertices of the image
+convex polygon in the same or the reversed cyclic order, so the image
+polygon is again the boundary of a convex polygon traversed once, and
+all its turns have one common strict sign. It therefore preserves
+strict convexity, reversing the orientation when $\det L<0$. Its action on
+directions, $u\mapsto Lu/|Lu|$, is a homeomorphism of the unit circle,
+so it preserves or reverses the cyclic order of directions and hence
+preserves strict radial order about the origin. Multiplication by the
+positive scalar $\rho^m/\sqrt n$ preserves both properties. Applying
+$L_m$ and this scalar shows that $A^m\vec p$ is strictly convex and in
+strict radial order about the origin. Since $A^m\vec p$ has no
+$\vec\phi_0$ component, its centroid is the origin, so it is strictly
+radially convex in the sense of
+Definition~\ref{def:radial-and-strict-radial-convexity}.
+
+\emph{Step 5: Later steps.} Since $|\lambda_k/\lambda_1|<1$ for
+$2\le k\le n-2$, the sequence $W_r$ is nonincreasing, so
+$W_r\le W_m<\Delta/4$ for every $r\ge m$. The quantity $\Delta$ does
+not depend on the step, so the same argument applies at every later
+step.
+\end{proof}
+
+\subsection{Euclidean Stability Radii}
+
+The certificate also yields an explicit Euclidean stability radius for
+nondegenerate first-harmonic polygons. Comparing that radius with a
+universal upper bound explains why
+Corollary~\ref{cor:uniform-quadratic-upper-bound} is stated in terms of
+a logarithmic ratio rather than a fixed positive radius.
+
+\paragraph{An explicit tolerance.}
+Let $\vec q$ be a nondegenerate unit-norm first-harmonic polygon,
+written
+\[
+\vec q=a\vec\phi_1+b\vec\phi_{n-1},
+\qquad\text{that is,}\qquad
+q_j=\frac{a e^{it_j}+b e^{-it_j}}{\sqrt n},
+\qquad
+|a|^2+|b|^2=1,\qquad |a|\ne|b|.
+\]
+The condition $|a|^2+|b|^2=1$ is exactly $\|\vec q\|=1$, because the
+$\vec\phi_k$ are orthonormal. Put
+\[
+\chi=\bigl||a|-|b|\bigr|>0,\qquad
+D_n=\left(\sum_{k=1}^{n-1}\ell(k)^4\right)^{1/2}.
+\]
+These are the polygons that arise along normalized first-harmonic
+orbits. Write $S=(|c_1|^2+|c_{n-1}|^2)^{1/2}$. The first-harmonic
+component of $A^m\vec p$ is
+$\vec x_m=c_1\lambda_1^m\vec\phi_1+c_{n-1}\lambda_{n-1}^m\vec\phi_{n-1}$,
+whose norm is $\rho^mS$ by orthonormality, since
+$|\lambda_1|=|\lambda_{n-1}|=\rho$. Dividing by it, the normalized
+first-harmonic component $\vec x_m/\|\vec x_m\|$ has coefficients
+\[
+a=\frac{c_1e^{im\vartheta}}{S},\qquad
+b=\frac{c_{n-1}e^{-im\vartheta}}{S},\qquad\text{so}\qquad
+\chi=\frac{\Delta}{S}
+\]
+for every $m$. Thus $\chi$ is constant along the normalized orbit.
+
+\begin{proposition}[Explicit centered tolerance]
+\label{pc:prop:euclidean-tolerance}
+With $\vec q$, $\chi$, and $D_n$ as above, every centered polygon
+$\vec q+\vec d$ with $\|\vec d\|<\varepsilon_n$ is both strictly convex
+and strictly radially convex, where
+\begin{equation}
+\varepsilon_n=\frac{\chi}{4D_n},\qquad
+\varepsilon_n>\frac{\chi}{n^{5/2}}.
+\label{pc:eq:euclidean-lower}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Write $\vec d=\sum_{k=1}^{n-1}d_k\vec\phi_k$; there is no
+$\vec\phi_0$ term, because $\vec q$ and $\vec q+\vec d$ are both
+centered. After multiplication by
+$\sqrt n$, the vertices of $\vec q+\vec d$ are the samples at the $t_j$
+of $L_q(e^{it})+g(t)$, where
+\[
+L_q(z)=az+b\overline z,
+\qquad
+g(t)=\sum_{k=1}^{n-1}d_ke^{i\hat k t}.
+\]
+Unlike in Proposition~\ref{pc:prop:certificate}, the perturbation may
+contain first-harmonic terms; they are simply included in $g$, and
+$L_q$ is kept fixed. Since $\ell(k)\ge1$, we have
+$\ell(k)^r\le\ell(k)^2$ for $r\le2$. By the Cauchy--Schwarz inequality
+and orthonormality,
+\[
+\max_{r\le2}\|g^{(r)}\|_\infty
+\le\sum_{k=1}^{n-1}\ell(k)^2|d_k|
+\le D_n\left(\sum_{k=1}^{n-1}|d_k|^2\right)^{1/2}
+=D_n\|\vec d\|
+<D_n\varepsilon_n=\frac{\chi}{4}.
+\]
+As in Step~1 of the proof of Proposition~\ref{pc:prop:certificate},
+$\|L_q^{-1}\|=1/\chi$, so $h=L_q^{-1}\circ g$ satisfies the hypothesis
+of Lemma~\ref{pc:lem:smooth}. Steps~3 and~4 of that proof then apply,
+with the positive scalar $1/\sqrt n$ in place of $\rho^m/\sqrt n$ and
+with centering supplied by the hypothesis that $\vec q+\vec d$ is
+centered. Finally, $\ell(k)\le n/2$ gives
+\[
+D_n^2=\sum_{k=1}^{n-1}\ell(k)^4\le\frac{(n-1)n^4}{16}<\frac{n^5}{16},
+\]
+so $D_n<n^{5/2}/4$ and $\varepsilon_n>\chi/n^{5/2}$.
+\end{proof}
+
+\begin{remark}[An explicit form of
+Proposition~\ref{prop:spectral-upper-bound}]
+\label{pc:rem:explicit-time}
+Under the hypotheses of Proposition~\ref{prop:spectral-upper-bound},
+$\Delta>0$, by the discussion preceding
+Corollary~\ref{cor:coefficient-eventual-convexification}.
+Apart from its construction, the proof of that proposition uses
+$\varepsilon_{\mathcal P}(\vec p;\alpha)$ only through one property:
+every centered polygon $\widehat{\vec x}_m+\vec d$ with
+$\|\vec d\|<\varepsilon_{\mathcal P}(\vec p;\alpha)$ has property
+$\mathcal P$. Each $\widehat{\vec x}_m$ is a unit-norm first-harmonic
+polygon with $\chi=\Delta/S$, so by
+Proposition~\ref{pc:prop:euclidean-tolerance} this property holds, for
+both strict convexity and strict radial convexity, with
+$\varepsilon_{\mathcal P}(\vec p;\alpha)$ replaced by
+\[
+\frac{\Delta}{4SD_n}.
+\]
+The proof therefore goes through with this explicit value in place of
+$\varepsilon_{\mathcal P}(\vec p;\alpha)$. Since
+$S\,C(\vec p\,)=\bigl(\sum_{k=2}^{n-2}|c_k|^2\bigr)^{1/2}$, the
+bound of Proposition~\ref{prop:spectral-upper-bound} becomes, for
+$C(\vec p\,)>0$ and $(n,\alpha)\ne(4,\tfrac12)$,
+\[
+M_{\mathcal P}(\vec p;\alpha)
+\le
+1+\left\lceil
+\frac{\log^{+}\!\Bigl(4D_n\bigl(\sum_{k=2}^{n-2}|c_k|^2\bigr)^{1/2}\big/\Delta\Bigr)}
+{\gamma_n(\alpha)}
+\right\rceil .
+\]
+\end{remark}
+
+These are sufficient radii; no claim of optimality is made. Since each
+value $\ell(k)<n/2$ occurs twice among $1\le k\le n-1$,
+\[
+\sum_{k=1}^{n-1}\ell(k)^4\sim2\sum_{k\le n/2}k^4\sim
+\frac{2}{5}\Bigl(\frac n2\Bigr)^5=\frac{n^5}{80},
+\]
+so the bound $D_n^2<n^5/16$ is loose by a factor of about $5$, and the
+bound on $D_n$ by about $\sqrt5$; the order $n^{5/2}$ is the essential
+point. The
+assumption $\chi>0$ cannot be dropped: a degenerate first-harmonic
+polygon has $\chi=0$, and the argument then supplies no positive radius.
+Indeed none exists, since such a polygon has its vertices on a line
+through the origin and is itself neither strictly convex nor strictly
+radially convex.
+
+\paragraph{A universal obstruction.}
+\label{pc:par:obstruction}
+No positive radius can be uniform in $n$. Call $r>0$ a
+\emph{stability radius} of a centered polygon $\vec q$ for a property
+if every centered polygon within Euclidean distance $r$ of $\vec q$
+has that property. Let $\vec q$ be any centered unit-norm polygon. By the Cauchy--Schwarz inequality, applied to $\vec q$ and its
+cyclic shift,
+\[
+\sum_{j}|q_{j+1}-q_j|^2
+=2-2\operatorname{Re}\sum_j\overline{q_j}\,q_{j+1}
+\le2+2\sum_j|q_j|\,|q_{j+1}|
+\le4 ,
+\]
+so the smallest of the $n$ squared edge lengths is at most $4/n$, and
+some edge $e$ has $|e|\le2/\sqrt n$. Replace both endpoints of that
+edge by their midpoint. The vertex sum, and hence the centroid, is
+unchanged, so the new polygon is again centered, and each endpoint
+moves by $|e|/2$, so the polygon changes by
+$\bigl(2(|e|/2)^2\bigr)^{1/2}=|e|/\sqrt2\le\sqrt{2/n}$ in Euclidean
+norm. The new polygon has a
+repeated vertex, hence a zero edge, which violates strict convexity;
+the two equal vertices also violate strict radial convexity. Therefore,
+for either property, every stability radius of a centered unit-norm
+polygon is at most $\sqrt{2/n}$; this applies in particular to the
+centered tolerance of Proposition~\ref{pc:prop:euclidean-tolerance},
+and no positive lower bound independent of $n$ is possible.
+
+\paragraph{Consequences.}
+The two estimates bracket the Euclidean picture: the tolerance in
+\eqref{pc:eq:euclidean-lower} is at least of order $\chi n^{-5/2}$,
+while no radius can exceed $\sqrt{2/n}$. This is why
+Corollary~\ref{cor:uniform-quadratic-upper-bound} is formulated using
+the logarithmic ratio rather than separate fixed positive radii.
+Proposition~\ref{pc:prop:certificate} avoids Euclidean radii
+altogether: it tests the smoothness of the actual spectrally filtered
+residual, in which high frequencies have already decayed. In
+Chapter~\ref{ch:numerical-investigation} this yields an ensemble-specific expected upper bound that requires
+neither a uniformly bounded initial ratio nor a uniform positive
+Euclidean stability radius.

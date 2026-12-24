@@ -1,0 +1,145 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=2.5,>=latex]
+
+%--------------------------------
+% Center
+%--------------------------------
+\coordinate (O) at (0,0);
+
+%--------------------------------
+% Chosen angles (degrees), strictly increasing
+%--------------------------------
+\def\aZero{18}    % theta_0
+\def\aOne{52}     % theta_1
+\def\aTwo{88}     % intermediate
+\def\aJ{132}      % theta_j
+\def\aJp{168}     % theta_{j+1}
+\def\aMid{230}    % intermediate
+\def\aNm{312}     % theta_{n-1}
+
+%--------------------------------
+% Chosen radial distances (all positive, arbitrary)
+%--------------------------------
+\def\rZero{1.12}
+\def\rOne{0.86}
+\def\rTwo{1.00}
+\def\rJ{1.18}
+\def\rJp{0.92}
+\def\rMid{1.08}
+\def\rNm{1.04}
+
+%--------------------------------
+% Vertices
+%--------------------------------
+\coordinate (P0)  at (\aZero:\rZero);
+\coordinate (P1)  at (\aOne:\rOne);
+\coordinate (P2)  at (\aTwo:\rTwo);
+\coordinate (PJ)  at (\aJ:\rJ);
+\coordinate (PJP) at (\aJp:\rJp);
+\coordinate (PM)  at (\aMid:\rMid);
+\coordinate (PN)  at (\aNm:\rNm);
+
+%--------------------------------
+% Faint reference circle
+%--------------------------------
+\draw[gray!25] (O) circle (1);
+
+%--------------------------------
+% Rays from centroid
+%--------------------------------
+\draw[dashed] (O) -- (P0);
+\draw[dashed] (O) -- (P1);
+\draw[dashed] (O) -- (P2);
+\draw[dashed] (O) -- (PJ);
+\draw[dashed] (O) -- (PJP);
+\draw[dashed] (O) -- (PM);
+\draw[dashed] (O) -- (PN);
+
+% Same geometric ray for theta_0 + 2pi
+\draw[dashed,gray!60] (O) -- ({\aZero}:1.34);
+
+%--------------------------------
+% Points
+%--------------------------------
+\fill (O)   circle (0.7pt);
+\fill (P0)  circle (0.8pt);
+\fill (P1)  circle (0.8pt);
+\fill (P2)  circle (0.8pt);
+\fill (PJ)  circle (0.8pt);
+\fill (PJP) circle (0.8pt);
+\fill (PM)  circle (0.8pt);
+\fill (PN)  circle (0.8pt);
+
+%--------------------------------
+% Labels for centroid and selected vertices
+%--------------------------------
+\node[below left] at (O) {$c$};
+
+\node[right]       at (P0)  {$p_0$};
+\node[above right] at (P1)  {$p_1$};
+\node[above]       at (PJ)  {$p_j$};
+\node[left]        at (PJP) {$p_{j+1}$};
+\node[below right] at (PN)  {$p_{n-1}$};
+
+%--------------------------------
+% Full lifted angular interval
+%--------------------------------
+\def\arcR{0.42}
+\draw[thick]
+  ({\aZero}:\arcR)
+  arc[start angle=\aZero,end angle=\aZero+360,radius=\arcR];
+
+% Short separate arrow showing ccw orientation
+\draw[->,thick]
+  ({\aZero+55}:\arcR)
+  arc[start angle=\aZero+55,end angle=\aZero+85,radius=\arcR];
+
+%--------------------------------
+% Tick marks on the full angular arc
+%--------------------------------
+\foreach \ang in {\aZero,\aOne,\aTwo,\aJ,\aJp,\aMid,\aNm,\aZero+360}{
+  \draw[thick]
+    ({\ang}:{\arcR-0.018}) -- ({\ang}:{\arcR+0.018});
+}
+
+%--------------------------------
+% Labels on the angular arc
+%--------------------------------
+\node[font=\scriptsize, anchor=south west]
+  at ({\aZero}:0.52) {$\theta_0$};
+
+\node[font=\scriptsize] at ({\aOne+4}:0.58) {$\theta_1$};
+\node[font=\scriptsize] at ({(\aOne+\aJ)/2}:0.58) {$\dots$};
+\node[font=\scriptsize] at ({\aJ+6}:0.60) {$\theta_j$};
+\node[font=\scriptsize] at ({\aJp+8}:0.60) {$\theta_{j+1}$};
+\node[font=\scriptsize] at ({(\aJp+\aNm)/2}:0.61) {$\dots$};
+\node[font=\scriptsize] at ({\aNm-10}:0.58) {$\theta_{n-1}$};
+
+\node[font=\scriptsize, anchor=north west]
+  at ({\aZero}:0.69) {$\theta_0+2\pi$};
+
+%--------------------------------
+% Small outer arc indicating the closing gap
+%--------------------------------
+\def\gapR{0.58}
+\draw[thin]
+  ({\aNm}:\gapR)
+  arc[start angle=\aNm,end angle=\aZero+360,radius=\gapR];
+
+\node[font=\scriptsize]
+  at ({(\aNm+\aZero+360)/2}:0.73)
+  {$\theta_0+2\pi-\theta_{n-1}$};
+
+\end{tikzpicture}
+
+\caption[Schematic of strict radial convexity]{Schematic of strict radial convexity in the counterclockwise orientation.
+After centering at the centroid \(c\), all vertices are nonzero and their arguments
+admit real representatives satisfying
+$\theta_0<\theta_1<\cdots<\theta_{n-1}<\theta_0+2\pi$.
+The labels \(\theta_0\) and \(\theta_0+2\pi\) lie on the same geometric ray, and the
+small outer arc represents the strictly positive closing angular gap. The radial
+distances may vary and need only remain positive. The clockwise case is defined
+analogously with all inequalities reversed.}
+\label{fig:radial-convexity}
+\end{figure}

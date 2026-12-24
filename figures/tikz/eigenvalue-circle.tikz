@@ -1,0 +1,72 @@
+% Drop-in TikZ figure: eigenvalue circle with eigenvalue markers
+% Change these two lines to vary n and alpha:
+\def\EVCn{9}        % number of Fourier modes (example: 9)
+\def\EVCalpha{0.35} % alpha in (0,1) (example: 0.35)
+
+\begin{tikzpicture}[
+    scale=6.4,
+    every node/.style={font=\scriptsize},
+    line cap=round, line join=round, >=Stealth
+  ]
+  % ===== parameters (computed) =====
+  \pgfmathsetmacro{\n}{\EVCn}                % number of modes
+  \pgfmathsetmacro{\alphaval}{\EVCalpha}    % alpha in (0,1)
+
+  \pgfmathsetmacro{\cx}{1 - \alphaval}      % center x = 1 - alpha
+  \pgfmathsetmacro{\R}{\alphaval}           % circle radius = alpha
+  \pgfmathsetmacro{\stepdeg}{360/\n}        % angle step in degrees
+
+  % ===== background axes trimmed to near the circle =====
+  \draw[->, gray!60] (-0.20,0) -- (1.25,0) node[black,right] {$\Re$};
+  \draw[->, gray!60] (0,-\R-0.02) -- (0,\R+0.02) node[black,above] {$\Im$};
+
+  % ===== circle centered at 1-alpha, radius = alpha =====
+  \coordinate (C) at (\cx,0);
+  \draw[thin, gray!60] (C) circle (\R);
+  % center marker: absolute size so it looks consistent after scaling/resizing
+  \filldraw[black] (C) circle (0.2pt);
+  \node[gray, anchor=north, yshift=12pt] at (C) {$1-\alpha$};
+
+  % ===== eigenvalue points on the circle (absolute-size dots) =====
+  \foreach \j in {0,...,8} {
+    % compute point on circle
+    \coordinate (L\j) at ({\cx + \R*cos(\j*\stepdeg)}, {\R*sin(\j*\stepdeg)});
+    % draw eigenvalue marker with physical pt radius
+    \filldraw[black] (L\j) circle (0.2pt);
+  }
+
+  % ===== radial highlights to selected eigenvalues =====
+  \draw[thick]
+    (0,0) -- node[pos=0.60, below, sloped, yshift=-2pt]
+    {$\mu_{0}=|\lambda_{0}| = 1$} (L0);
+  \draw[thick]
+    (0,0) -- node[pos=0.60, below, sloped, yshift=-2pt, xshift=4pt]
+    {$\mu_{1}=|\lambda_{1}| < 1$} (L1);
+  \draw[thick]
+    (0,0) -- node[pos=0.60, below, sloped, yshift=-1pt, xshift=15pt]
+    {$\mu_{2}=|\lambda_{2}| < \mu_1$} (L2);
+
+  % ===== dashed rays to remaining eigenvalues for visual guidance =====
+  \foreach \P in {L3,L4,L5,L6,L7,L8}{
+    \draw[dashed, gray!75] (0,0) -- (\P);
+  }
+
+  % ===== explicit eigenvalue labels (anchoring chosen to avoid overlap) =====
+  \node[black, anchor=south west] at (L1) {$\lambda_{1}(\alphaval)$};
+  \node[black, anchor=south west] at (L2) {$\lambda_{2}(\alphaval)$};
+
+  % choose anchors for others by hand (works well for common n around 9)
+  \node[black, anchor=south east] at (L3) {$\lambda_{3}(\alphaval)$};
+  \node[black, anchor=south east] at (L4) {$\lambda_{4}(\alphaval)$};
+  \node[black, anchor=north east] at (L6) {$\lambda_{6}(\alphaval)$};
+  \node[black, anchor=north east] at (L5) {$\lambda_{5}(\alphaval)$};
+  \node[black, anchor=north west] at (L7) {$\lambda_{7}(\alphaval)$};
+  \node[black, anchor=north west] at (L8) {$\lambda_{8}(\alphaval)$};
+  \node[black, anchor=west, xshift=2pt, yshift=10pt] at (L0) {$\lambda_{0}(\alphaval)=1$};
+
+  % ===== optional faint unit circle for reference (comment out if undesired) =====
+  %\draw[very thin, gray!30] (0,0) circle (1);
+
+  % ===== small caption-like note (optional) =====
+  %\node[black, anchor=west] at (1.02,-0.18) {\scriptsize eigenvalues on circle centered at $1-\alpha$};
+\end{tikzpicture}

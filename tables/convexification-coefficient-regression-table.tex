@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+\centering
+\caption{Comparison of affine and constrained proportional regressions
+of the fitted quadratic coefficients against
+$1/[\alpha(1-\alpha)]$. Each model is fitted to eight coefficient
+estimates, one for each sampled value of $\alpha$. Parenthesized
+quantities in the affine rows are residual-based ordinary least-squares
+standard errors. The column $\varepsilon^{\mathrm{fit}}$ gives the relative
+root-mean-square deviation of the eight coefficients from each model.}
+\label{tab:coefficient-regression-results}
+\begin{tabular}{llccc}
+\toprule
+Metric & Model & Intercept & Slope & $\varepsilon^{\mathrm{fit}}$ \\
+\midrule
+SRC & Affine & $-0.00697$ & $0.03274$ & $0.003\%$ \\
+[-1mm]
+& & $(0.000009)$ & $(0.000002)$ & \\
+[1mm]
+SRC & Proportional & $0$ fixed & $0.03146$ & $1.0\%$ \\
+[1mm]
+SC & Affine & $-0.00924$ & $0.04401$ & $0.003\%$ \\
+[-1mm]
+& & $(0.000008)$ & $(0.000002)$ & \\
+[1mm]
+SC & Proportional & $0$ fixed & $0.04230$ & $1.0\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}

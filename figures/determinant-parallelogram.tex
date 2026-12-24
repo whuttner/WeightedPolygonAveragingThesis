@@ -1,0 +1,293 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.25,line cap=round,line join=round]
+
+% ------------------------------------------------------------
+% Shared geometry and styles
+% ------------------------------------------------------------
+
+\def\AngleRadius{5.6mm}
+\def\AngleTickInner{4.96mm}
+\def\AngleTickOuter{6.24mm}
+\def\AngleLabelRadius{7.1mm}
+
+\tikzset{
+  diagram label/.style={
+    font=\fontsize{7}{8.2}\selectfont
+  },
+  edge vector/.style={
+    -{Stealth[length=1.95mm,width=1.35mm]},
+    thick
+  },
+  angle arc/.style={
+    -{Stealth[length=1.15mm,width=0.88mm]},
+    line width=0.45pt
+  },
+  construction line/.style={
+    dashed,
+    draw=black!50,
+    line width=0.32pt
+  }
+}
+
+\newcommand{\defineparallelogramcoords}{%
+  \coordinate (O) at (0,0);
+  \coordinate (A) at (2.2,0.5);
+  \coordinate (B) at (1.0,1.5);
+  \coordinate (C) at ($(A)+(B)$);
+  \coordinate (D) at ($(A)+(1.1,0.25)$);
+}
+
+% ------------------------------------------------------------
+% Plain minor-angle arc with arrow at CCW terminus
+% ------------------------------------------------------------
+
+\newcommand{\plainangle}[3]{%
+  \pgfmathanglebetweenpoints
+    {\pgfpointanchor{#2}{center}}
+    {\pgfpointanchor{#1}{center}}%
+  \let\angleStart\pgfmathresult
+
+  \pgfmathanglebetweenpoints
+    {\pgfpointanchor{#2}{center}}
+    {\pgfpointanchor{#3}{center}}%
+  \let\angleEnd\pgfmathresult
+
+  \pgfmathparse{mod(\angleEnd-\angleStart+540,360)-180}%
+  \let\angleDelta\pgfmathresult
+
+  % Draw the same minor arc counterclockwise so the arrowhead
+  % lands at the counterclockwise terminus.
+  \ifdim\angleDelta pt<0pt
+    \pgfmathsetmacro{\ArcStart}{\angleEnd}
+    \pgfmathsetmacro{\ArcDelta}{-\angleDelta}
+  \else
+    \pgfmathsetmacro{\ArcStart}{\angleStart}
+    \pgfmathsetmacro{\ArcDelta}{\angleDelta}
+  \fi
+
+  \draw[angle arc]
+    ($(#2)+(\ArcStart:\AngleRadius)$)
+    arc[
+      start angle=\ArcStart,
+      delta angle=\ArcDelta,
+      radius=\AngleRadius
+    ];
+}
+
+% ------------------------------------------------------------
+% Minor-angle arc with exactly two radial equality ticks
+% and arrow at CCW terminus
+% ------------------------------------------------------------
+
+\newcommand{\doubletickangle}[3]{%
+  \pgfmathanglebetweenpoints
+    {\pgfpointanchor{#2}{center}}
+    {\pgfpointanchor{#1}{center}}%
+  \let\angleStart\pgfmathresult
+
+  \pgfmathanglebetweenpoints
+    {\pgfpointanchor{#2}{center}}
+    {\pgfpointanchor{#3}{center}}%
+  \let\angleEnd\pgfmathresult
+
+  \pgfmathparse{mod(\angleEnd-\angleStart+540,360)-180}%
+  \let\angleDelta\pgfmathresult
+
+  \pgfmathparse{\angleStart+0.45*\angleDelta}%
+  \let\tickAngleOne\pgfmathresult
+
+  \pgfmathparse{\angleStart+0.55*\angleDelta}%
+  \let\tickAngleTwo\pgfmathresult
+
+  % Draw the same minor arc counterclockwise so the arrowhead
+  % lands at the counterclockwise terminus.
+  \ifdim\angleDelta pt<0pt
+    \pgfmathsetmacro{\ArcStart}{\angleEnd}
+    \pgfmathsetmacro{\ArcDelta}{-\angleDelta}
+  \else
+    \pgfmathsetmacro{\ArcStart}{\angleStart}
+    \pgfmathsetmacro{\ArcDelta}{\angleDelta}
+  \fi
+
+  % angle arc
+  \draw[angle arc]
+    ($(#2)+(\ArcStart:\AngleRadius)$)
+    arc[
+      start angle=\ArcStart,
+      delta angle=\ArcDelta,
+      radius=\AngleRadius
+    ];
+
+  % first radial equality tick
+  \draw
+    ($(#2)+(\tickAngleOne:\AngleTickInner)$)
+    --
+    ($(#2)+(\tickAngleOne:\AngleTickOuter)$);
+
+  % second radial equality tick
+  \draw
+    ($(#2)+(\tickAngleTwo:\AngleTickInner)$)
+    --
+    ($(#2)+(\tickAngleTwo:\AngleTickOuter)$);
+}
+
+% ------------------------------------------------------------
+% Label on the bisector of a minor angle
+% ------------------------------------------------------------
+
+\newcommand{\anglelabel}[4]{%
+  \pgfmathanglebetweenpoints
+    {\pgfpointanchor{#2}{center}}
+    {\pgfpointanchor{#1}{center}}%
+  \let\labelAngleStart\pgfmathresult
+
+  \pgfmathanglebetweenpoints
+    {\pgfpointanchor{#2}{center}}
+    {\pgfpointanchor{#3}{center}}%
+  \let\labelAngleEnd\pgfmathresult
+
+  \pgfmathparse{mod(\labelAngleEnd-\labelAngleStart+540,360)-180}%
+  \let\labelAngleDelta\pgfmathresult
+
+  \pgfmathparse{\labelAngleStart+0.5*\labelAngleDelta}%
+  \let\labelAngleDirection\pgfmathresult
+
+  \path
+    (#2) ++(\labelAngleDirection:\AngleLabelRadius)
+    node[diagram label] {#4};
+}
+
+% ============================================================
+% First drawing
+% ============================================================
+
+\begin{scope}
+\defineparallelogramcoords
+
+\draw[edge vector] (O) -- (A);
+\draw[edge vector] (A) -- (C);
+\draw[construction line] (O) -- (D);
+
+\fill (O) circle (1.2pt);
+\fill (A) circle (1.2pt);
+\fill (C) circle (1.2pt);
+
+\node[
+  diagram label,
+  anchor=north east,
+  inner sep=0pt,
+  xshift=-0.5mm,
+  yshift=-0.5mm
+]
+  at (O) {$p_j$};
+
+\node[
+  diagram label,
+  anchor=north west,
+  inner sep=0pt,
+  xshift=0.5mm,
+  yshift=-0.5mm
+]
+  at (A) {$p_{j+1}$};
+
+\node[
+  diagram label,
+  anchor=south west,
+  inner sep=0pt,
+  xshift=0.5mm,
+  yshift=0.5mm
+]
+  at (C) {$p_{j+2}$};
+  
+\node[diagram label]
+  at ($(O)!0.52!(A)+(0.0,-1.6mm)$) {$e_j$};
+
+\node[diagram label]
+  at ($(A)!0.54!(C)!2.8mm!-90:(C)$) {$e_{j+1}$};
+  
+% turning angle at A
+\plainangle{D}{A}{C}
+\anglelabel{D}{A}{C}{$\tau_j$}
+
+\end{scope}
+
+% ============================================================
+% Second drawing
+% ============================================================
+
+\begin{scope}[xshift=4.225cm]
+\defineparallelogramcoords
+
+% \fill[blue!6] (O) -- (A) -- (C) -- (B) -- cycle;
+
+\draw[construction line] (O) -- (B);
+\draw[construction line] (B) -- (C);
+\draw[construction line] (O) -- (D);
+
+\draw[edge vector] (O) -- (A);
+\draw[edge vector] (A) -- (C);
+
+\node[diagram label]
+  at ($(O)!0.52!(A)+(0.0,-1.6mm)$) {$e_j$};
+
+\node[diagram label]
+  at ($(A)!0.54!(C)!2.8mm!-90:(C)$) {$e_{j+1}$};
+  
+% three equal marked angles
+\doubletickangle{A}{O}{B}
+\doubletickangle{D}{A}{C}
+\doubletickangle{B}{C}{A}
+
+\end{scope}
+
+% ============================================================
+% Third drawing
+% ============================================================
+
+\begin{scope}[xshift=8.45cm]
+\defineparallelogramcoords
+
+\fill[blue!6]
+  (O) -- (A) -- (C) -- (B) -- cycle;
+
+\draw[construction line] (A) -- (C);
+\draw[construction line] (B) -- (C);
+
+\draw[edge vector] (O) -- (A);
+\draw[edge vector] (O) -- (B);
+
+\node[diagram label]
+  at ($(O)!0.52!(A)+(0.2mm,-1.6mm)$) {$e_j$};
+
+\node[diagram label]
+  at ($(O)!0.56!(B)!2.8mm!90:(B)$) {$e_{j+1}$};
+  
+% turning angle at O
+\plainangle{A}{O}{B}
+\anglelabel{A}{O}{B}{$\tau_j$}
+
+\node[
+  diagram label,
+  align=center,
+  fill=white,
+  fill opacity=0.85,
+  text opacity=1,
+  inner sep=1.0pt,
+  rounded corners=0.5pt
+]
+  at ($(O)!0.53!(C)+(0.08,-0.03)$)
+  {$\det(e_j,e_{j+1})>0$};
+
+\end{scope}
+
+\end{tikzpicture}
+\caption[Signed turning determinant for consecutive polygon edges]{Geometric interpretation of $\det(e_j,e_{j+1})$ as the signed area of
+the parallelogram spanned by consecutive edge vectors. For $0<\tau_j<\pi$,
+a counterclockwise turn from $e_j$ to $e_{j+1}$ corresponds to
+$\det(e_j,e_{j+1})>0$. The equal-angle construction in the middle panel shows
+that the angle between the translated edge vectors equals the turning
+angle $\tau_j$; the final panel identifies the resulting positive
+oriented area.}
+\label{fig:determinant-parallelogram}
+\end{figure}

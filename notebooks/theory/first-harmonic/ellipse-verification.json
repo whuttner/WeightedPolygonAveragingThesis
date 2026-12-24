@@ -1,0 +1,58 @@
+{
+  "ellipse-limit-sequence": {
+    "n": 24,
+    "alpha": 0.35,
+    "q": 0.9766419465638864,
+    "first_harmonic_energy_fraction": 0.9309245483528162,
+    "snapshots": [
+      {
+        "m": 0,
+        "relative_error": 0.27239844574080946,
+        "aligned_error": 1.063817595784111
+      },
+      {
+        "m": 10,
+        "relative_error": 0.23610076227231888,
+        "aligned_error": 0.7211351327921307
+      },
+      {
+        "m": 30,
+        "relative_error": 0.10863729168827986,
+        "aligned_error": 0.4087370260476483
+      },
+      {
+        "m": 80,
+        "relative_error": 0.04080404599996778,
+        "aligned_error": 0.12242652672800299
+      }
+    ]
+  },
+  "ellipse-limit-irregular-sequence": {
+    "n": 24,
+    "alpha": 0.35,
+    "q": 0.9766419465638864,
+    "first_harmonic_energy_fraction": 0.138621748759564,
+    "snapshots": [
+      {
+        "m": 0,
+        "relative_error": 2.4927645761381947,
+        "aligned_error": 11.224383672366756
+      },
+      {
+        "m": 10,
+        "relative_error": 1.2212589216540617,
+        "aligned_error": 3.6714018480787605
+      },
+      {
+        "m": 40,
+        "relative_error": 0.36261908232750706,
+        "aligned_error": 1.5275098492286503
+      },
+      {
+        "m": 240,
+        "relative_error": 0.002442306576073156,
+        "aligned_error": 0.013341717644557266
+      }
+    ]
+  }
+}

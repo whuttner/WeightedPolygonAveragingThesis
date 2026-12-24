@@ -1,0 +1,156 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, line cap=round, line join=round, scale=0.9]
+  % ----------------------------
+  % Style helpers
+  % ----------------------------
+  \tikzset{
+    panel/.style={rounded corners=2pt, draw=black!35, fill=black!2, line width=0.4pt},
+    axis/.style={->, line width=0.5pt},
+    ell/.style={line width=0.9pt},
+    maj/.style={line width=0.9pt},
+    minor/.style={line width=0.7pt, dashed},
+    arrow/.style={->, line width=0.8pt},
+    lab/.style={font=\scriptsize}
+  }
+
+  % Panel geometry
+  \def\W{4.6}   % panel width
+  \def\H{3.6}   % panel height
+  \def\Gap{1.7} % horizontal gap between panels
+
+  % Ellipse parameters (panel i/ii)
+  \def\A{1.55}  % semiaxis along Re after alignment
+  \def\B{0.95}  % semiaxis along Im after alignment
+
+  % Circle radius (panel iii)
+  \def\R{1.55}  % radius after D_r (matches \A for visual continuity)
+
+  % Centers of panels
+  \coordinate (C1) at (0,0);
+  \coordinate (C2) at (\W+\Gap,0);
+  \pgfmathsetmacro{\TwoWGap}{2*(\W+\Gap)}
+  \coordinate (C3) at (\TwoWGap,0);
+
+  % ----------------------------
+  % PANEL 1: Original (tilted)
+  % ----------------------------
+  \begin{scope}
+    \path (C1) ++(-0.5*\W,-0.5*\H)
+      node[panel, minimum width=\W cm, minimum height=\H cm, anchor=south west] {};
+    % Axes
+    \draw[axis] ($(C1)+(-1.55,0)$) -- ($(C1)+(1.75,0)$) node[lab, anchor=west] {$\Re$};
+    \draw[axis] ($(C1)+(0,-1.30)$) -- ($(C1)+(0,1.55)$) node[lab, anchor=south] {$\Im$};
+
+    % Tilted ellipse
+    \begin{scope}[shift={(C1)}, rotate=28]
+      \draw[ell] (0,0) ellipse [x radius=\A, y radius=\B];
+      \draw[maj] (-\A,0) -- (\A,0);
+      \draw[minor] (0,-\B) -- (0,\B);
+    \end{scope}
+
+    % Labels (top label unchanged; bottom label pushed down)
+    \node[lab, anchor=north west] at ($(C1)+(-0.5*\W+0.18,0.5*\H+0.98)$)
+      {\textbf{(i)} Original pair-plane shape};
+    \node[lab, anchor=south, fill=white, inner sep=1.5pt] at ($(C1)+(0,-2.35)$)
+      {$\vec p_{\pm1}=c_1\vec{\phi}_1+c_{n-1}\vec{\phi}_{n-1}$};
+
+    % Direction of xi
+    \draw[arrow] (C1) -- ($(C1)+(1.45,0.80)$);
+    \node[lab, anchor=west, fill=white, inner sep=1pt] at ($(C1)+(1.52,0.82)$)
+      {$\text{direction of }\xi$};
+  \end{scope}
+
+  % ----------------------------
+  % PANEL 2: Rotation aligned
+  % ----------------------------
+  \begin{scope}
+    \path (C2) ++(-0.5*\W,-0.5*\H)
+      node[panel, minimum width=\W cm, minimum height=\H cm, anchor=south west] {};
+    % Axes
+    \draw[axis] ($(C2)+(-1.55,0)$) -- ($(C2)+(1.75,0)$) node[lab, anchor=west] {$\Re$};
+    \draw[axis] ($(C2)+(0,-1.30)$) -- ($(C2)+(0,1.55)$) node[lab, anchor=south] {$\Im$};
+
+    % Axis-aligned ellipse
+    \begin{scope}[shift={(C2)}]
+      \draw[ell] (0,0) ellipse [x radius=\A, y radius=\B];
+      \draw[maj] (-\A,0) -- (\A,0);
+      \draw[minor] (0,-\B) -- (0,\B);
+    \end{scope}
+
+    % Labels (bottom label pushed down; small note raised)
+    \node[lab, anchor=north west] at ($(C2)+(-0.5*\W+0.18,0.5*\H+0.98)$)
+      {\textbf{(ii)} Rotation alignment};
+    \node[lab, anchor=south, fill=white, inner sep=1.5pt] at ($(C2)+(0,-2.35)$)
+      {$\overline{\xi}\,\vec p_{\pm1}:\ \text{axes aligned with }\Re,\Im$};
+
+    \node[lab, anchor=south west, fill=white, inner sep=1pt] at ($(C2)+(\A-1.20,0.20)$)
+      {major axis on $\Re$};
+  \end{scope}
+
+  % ----------------------------
+  % PANEL 3: Anisotropic normalization -> circle (pure mode)
+  % ----------------------------
+  \begin{scope}
+    \path (C3) ++(-0.5*\W,-0.5*\H)
+      node[panel, minimum width=\W cm, minimum height=\H cm, anchor=south west] {};
+    % Axes
+    \draw[axis] ($(C3)+(-1.55,0)$) -- ($(C3)+(1.75,0)$) node[lab, anchor=west] {$\Re$};
+    \draw[axis] ($(C3)+(0,-1.30)$) -- ($(C3)+(0,1.55)$) node[lab, anchor=south] {$\Im$};
+
+    % Circle
+    \begin{scope}[shift={(C3)}]
+      \draw[ell] (0,0) circle [radius=\R];
+      \draw[maj] (-\R,0) -- (\R,0);
+      \draw[minor] (0,-\R) -- (0,\R);
+    \end{scope}
+
+    % Labels (bottom label pushed down; caveat moved upward/right)
+    \node[lab, anchor=north west] at ($(C3)+(-0.5*\W+0.18,0.5*\H+0.98)$)
+      {\textbf{(iii)} Pair-plane normalization};
+    \node[lab, anchor=south, fill=white, inner sep=1.5pt] at ($(C3)+(0,-2.35)$)
+      {$H_{\vec p}\,\vec p_{\pm1}=D_r(\overline{\xi}\,\vec p_{\pm1})=a'\vec{\phi}_1$};
+
+   \node[
+     align=left,
+     anchor=north east,
+     fill=white,
+     text=black,
+     inner sep=1.5pt,
+     font=\scriptsize
+   ] at ($(C3)+(0.5*\W+0.30,0.5*\H-2.10)$)
+   {$D_r$ requires $|c_1|\neq|c_{n-1}|$ so $r$ is defined};
+\end{scope}
+
+  % Arrow between 1 and 2 (routed above axes to avoid the $\Re$ label)
+  \draw[arrow]
+  ($(C1)+(0.5*\W+0.25,0.2)$) -- ($(C2)+(-0.5*\W+0.25,0.2)$)
+  node[midway, lab, fill=white, inner sep=2pt, rounded corners=1pt]
+  {$\times\,\overline{\xi}\;=\;e^{-i\theta_+}$};
+    
+  % Arrow between 2 and 3
+  \draw[arrow] ($(C2)+(0.5*\W,0)$) -- ($(C3)+(-0.5*\W,0)$)
+    node[midway, lab, fill=white, inner sep=2pt, rounded corners=1pt]
+    {$D_r$};
+
+  % Global label under diagram (moved down)
+  \node[lab, align=center, fill=white, inner sep=2pt] at ($(C2)+(0,-3.10)$)
+  {$\textbf{Three-stage alignment:}\quad
+    \vec p_{\pm1}\ \xrightarrow{\ \times\,\overline{\xi}\ }\ \overline{\xi}\,\vec p_{\pm1}\ \xrightarrow{\ D_r\ }\ H_{\vec p}\,\vec p_{\pm1}=a'\vec{\phi}_1.$};
+
+\end{tikzpicture}
+\caption[Geometry of an aligned mixed first-harmonic polygon]{
+The pure first-harmonic Fourier mode $\vec\phi_1$ has vertices
+equally spaced on the circle of radius $1/\sqrt n$, with one vertex
+at $1/\sqrt n$. Multiplication by
+$a'=(\zeta_1+\zeta_{n-1})e^{i\theta_-}$ applies an overall rotation by $\theta_-$
+and a dilation by $\zeta_1+\zeta_{n-1}$. Thus the aligned first-harmonic polygon
+$a'\vec\phi_1$ is a rotated and rescaled regular $n$-gon lying on
+the circle of radius $(\zeta_1+\zeta_{n-1})/\sqrt n$. Applying
+$H_{\vec p}^{-1}$ maps this regular polygon back to the original
+mixed noncircular first-harmonic polygon $\vec p_{\pm1}$, whose
+associated ellipse has semiaxis lengths
+$(\zeta_1+\zeta_{n-1})/\sqrt n$ and $|\zeta_1-\zeta_{n-1}|/\sqrt n$.
+}
+\label{fig:three-stage-alignment}
+\end{figure}

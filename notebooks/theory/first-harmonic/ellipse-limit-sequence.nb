@@ -1,0 +1,14 @@
+Notebook[{
+Cell["Chapter 3", "Title", CellTags -> "CanonicalHeader"],
+Cell["Ellipse-Limit Sequence Generator", "Subtitle", CellTags -> "CanonicalHeader"],
+Cell["Purpose", "Section", CellTags -> "CanonicalHeader"],
+Cell["Regenerate the mild and irregular examples using the exact fixed-frame operator defined in Chapter 3, with the predicted limiting ellipse shown at every step.", "Text", CellTags -> "CanonicalHeader"],
+Cell["Inputs", "Section", CellTags -> "CanonicalHeader"],
+Cell["No external data files are required. The adjacent ellipse-limit-sequence.wl contains the deterministic coefficient choices, parameters, and checks; no random seed is used.", "Text", CellTags -> "CanonicalHeader"],
+Cell["Outputs", "Section", CellTags -> "CanonicalHeader"],
+Cell["Output files: figures/ellipse-limit-sequence.pdf and figures/ellipse-limit-irregular-sequence.pdf, relative to the thesis root.", "Text", CellTags -> "CanonicalHeader"],
+Cell["Exact fixed-frame implementation", "Section"],
+Cell["The adjacent Wolfram Language source implements R = H^-1 (A/lambda1) H using a frame constructed once from the initial polygon. It does not freeze two Fourier coefficients or divide by the magnitude of lambda1. Evaluating the following cell regenerates both figures and runs direct-iteration and fixed-component checks. Both examples use n = 24 and alpha = 0.35, with identical first-harmonic coefficients. The companion Python script provides an independently checked rendering route.", "Text"],
+Cell[BoxData[RowBox[{"Get", "[", RowBox[{"FileNameJoin", "[", RowBox[{"{", RowBox[{RowBox[{"NotebookDirectory", "[", "]"}], ",", "\"ellipse-limit-sequence.wl\""}], "}"}], "]"}], "]"}]], "Input"],
+Cell["For the irregular example, every complementary frequency k = 2,...,22 is present: c_k = 1.4 (1 + 0.25 cos(0.71 k)) exp(i (0.37 k^2 + 0.19 k)). There is no random draw or preliminary smoothing. All snapshots of each example share a fixed, equal-scale plotting window.", "Text"]
+}, WindowTitle -> "ellipse-limit-sequence.nb", StyleDefinitions -> "Default.nb"]

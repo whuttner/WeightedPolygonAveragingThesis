@@ -1,0 +1,973 @@
+%!TEX root = thesis.tex
+% =======================================================
+\chapter{First-Harmonic Rescaled Dynamics
+\texorpdfstring{$R_{\alpha,\vec p}^{(n)}$}{R-alpha}}
+\label{ch:first-harmonic}
+\chaptermark{First-Harmonic Rescaled Dynamics}
+
+\section*{Nontechnical Overview}
+\addcontentsline{toc}{section}{Nontechnical Overview}
+
+If we watch the drawings from Chapter 2 without adjusting the view, they become smaller and smaller until they approach a single point. That hides the shape we want to study. This chapter develops a way to keep that shape in view by compensating for changes in size, turning, and stretching. Think of comparing photographs taken with a carefully adjusted camera: the adjustments help reveal what remains as the smaller details disappear.
+
+The lasting ingredients of the starting drawing determine a familiar outline. Usually it is an ellipse, sometimes it is a circle, and in a special case it flattens into a line. The corners lie on that outline and are still joined by straight sides; the drawing does not acquire a curved boundary. The chapter explains how the starting drawing determines the ellipse's proportions.
+
+Whenever that outline is an ellipse or a circle, the chosen adjustments hold the lasting part still while the remaining details fade away. The alignment is chosen once from the initial drawing; this choice determines the adjustments used at all later steps. The adjusted drawings therefore approach a fixed drawing with corners on that ellipse. For a circle, the adjustment needs no stretching. The flattened case is outside the main result. These adjustments are a way to study the original movement, rather than a new rule for moving the corners.
+
+The remaining error lies below a bound that shrinks by a fixed factor smaller than one at every step. This quantifies the approach to the predicted limit. Examples illustrate the result for both a mildly disturbed starting drawing and a substantially irregular one.
+
+\section*{Chapter Roadmap}
+
+Chapter~2 showed that the rescaled iterates approach the first-harmonic
+polygons (Corollary~\ref{cor:orbit-relative-convergence});
+Section~\ref{sec:first-harmonic-motivation} shows that these sample a
+fixed curve $\Gamma$, the first-harmonic ellipse. The sampling moves: at each step the vertices
+slide along $\Gamma$ by the angle $\vartheta=\arg\lambda_1^{(n)}(\alpha)$,
+so the rescaled iterates generally have no limit. This chapter removes
+that motion.
+
+The main result, Theorem~\ref{thm:rescaled-convergence}, holds whenever
+the first harmonic is nondegenerate,
+\[
+|c_1|\ne|c_{n-1}|,
+\]
+which is the condition $\Delta>0$ of the coefficient criterion in
+Chapter~2 (Corollary~\ref{cor:coefficient-eventual-convexification}).
+Under it, a real-linear change of coordinates $H_{\vec p}$, chosen once
+from $c_1$ and $c_{n-1}$, together with division by
+$\lambda_1^{(n)}(\alpha)$, makes the first-harmonic polygon
+$\vec p_{\pm1}$ of the initial polygon a fixed point. The rescaled
+iterates converge to it, with error at most
+$(a/b)\,e^{-m\gamma_n(\alpha)}\le(a/b)\,e^{-16\alpha(1-\alpha)m/n^2}$
+times the initial complementary norm.
+Here $a/b$ is the axis ratio of the ellipse and $\gamma_n(\alpha)$ is
+the logarithmic spectral gap of Chapter~2. The rescaling is a
+normalization of the original dynamics, not a second averaging rule,
+and it is an invertible linear map of the plane at each step. It
+therefore preserves strict convexity and strict radial convexity,
+which gives a second, more direct proof of eventual convexity
+(Corollary~\ref{cor:aligned-convexity}).
+\begin{itemize}
+\item Section~\ref{sec:first-harmonic-motivation} shows that the
+rescaled iterates follow a moving sampling of $\Gamma$ and classifies
+the possible curves: ellipse, circle, line segment, or a single point.
+\item Section~\ref{sec:first-harmonic-definition} constructs
+$H_{\vec p}$ from a rotation and an axis-aligned dilation and defines
+the rescaled operator $R_{\alpha,\vec p}^{(n)}$.
+\item Section~\ref{sec:pair-aligned-alignment} shows that $H_{\vec p}$
+sends the first harmonic to a single Fourier mode and preserves the
+harmonic splitting, so the complementary part decays at the rate of the
+spectral gap.
+\item Section~\ref{sec:pair-aligned-limit} proves convergence and the
+convexity corollary.
+\item Section~\ref{sec:geometric-consequences} describes the limiting
+ellipse and illustrates the theorem on a mildly perturbed and a
+strongly irregular $24$-gon.
+\end{itemize}
+
+Throughout this chapter, $n\ge4$ and $0<\alpha<1$, and polygons are
+centered unless otherwise specified. For $n=3$, every centered polygon
+already lies in $E_{\pm1}$, so there is nothing to contract. The case
+$\Delta=0$ (a line segment, or a vanishing first harmonic) lies outside
+the theorem.
+
+% -------------------------------------------------------
+\section{Motivation for First-Harmonic Rescaled Dynamics}
+\label{sec:first-harmonic-motivation}
+
+By Lemma~\ref{lem:spectral-ordering} and
+Theorem~\ref{thm:quant-dominance}, the first-harmonic pair decays most
+slowly, and the complementary modes decay faster relative to it. Relative
+to their size, the iterates are therefore governed by their
+first-harmonic parts. This section describes what those parts look like
+along the orbit. Because the $\vec\phi_1$ and $\vec\phi_{n-1}$ components
+acquire conjugate factors $\lambda_1^m$ and $\overline{\lambda_1}^{\,m}$,
+they do not undergo one common rotation, and the result is a fixed
+curve sampled at positions that move from step to step.
+
+Removing shrinkage alone already reveals a first-harmonic locus.
+Write $\vec p=\sum_{k=1}^{n-1}c_k\vec\phi_k$ for the centered polygon,
+with Fourier coefficients $c_k$, and write
+$\lambda_1^{(n)}(\alpha)=\rho e^{i\vartheta}$, where
+$\rho=\mu_1^{(n)}(\alpha)>0$ and $0<\vartheta<\pi$
+(Section~\ref{sec:eventual-convexification}), and let
+$\vec x_m$ and $\vec y_m$ denote the first-harmonic and complementary
+parts of $(A_\alpha^{(n)})^m\vec p$. With $t_j=2\pi j/n$, define
+\[
+\Gamma(s)=\frac{c_1e^{is}+c_{n-1}e^{-is}}{\sqrt n}.
+\]
+Then
+\[
+\rho^{-m}(x_m)_j=\Gamma(t_j+m\vartheta),
+\qquad
+\rho^{-m}\|\vec y_m\|\longrightarrow0.
+\]
+For the first identity, $(\vec\phi_1)_j=e^{it_j}/\sqrt n$,
+$(\vec\phi_{n-1})_j=e^{-it_j}/\sqrt n$, and
+$\lambda_{n-1}^{(n)}(\alpha)=\overline{\lambda_1^{(n)}(\alpha)}=\rho e^{-i\vartheta}$,
+so
+\[
+\rho^{-m}(x_m)_j
+=\frac{c_1e^{im\vartheta}e^{it_j}+c_{n-1}e^{-im\vartheta}e^{-it_j}}{\sqrt n}
+=\Gamma(t_j+m\vartheta).
+\]
+For the second, the estimate in the proof of
+Theorem~\ref{thm:quant-dominance}, which does not need
+$\vec x_0\ne0$, gives
+\[
+\rho^{-m}\|\vec y_m\|
+\le
+q_n(\alpha)^m\Bigl(\sum_{k=2}^{n-2}|c_k|^2\Bigr)^{1/2},
+\]
+which tends to $0$ because $0\le q_n(\alpha)<1$. Thus the original
+iterates, after removal of shrinkage, approach a moving sampling of
+the fixed curve $\Gamma$. Its elliptic or degenerate geometry is
+classified below. The labeled vertices need not converge to fixed
+positions on that curve. The pair-aligned construction of
+Section~\ref{sec:first-harmonic-definition} compensates for this
+motion to obtain a stationary polygonal limit.
+
+\begin{lemma}[Complete classification of first-harmonic polygons]
+\label{lem:first-harmonic-classification}
+Let
+\[
+\vec p_{\pm1}
+=
+c_1\vec{\phi}_1+c_{n-1}\vec{\phi}_{n-1},
+\]
+and set
+\[
+\zeta_1=|c_1|,
+\qquad
+\zeta_{n-1}=|c_{n-1}|.
+\]
+The vertices of $\vec p_{\pm1}$ are $(\vec p_{\pm1})_j=\Gamma(t_j)$, where
+$\Gamma(t)=(c_1e^{it}+c_{n-1}e^{-it})/\sqrt n$ is the curve defined
+above. After a rotation and a shift of parameter, $\Gamma$ has the
+canonical form
+\[
+z(t)
+=
+\frac{1}{\sqrt n}
+\left(
+(\zeta_1+\zeta_{n-1})\cos t+i(\zeta_1-\zeta_{n-1})\sin t
+\right).
+\]
+Consequently, the associated ellipse has semiaxis lengths
+\[
+a=\frac{\zeta_1+\zeta_{n-1}}{\sqrt n},
+\qquad
+b=\frac{|\zeta_1-\zeta_{n-1}|}{\sqrt n}=\frac{\Delta}{\sqrt n},
+\]
+with $\Delta$ as in \eqref{eq:first-harmonic-gap}.
+
+The resulting classification is:
+\begin{enumerate}
+\item If $\zeta_1=\zeta_{n-1}=0$, then $\vec p_{\pm1}$ is the zero polygon.
+\item If exactly one of $\zeta_1$ and $\zeta_{n-1}$ is zero, then
+      $\vec p_{\pm1}$ lies on the circle of radius $a$ centered at the
+      origin.
+\item If $\zeta_1,\zeta_{n-1}>0$ and $\zeta_1\ne \zeta_{n-1}$, then
+      $\vec p_{\pm1}$ lies on a noncircular nondegenerate ellipse.
+\item If $\zeta_1=\zeta_{n-1}>0$, then the ellipse degenerates to a line
+      segment through the origin, of half-length $a$.
+\end{enumerate}
+In particular, the first-harmonic curve is nondegenerate precisely when
+\[
+|c_1|\ne|c_{n-1}|.
+\]
+\end{lemma}
+
+\input{figures/first-harmonic-classification}
+
+\begin{proof}
+By Lemma~\ref{lem:pair--plane-real-linear}, $\vec p_{\pm1}$ is a
+real-linear image of the regular $n$-gon; it remains to find the axes
+of that image. Write
+\[
+c_1=\zeta_1 e^{i\theta_1},
+\qquad
+c_{n-1}=\zeta_{n-1} e^{i\theta_{n-1}},
+\]
+choosing the angle arbitrarily if a coefficient vanishes, and define
+\[
+\theta_+
+=
+\frac{\theta_1+\theta_{n-1}}{2},
+\qquad
+\theta_-
+=
+\frac{\theta_1-\theta_{n-1}}{2}.
+\]
+Then $\theta_1-\theta_+=\theta_-$ and $\theta_{n-1}-\theta_+=-\theta_-$.
+Multiplication by $e^{-i\theta_+}$ rotates the plane, and the change of
+parameter $s=t+\theta_-$ gives
+\[
+e^{-i\theta_+}\sqrt n\,\Gamma(t)
+=
+\zeta_1 e^{is}+\zeta_{n-1} e^{-is}
+=
+(\zeta_1+\zeta_{n-1})\cos s+i(\zeta_1-\zeta_{n-1})\sin s .
+\]
+Dividing by $\sqrt n$ gives the canonical form $z(s)$. A curve
+$A\cos s+iB\sin s$ with real $A,B$ traces the ellipse with semiaxes
+$|A|$ and $|B|$; it is a circle when $|A|=|B|>0$, a line segment of
+half-length $|A|$ through the origin when $|A|>0=|B|$, and the origin
+alone when $A=B=0$. Here $|A|=(\zeta_1+\zeta_{n-1})/\sqrt n$ and
+$|B|=|\zeta_1-\zeta_{n-1}|/\sqrt n$, so $|A|=|B|>0$ exactly when one of
+$\zeta_1,\zeta_{n-1}$ vanishes and the other does not, $|B|=0<|A|$
+exactly when $\zeta_1=\zeta_{n-1}>0$, and $A=B=0$ exactly when both
+vanish. In the remaining case $\zeta_1,\zeta_{n-1}>0$ with
+$\zeta_1\ne\zeta_{n-1}$, both semiaxes are positive and unequal, so the
+ellipse is nondegenerate and noncircular. Since the vertices are the
+samples $\Gamma(t_j)$, this proves the stated classification.
+\end{proof}
+
+% -------------------------------------------------------
+\section{Constructing the First-Harmonic Rescaled Operator}
+\label{sec:first-harmonic-definition}
+
+For the remainder of this construction, assume, in addition to the
+standing assumptions of this chapter, that the first-harmonic component
+of $\vec p=\sum_{k=1}^{n-1}c_k\vec\phi_k$ is nondegenerate, that is,
+$\Delta=\bigl||c_1|-|c_{n-1}|\bigr|>0$ in the notation of
+\eqref{eq:first-harmonic-gap}; by
+Lemma~\ref{lem:first-harmonic-classification}, its first-harmonic curve
+is then a nondegenerate ellipse or a circle. In this regime the
+construction of $R_{\alpha, \vec p}^{(n)}$ consists of two
+normalizations.
+The first is spectral: we divide by the dominant eigenvalue so that the selected
+first-harmonic direction is stationary under iteration. The second is geometric:
+we apply a real-linear alignment that removes the arbitrary orientation and
+anisotropy of the first harmonic. Together these normalizations produce a
+canonical coordinate system in which the asymptotic dynamics become transparent.
+Thus $R_{\alpha,\vec p}^{(n)}$ is a fixed real-linear operator built from the
+initial polygon. Its powers describe a time-dependent normalization of the
+original trajectory, rather than averaging with a new choice of weights.
+Concretely, with the alignment map $H_{\vec p}$ constructed below,
+\begin{equation}
+R_{\alpha,\vec p}^{(n)}
+:=
+H_{\vec p}^{-1}\widetilde A_{\alpha}^{(n)} H_{\vec p},
+\qquad
+\widetilde A_{\alpha}^{(n)}
+:=
+\frac{1}{\lambda_1^{(n)}(\alpha)}A_{\alpha}^{(n)}.
+\label{eq:R-def}
+\end{equation}
+Since $H_{\vec p}$ and its inverse are real-linear, $R_{\alpha,\vec p}^{(n)}$
+and its powers are real-linear. They are in general not complex-linear,
+because the dilation $D_r$ used in $H_{\vec p}$ involves complex
+conjugation.
+
+Scalar normalization by $\lambda_1^{(n)}(\alpha)$ fixes only the
+$\vec\phi_1$ eigendirection, not the whole pair-plane
+$E_{\pm1}$. The role of $H_{\vec p}$ is therefore to map the selected
+nondegenerate first-harmonic component to the $\vec\phi_1$
+eigendirection before the normalized dynamics is applied.
+
+Conjugation by $H_{\vec p}$ preserves the spectrum of the already
+normalized operator $\widetilde A_{\alpha}^{(n)}$, viewed as a
+real-linear operator; the preceding division by
+$\lambda_1^{(n)}(\alpha)$ changes the spectral scale. Since
+$H_{\vec p}$ applies one planar real-linear map $h$ to every vertex,
+$\sum_jh(z_j)=h\bigl(\sum_jz_j\bigr)$, so $H_{\vec p}$, and hence
+$R_{\alpha,\vec p}^{(n)}$, maps the centered space $E_0^\perp$ onto
+itself. On $E_0^\perp$, $A_{\alpha}^{(n)}$ has spectral radius
+$|\lambda_1^{(n)}(\alpha)|<1$, while $R_{\alpha,\vec p}^{(n)}$ has the
+eigenvalues $\lambda_k^{(n)}(\alpha)/\lambda_1^{(n)}(\alpha)$,
+$1\le k\le n-1$, and their conjugates; by
+Lemma~\ref{lem:spectral-ordering}, those with $k=1$ and $k=n-1$ have
+modulus $1$ and the others have modulus less than $1$, so the
+restriction of $R_{\alpha,\vec p}^{(n)}$ to $E_0^\perp$ has spectral
+radius $1$. On the constant vectors, by contrast,
+$\widetilde A_{\alpha}^{(n)}$ acts by $1/\lambda_1^{(n)}(\alpha)$, of
+modulus greater than $1$.
+
+% -------------------------------------------------------
+\subsection{\texorpdfstring{Harmonic Alignment Parameters $(\xi,r)$}
+                            {Harmonic Alignment Parameters (xi, r)}}
+
+With $\vec p$ as above, choose phase representatives
+$\theta_1,\theta_{n-1}\in\mathbb R$ such that
+\[
+c_1=|c_1|e^{i\theta_1},
+\qquad
+c_{n-1}=|c_{n-1}|e^{i\theta_{n-1}},
+\]
+where the phase representative of a zero coefficient is arbitrary
+(for instance $0$); in the pure-mode cases below, $\xi$, and hence
+$H_{\vec p}$ and $R_{\alpha,\vec p}^{(n)}$, depend on this choice, and
+every later result holds for any choice. Define
+\[
+\theta_+
+=
+\frac{\theta_1+\theta_{n-1}}{2},
+\qquad
+\xi=e^{i\theta_+},
+\qquad
+r=
+\frac{|c_1|+|c_{n-1}|}
+     {|c_1|-|c_{n-1}|}.
+\]
+These quantities are well defined, because the denominator in the
+definition of $r$ is nonzero. The magnitude of $r$ controls the
+anisotropic rescaling, and its sign records whether the alignment map
+reverses orientation: $r<0$ exactly when $|c_1|<|c_{n-1}|$. Moreover
+\[
+|r|=\frac{|c_1|+|c_{n-1}|}{\bigl||c_1|-|c_{n-1}|\bigr|}\ge1,
+\]
+with equality exactly when $\min\{|c_1|,|c_{n-1}|\}=0$, that is, in the
+circular cases; $|r|>1$ in the mixed case $c_1c_{n-1}\ne0$.
+
+The alignment map $H_{\vec p}$ is determined by the first-harmonic
+coefficients of the fixed initial polygon $\vec p$ and is held fixed
+throughout the iteration; this is what the subscript $\vec p$ in
+$R_{\alpha,\vec p}^{(n)}$ records.
+
+The pure-mode cases
+\[
+c_1\ne0,\quad c_{n-1}=0,
+\qquad\text{or}\qquad
+c_1=0,\quad c_{n-1}\ne0,
+\]
+produce circular first-harmonic curves. They need no anisotropic
+dilation, and the construction reflects this: $r=\pm1$, and the
+dilation $D_r$ defined below is the identity or complex conjugation. The degenerate case
+\[
+|c_1|=|c_{n-1}|>0
+\]
+is excluded, since its first-harmonic curve is a line segment and
+the parameter $r$ is undefined.
+
+% -------------------------------------------------------
+\subsection{\texorpdfstring{Real-Linear Dilation Map $D_r$}
+                            {Real-Linear Dilation Map D-r}}
+
+The second normalization removes the eccentricity of the first
+harmonic by an anisotropic real-linear dilation. For $r\ne0$ and
+$z=u+iv\in\mathbb C$, define
+\[
+D_r(z)=u+irv=\frac{(1+r)z+(1-r)\overline z}{2},
+\]
+and for $\vec z=(z_0,\ldots,z_{n-1})^{\mathsf T}\in\mathbb C^n$ let
+$D_r\vec z=\bigl(D_r(z_0),\ldots,D_r(z_{n-1})\bigr)^{\mathsf T}$. In
+real coordinates $D_r$ is $\operatorname{diag}(1,r)$, so it is
+real-linear and invertible with $D_r^{-1}=D_{1/r}$, and it reverses
+orientation when $r<0$. It is the identity when $r=1$ and complex
+conjugation when $r=-1$.
+
+% -------------------------------------------------------
+\subsection{\texorpdfstring{First-Harmonic Normalizing Map $H_{\vec p}$}
+                            {First-Harmonic Normalizing Map H-p}}
+
+Define
+\[
+H_{\vec p}\,\vec z
+=
+D_r(\overline\xi \vec z\,).
+\]
+
+Geometrically, the map $H_{\vec p}$ performs a canonicalization of the
+first harmonic. The initial complex rotation removes the arbitrary
+orientation of the associated ellipse, the real-linear dilation
+removes its eccentricity, and the resulting configuration is a
+multiple of the canonical $\vec{\phi}_1$ mode; this is proved in
+Lemma~\ref{lem:pair-alignment}.
+
+\begin{lemma}[Inverse of the pair-alignment map]
+\label{lem:pair-alignment-inverse}
+The map $H_{\vec p}$ is invertible as a real-linear map, with
+\[
+H_{\vec p}^{-1}\vec z
+=
+\xi D_{1/r}(\vec z\,).
+\]
+\end{lemma}
+
+\begin{proof}
+Multiplication by $\overline\xi$ has inverse multiplication by $\xi$,
+because $|\xi|=1$, and $D_r^{-1}=D_{1/r}$. Hence
+$H_{\vec p}^{-1}\vec z=\xi D_{1/r}(\vec z\,)$.
+\end{proof}
+
+\begin{lemma}[Normalization of the original averaging trajectory]
+\label{lem:original-trajectory-normalization}
+Let $H_{\vec p}$ be the fixed coordinatewise alignment map defined above,
+and abbreviate $A=A_{\alpha}^{(n)}$, $H=H_{\vec p}$,
+$R=R_{\alpha,\vec p}^{(n)}$, and
+$\lambda_1=\lambda_1^{(n)}(\alpha)=\rho e^{i\vartheta}$.
+For $\eta\in\mathbb C$, let $M_\eta$ denote coordinatewise
+multiplication by $\eta$. Then $HA=AH$ and, for every $m\ge0$,
+\[
+R^m\vec p=S_m A^m\vec p,
+\qquad
+S_m=H^{-1}M_{\lambda_1^{-m}}H
+=\rho^{-m}H^{-1}M_{e^{-im\vartheta}}H.
+\]
+Thus the pair-aligned iterates are obtained from the original centered
+iterates by a common invertible real-linear transformation of the plane
+at each step.
+\end{lemma}
+
+\begin{proof}
+Write $h$ for the planar real-linear map applied to every coordinate by
+$H$. Since the averaging weights are real,
+\[
+(HA\vec z)_j
+=h\bigl((1-\alpha)z_j+\alpha z_{j+1}\bigr)
+=(1-\alpha)h(z_j)+\alpha h(z_{j+1})
+=(AH\vec z)_j.
+\]
+Hence $HA=AH$. The defining conjugation gives
+\[
+R^m
+=H^{-1}(M_{\lambda_1^{-1}}A)^mH
+=H^{-1}M_{\lambda_1^{-m}}A^mH
+=H^{-1}M_{\lambda_1^{-m}}H A^m,
+\]
+because $A$ commutes with complex scalar multiplication and with $H$.
+Finally, $\lambda_1^{-m}=\rho^{-m}e^{-im\vartheta}$, and the real
+factor $\rho^{-m}$ passes through the real-linear map $H^{-1}$.
+\end{proof}
+
+The parameters defining $H$ are fixed, but $S_m$ depends on time.
+Its factor $\rho^{-m}$ compensates for shrinkage, while
+$H^{-1}M_{e^{-im\vartheta}}H$ compensates for the selected
+first-harmonic motion. The latter is a conjugated rotation and is
+generally not a Euclidean rotation. In particular, $R^m\vec p$
+need not equal the scalar-normalized iterate
+$\lambda_1^{-m}A^m\vec p$. A single fixed change of spatial
+coordinates alone would still leave the original centered iterates
+converging to zero. Because $S_m$ applies one invertible real-linear map of the plane to
+every vertex, it maps centered polygons to centered polygons, as in the
+discussion of $H_{\vec p}$ above, and it preserves strict convexity and
+strict radial convexity (Lemma~\ref{lem:linear-invariance}); this is what
+Corollary~\ref{cor:aligned-convexity} uses.
+
+% -------------------------------------------------------
+\section{Action on the Pair-Plane}
+\label{sec:pair-aligned-alignment}
+
+We now show that the harmonic normalizing map $H_{\vec p}$ and the
+rescaled operator $R_{\alpha,\vec p}^{(n)}$ preserve the dominant
+harmonic subspace $E_{\pm1}$ and its complementary subspace $E_\perp$,
+that $R_{\alpha,\vec p}^{(n)}$ fixes the first-harmonic component of
+$\vec p$, and that it contracts $E_\perp$.
+
+\subsection*{Alignment of the first harmonic}
+
+\input{figures/three-stage-alignment}
+
+Rotation by $\overline\xi$ aligns the ellipse's axes, and the
+real-linear dilation $D_r$ sends it to a circle, producing a pure
+$\vec\phi_1$ mode (Lemma~\ref{lem:pair-alignment}). The orientation
+and anisotropy are recorded in the invertible map $H_{\vec p}$;
+applying $H_{\vec p}^{-1}$ restores the original first-harmonic
+polygon. Circularization changes its Euclidean shape rather than
+preserving its eccentricity.
+
+This canonicalization isolates the first-harmonic structure that
+governs the long-term rescaled dynamics. Because it separates
+orientation, anisotropy, and scale, the decay of the complementary
+Fourier modes can be studied apart from rotation and affine distortion.
+
+\begin{lemma}[Alignment of the first harmonic]
+\label{lem:pair-alignment}
+Let
+\[
+\vec{p}_{\pm1}=\operatorname{proj}_{E_{\pm1}}\vec p
+=c_1\vec{\phi}_1+c_{n-1}\vec{\phi}_{n-1}
+\]
+be the first-harmonic component of the polygon $\vec p$ from which
+$H_{\vec p}$ is constructed. Then
+\[
+H_{\vec p}\,\vec{p}_{\pm1}=a'\vec{\phi}_1,
+\qquad
+a'=(|c_1|+|c_{n-1}|)\,e^{i\theta_-},
+\quad
+\theta_-:=\tfrac12(\theta_1-\theta_{n-1}).
+\]
+\end{lemma}
+
+\begin{proof}
+Since $\theta_1-\theta_+=\theta_-$ and $\theta_{n-1}-\theta_+=-\theta_-$,
+we have $\overline\xi c_1=|c_1|e^{i\theta_-}$ and
+$\overline\xi c_{n-1}=|c_{n-1}|e^{-i\theta_-}$. With $t_j=2\pi j/n$ and
+$s_j=t_j+\theta_-$, vertex $j$ of $\overline\xi\,\vec p_{\pm1}$ is
+therefore
+\[
+\frac{|c_1|e^{is_j}+|c_{n-1}|e^{-is_j}}{\sqrt n}
+=
+\frac{(|c_1|+|c_{n-1}|)\cos s_j
++i(|c_1|-|c_{n-1}|)\sin s_j}{\sqrt n}.
+\]
+The dilation $D_r$ multiplies the imaginary part by $r$, and
+$r(|c_1|-|c_{n-1}|)=|c_1|+|c_{n-1}|$. Hence vertex $j$ of
+$H_{\vec p}\,\vec p_{\pm1}$ is
+\[
+\frac{(|c_1|+|c_{n-1}|)e^{is_j}}{\sqrt n}
+=
+a'\,\frac{e^{it_j}}{\sqrt n},
+\]
+which is vertex $j$ of $a'\vec\phi_1$.
+\end{proof}
+
+\subsection*{Fixed first-harmonic component}
+
+\begin{lemma}[Fixed first-harmonic component]
+\label{lem:R-fixes-pm1}
+With $H_{\vec p}$ constructed from $\vec p$ as above, one has
+\[
+R_{\alpha,\vec p}^{(n)}\,\vec p_{\pm1}
+=
+\vec p_{\pm1},
+\qquad\text{and hence}\qquad
+(R_{\alpha,\vec p}^{(n)})^m\,\vec p_{\pm1}
+=
+\vec p_{\pm1}
+\quad(m\ge0).
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:pair-alignment}, $H_{\vec p}\,\vec{p}_{\pm1}=a'\vec{\phi}_1$.
+Since $\widetilde{A}_{\alpha}^{(n)}\vec{\phi}_1
+=(\lambda_1^{(n)}(\alpha)/\lambda_1^{(n)}(\alpha))\vec{\phi}_1=\vec{\phi}_1$
+and $\widetilde{A}_{\alpha}^{(n)}$ is complex-linear, it follows that
+$\widetilde{A}_{\alpha}^{(n)}(H_{\vec p}\,\vec{p}_{\pm1})=H_{\vec p}\,\vec{p}_{\pm1}$.
+Applying $H_{\vec p}^{-1}$ and using \eqref{eq:R-def} gives
+$R_{\alpha,\vec p}^{(n)}\vec p_{\pm1}=\vec p_{\pm1}$; induction on $m$
+gives the second identity.
+\end{proof}
+
+\subsection*{Invariance and contraction of the complementary subspace}
+
+\begin{lemma}[Invariance of the harmonic splitting]
+\label{lem:H-invariant-subspaces}
+The normalizing map $H_{\vec p}$ and its inverse preserve both the
+first-harmonic pair-plane and its complementary subspace:
+\[
+H_{\vec p}\,(E_{\pm1})=E_{\pm1},
+\qquad
+H_{\vec p}\,(E_\perp)=E_\perp,
+\]
+and
+\[
+H_{\vec p}^{-1}(E_{\pm1})=E_{\pm1},
+\qquad
+H_{\vec p}^{-1}(E_\perp)=E_\perp.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal C$ denote coordinatewise complex conjugation, so that
+$D_r=\tfrac{1+r}{2}I+\tfrac{1-r}{2}\mathcal C$. Since
+$\overline{\vec\phi_k}=\vec\phi_{n-k}$, the map $\mathcal C$ sends
+$\Span_{\mathbb C}\{\vec\phi_k,\vec\phi_{n-k}\}$ to itself for every
+$k$ (for $k=n/2$ this span is $\Span_{\mathbb C}\{\vec\phi_{n/2}\}$),
+and so does multiplication by any complex scalar. The subspace
+$E_{\pm1}$ is the span for $k=1$, and $E_\perp$ is the sum of the spans
+for $2\le k\le n-2$. Hence $D_r$, $D_{1/r}$, and multiplication by
+$\overline\xi$ and by $\xi$ all map $E_{\pm1}$ and $E_\perp$ into
+themselves, and so do $H_{\vec p}$ and $H_{\vec p}^{-1}$. Since these two
+maps are mutual inverses, each maps $E_{\pm1}$ and $E_\perp$ onto
+themselves.
+\end{proof}
+
+\begin{lemma}[Exponential decay on $E_\perp$]
+\label{lem:R-perp-decay}
+Let $q_n(\alpha)$ be the complementary contraction ratio of
+Definition~\ref{def:log-spectral-gap}, so that
+$q_n(\alpha)=e^{-\gamma_n(\alpha)}$ whenever $q_n(\alpha)>0$, and set
+\[
+C_{\vec p}
+:=
+\|H_{\vec p}^{-1}\|_{2\to2}
+\,
+\|H_{\vec p}\,\|_{2\to2}.
+\]
+Then
+\[
+C_{\vec p}=|r|
+=\frac{|c_1|+|c_{n-1}|}{\bigl||c_1|-|c_{n-1}|\bigr|}
+=\frac ab,
+\]
+where $a\ge b>0$ are the semiaxes of the first-harmonic ellipse from
+Lemma~\ref{lem:first-harmonic-classification}; in particular,
+$C_{\vec p}=1$ exactly in the circular cases. Moreover, for every
+$\vec v\in E_\perp$ and every $m\ge0$,
+\[
+\left\|
+(R_{\alpha,\vec p\,}^{(n)})^{m}\vec v\,
+\right\|_2
+\le
+C_{\vec p}\,
+q_n(\alpha)^{m}
+\|\vec v\,\|_2,
+\]
+with the convention $q_n(\alpha)^0=1$ at the exceptional point
+$(n,\alpha)=(4,1/2)$, where $q_n(\alpha)=0$.
+\end{lemma}
+
+\begin{proof}
+The map $H_{\vec p}$ applies the same real-linear map
+$h(z)=D_r(\overline\xi z)$ of the plane to every coordinate; in real
+coordinates it is block-diagonal with $n$ identical $2\times2$ blocks
+$h$, so $\|H_{\vec p}\|_{2\to2}$ equals the operator norm $\|h\|$ of $h$ on
+$\mathbb R^2$, and likewise $\|H_{\vec p}^{-1}\|_{2\to2}=\|h^{-1}\|$. In
+real coordinates, $h$ is a rotation followed by
+$\operatorname{diag}(1,r)$, and $h^{-1}$ is
+$\operatorname{diag}(1,1/r)$ followed by a rotation. Since $|r|\ge1$,
+we get $\|h\|=|r|$ and $\|h^{-1}\|=1$, so $C_{\vec p}=|r|$. The two
+expressions for $|r|$ follow from its definition and from the semiaxis
+formulas of Lemma~\ref{lem:first-harmonic-classification}.
+
+By Lemma~\ref{lem:H-invariant-subspaces}, $H_{\vec p}\vec v\in E_\perp$.
+On $E_\perp$, the operator $\widetilde A_{\alpha}^{(n)}$ is diagonal in
+the Fourier basis, with eigenvalues
+$\lambda_j^{(n)}(\alpha)/\lambda_1^{(n)}(\alpha)$ for $2\le j\le n-2$,
+whose moduli are at most $q_n(\alpha)$ because
+$\mu_j^{(n)}(\alpha)\le\mu_2^{(n)}(\alpha)$ for $2\le j\le n-2$
+(Lemma~\ref{lem:spectral-ordering}). Hence, by the projection-norm
+identity of Section~\ref{sec:spectral-structure},
+$\|(\widetilde A_{\alpha}^{(n)})^m w\|_2\le q_n(\alpha)^m\|w\|_2$ for
+$w\in E_\perp$. Since
+$(R_{\alpha,\vec p}^{(n)})^m
+=H_{\vec p}^{-1}(\widetilde A_{\alpha}^{(n)})^mH_{\vec p}$ by
+\eqref{eq:R-def},
+\[
+\left\|(R_{\alpha,\vec p}^{(n)})^{m}\vec v\,\right\|_2
+\le
+\|H_{\vec p}^{-1}\|_{2\to2}\,
+q_n(\alpha)^m\,
+\|H_{\vec p}\vec v\,\|_2
+\le
+C_{\vec p}\,q_n(\alpha)^m\|\vec v\,\|_2.
+\qedhere
+\]
+\end{proof}
+
+% -------------------------------------------------------
+\section{Convergence of the Pair-Aligned Dynamics}
+\label{sec:pair-aligned-limit}
+
+\begin{theorem}[Convergence of the pair-aligned dynamics]
+\label{thm:rescaled-convergence}
+Under the standing assumptions of
+Section~\ref{sec:first-harmonic-definition}, let $H_{\vec p}$ and
+$R_{\alpha,\vec p}^{(n)}$ be as constructed there. Since $\vec p$ is
+centered, $\vec p\in E_0^\perp=E_{\pm1}\oplus E_\perp$, so
+$\vec p=\vec p_{\pm1}+\vec p_\perp$ with $\vec p_{\pm1}\in E_{\pm1}$ and
+$\vec p_\perp\in E_\perp$. Then, for every $m\ge0$,
+\[
+\left\|
+(R_{\alpha,\vec p}^{(n)})^{m}\,\vec p-\vec p_{\pm1}
+\right\|_2
+\le
+\frac ab\,q_n(\alpha)^m\,\|\vec p_\perp\|_2,
+\]
+where
+\[
+a=\frac{|c_1|+|c_{n-1}|}{\sqrt n},
+\qquad
+b=\frac{\bigl||c_1|-|c_{n-1}|\bigr|}{\sqrt n}
+\]
+are the semiaxes of the first-harmonic ellipse, which is a circle
+exactly when one of $c_1$ and $c_{n-1}$ vanishes, and $q_n(\alpha)$ is
+as in Lemma~\ref{lem:R-perp-decay}. In particular,
+\[
+\lim_{m\to\infty}
+(R_{\alpha,\vec p}^{(n)})^{m}\,\vec p
+=
+\vec p_{\pm1}.
+\]
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:R-fixes-pm1},
+$(R_{\alpha,\vec p}^{(n)})^m\vec p_{\pm1}=\vec p_{\pm1}$ for every
+$m\ge0$, so
+$(R_{\alpha,\vec p}^{(n)})^m\vec p-\vec p_{\pm1}
+=(R_{\alpha,\vec p}^{(n)})^m\vec p_\perp$ by real linearity.
+Lemma~\ref{lem:R-perp-decay} bounds the norm of the right-hand side by
+$C_{\vec p}\,q_n(\alpha)^m\|\vec p_\perp\|_2$ with $C_{\vec p}=a/b$, and
+$q_n(\alpha)<1$ by Definition~\ref{def:log-spectral-gap}. The semiaxes are those of
+Lemma~\ref{lem:first-harmonic-classification}.
+\end{proof}
+
+The bound makes the roles of the two Chapter~2 quantities explicit.
+The rate is the complementary contraction ratio, so the error decays
+like $e^{-m\gamma_n(\alpha)}$, and the time scale
+$n^2/[\alpha(1-\alpha)]$ of Lemmas~\ref{lem:gap-asymptotics}
+and~\ref{lem:gap-lower-bound} carries over. Explicitly, by
+Lemma~\ref{lem:gap-lower-bound}, for every $n\ge4$ and $m\ge0$,
+\[
+\left\|
+(R_{\alpha,\vec p}^{(n)})^{m}\,\vec p-\vec p_{\pm1}
+\right\|_2
+\le
+\frac ab\,\|\vec p_\perp\|_2\,
+\exp\!\left(-\frac{16\alpha(1-\alpha)}{n^2}\,m\right).
+\] The constant $a/b=(|c_1|+|c_{n-1}|)/\Delta$, with $\Delta$ as in
+\eqref{eq:first-harmonic-gap}, is the axis ratio of the limiting
+ellipse: it equals $1$ for a circle and grows without bound as the
+ellipse flattens toward the degenerate case $\Delta=0$.
+
+Because each normalization step is an invertible linear map of the
+plane, the theorem also gives a direct route to eventual convexity.
+
+\begin{lemma}[Linear invariance of the geometric properties]
+\label{lem:linear-invariance}
+Let $g$ be an invertible real-linear map of the plane, and let
+$G\vec z=(g(z_0),\ldots,g(z_{n-1}))^{\mathsf T}$. If a polygon $\vec z$
+is strictly convex, then so is $G\vec z$. If $\vec z$ is centered and
+strictly radially convex, then so is $G\vec z$.
+\end{lemma}
+
+\begin{proof}
+The edges of $G\vec z$ are $g(e_j)$, and
+$\det(g(e_j),g(e_{j+1}))=(\det g)\det(e_j,e_{j+1})$. For nonzero edges,
+$0<\tau_j<\pi$ exactly when $\det(e_j,e_{j+1})>0$, and $-\pi<\tau_j<0$
+exactly when it is negative. Suppose first that every
+$\tau_j(\vec z\,)\in(0,\pi)$ and that $\det g>0$. Join $g$ to the
+identity by a path $g_t$ in the group $\mathrm{GL}^+(2,\mathbb R)$,
+which is path-connected (for instance, by the polar decomposition
+$g=QP$, join the rotation $Q$ to $I$ through rotations and the positive
+definite $P$ to $I$ along $(1-t)P+tI$). Along this path every
+determinant $\det(g_t(e_j),g_t(e_{j+1}))$ stays positive, so each
+ratio $g_t(e_{j+1})/g_t(e_j)$ stays in the open upper half-plane, where
+$\operatorname{Arg}$ is continuous; hence every turning angle stays in
+$(0,\pi)$ and varies continuously. The total turning of a closed
+polygon is a multiple of $2\pi$, because the ratios $e_{j+1}/e_j$
+multiply to $1$ around the cycle; being continuous, it stays equal to
+$2\pi$.
+The case of negative turning angles is the same with all signs
+reversed. If $\det g<0$, write $g=g'\circ c$ with $c(z)=\overline z$ complex
+conjugation and $\det g'>0$. Since $c$ negates every turning
+angle, $\overline{\vec z}$ is strictly convex with the opposite orientation,
+and the case already treated applies to $g'$.
+
+If $\vec z$ is centered, so is $G\vec z$, and its vertices are nonzero.
+The map $u\mapsto g(u)/|g(u)|$ is a homeomorphism of the unit circle,
+so it preserves or reverses cyclic order. Strict radial convexity says
+exactly that the directions $z_j/|z_j|$ are distinct and occur in
+strict cyclic order around the circle, so the same holds for
+$G\vec z$.
+\end{proof}
+
+\begin{corollary}[Eventual convexity in the aligned frame]
+\label{cor:aligned-convexity}
+Let $\vec p$ be centered with $|c_1|\ne|c_{n-1}|$, and let
+$\mathcal P$ denote strict convexity or strict radial convexity. Then,
+for every $m\ge0$, the iterate $(A_{\alpha}^{(n)})^m\vec p$ has
+property $\mathcal P$ if and only if
+$(R_{\alpha,\vec p}^{(n)})^m\vec p$ does. Moreover,
+$\vec p_{\pm1}$ has property $\mathcal P$, and there is
+$\varepsilon>0$ such that every centered polygon within distance
+$\varepsilon$ of $\vec p_{\pm1}$ has it. Consequently,
+$(A_{\alpha}^{(n)})^m\vec p$ has property $\mathcal P$ for every $m$
+with
+\[
+\frac ab\,q_n(\alpha)^m\,\|\vec p_\perp\|_2<\varepsilon.
+\]
+Such $m$ always exist: every $m\ge0$ if $\vec p_\perp=0$; otherwise
+every
+\[
+m>\frac{\log\bigl((a/b)\|\vec p_\perp\|_2/\varepsilon\bigr)}{\gamma_n(\alpha)}
+\]
+when $(n,\alpha)\ne(4,\tfrac12)$, and every $m\ge1$ at
+$(n,\alpha)=(4,\tfrac12)$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:original-trajectory-normalization},
+$(R_{\alpha,\vec p}^{(n)})^m\vec p=S_m(A_{\alpha}^{(n)})^m\vec p$, where
+$S_m$ applies the same invertible real-linear map of the plane to every
+vertex; so does $S_m^{-1}$. Both iterates are centered, so
+Lemma~\ref{lem:linear-invariance}, applied to $S_m$ and to $S_m^{-1}$,
+gives the equivalence.
+
+By Lemma~\ref{lem:pair-alignment},
+$H_{\vec p}\vec p_{\pm1}=a'\vec\phi_1$ with $a'\ne0$, a regular
+$n$-gon traversed counterclockwise. It is strictly convex, because its
+turning angles all equal $2\pi/n\in(0,\pi)$ and sum to $2\pi$, and it
+is centered and strictly radially convex, because its vertex arguments
+are $\arg a'+2\pi j/n$. Since $H_{\vec p}^{-1}$ applies an invertible
+real-linear map to every vertex, Lemma~\ref{lem:linear-invariance}
+shows that $\vec p_{\pm1}$ has both properties. Both properties are
+open, by Lemmas~\ref{lem:strict-convexity-open}
+and~\ref{lem:radial-stability}, which gives $\varepsilon$. Finally,
+the iterates $(R_{\alpha,\vec p}^{(n)})^m\vec p$ are centered, because
+$R_{\alpha,\vec p}^{(n)}$ maps $E_0^\perp$ onto itself
+(Section~\ref{sec:first-harmonic-definition}). If
+$(a/b)\,q_n(\alpha)^m\|\vec p_\perp\|_2<\varepsilon$, then
+Theorem~\ref{thm:rescaled-convergence} places
+$(R_{\alpha,\vec p}^{(n)})^m\vec p$ within $\varepsilon$ of
+$\vec p_{\pm1}$, so it has property $\mathcal P$, and therefore so does
+$(A_{\alpha}^{(n)})^m\vec p$.
+\end{proof}
+
+Corollary~\ref{cor:aligned-convexity} gives a second proof of the
+coefficient criterion of
+Corollary~\ref{cor:coefficient-eventual-convexification}. It needs no
+orbit closure: in the aligned frame the target is a single polygon,
+so the tolerance $\varepsilon$ is the stability radius of
+$\vec p_{\pm1}$ alone. By Theorem~\ref{thm:convexity-preservation} and
+Proposition~\ref{prop:radial-preservation}, the property persists from
+the first step at which it holds.
+
+\begin{remark}[Circular pure modes]
+\label{rem:pure-mode-circles}
+If exactly one of $c_1$ and $c_{n-1}$ is nonzero, then the
+first-harmonic curve is a circle, and
+Theorem~\ref{thm:rescaled-convergence} applies. The construction gives
+$r=1$ or $r=-1$, so $H_{\vec p}$ is a rotation, possibly followed by
+complex conjugation, and no anisotropic dilation occurs; accordingly
+$C_{\vec p}=1$ (Lemma~\ref{lem:R-perp-decay}).
+\end{remark}
+
+\begin{remark}[Degenerate first harmonic]
+\label{rem:degenerate-first-harmonic}
+If
+\[
+|c_1|=|c_{n-1}|>0,
+\]
+then the first-harmonic curve degenerates to a line segment. The
+anisotropy parameter $r$ is undefined, and
+Theorem~\ref{thm:rescaled-convergence} does not apply. This
+degenerate case must therefore be excluded from conclusions requiring
+a nondegenerate elliptic limit.
+\end{remark}
+
+% ------------------------------------------------------------------------
+\section{Geometric Consequences: Elliptic Limit Shapes}
+\label{sec:geometric-consequences}
+
+By Theorem~\ref{thm:rescaled-convergence}, the limit under
+$R_{\alpha,\vec p}^{(n)}$ is the original first-harmonic polygon
+$\vec p_{\pm1}$, whose vertices lie on the ellipse of
+Lemma~\ref{lem:first-harmonic-classification}. By the canonical form in
+that lemma, the major axis of this ellipse has direction
+$\theta_+=(\theta_1+\theta_{n-1})/2$ modulo $\pi$. Rotation by
+$\overline\xi$ aligns its axes with the coordinate axes, while the
+full map $H_{\vec p}$ sends it to a circle. In the rotated coordinates,
+the vertex parameters are $2\pi j/n+\theta_-$, where
+$\theta_-=(\theta_1-\theta_{n-1})/2$. A vertex lies at an axis
+endpoint precisely when this parameter belongs to
+$(\pi/2)\mathbb Z$, provided the ellipse is not a circle (on a circle
+every point is an axis endpoint); the condition $4\mid n$ alone does not
+ensure it.
+
+To visualize the fixed-frame rescaling, Figure~\ref{fig:ellipse-limit-sequence}
+shows a mildly perturbed example, computed with
+$R_{\alpha,\vec p}^{(n)}=H_{\vec p}^{-1}(A_\alpha^{(n)}/\lambda_1^{(n)}(\alpha))H_{\vec p}$.
+The map $H_{\vec p}$ is constructed once from the initial polygon and
+held fixed at every step. By
+Lemma~\ref{lem:original-trajectory-normalization}, each displayed
+polygon is also $S_m(A_\alpha^{(n)})^m\vec p$: a time-dependent
+normalization of the original averaging iterate. Both examples
+use $n=24$, $\alpha=0.35$, and the same first-harmonic coefficients
+$c_1=2.4e^{0.55i}$ and $c_{23}=0.9e^{-1.05i}$, so their predicted
+first-harmonic ellipse is identical; the other coefficients are given
+in the captions. In both, the relative error at step $m$ is
+$\|(R_{\alpha,\vec p}^{(n)})^m\vec p-\vec p_{\pm1}\|_2/\|\vec p_{\pm1}\|_2$.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/ellipse-limit-sequence}
+\caption[Pair-aligned rescaled polygon dynamics]{Exact fixed-frame rescaled
+iterates of a mildly perturbed centered polygon, with $n=24$ and
+$\alpha=0.35$, at $m=0,10,30,80$ (left to right, then top to bottom). Black lines and dots show the polygon
+and its vertices. The red curve in every panel is the fixed predicted
+first-harmonic ellipse. The initial polygon already has a strong
+first-harmonic component; the sequence illustrates the decay of the
+remaining disturbances. All panels use the same scale and plotting window.
+The final panel is a finite-time approximation, with a remaining relative
+vertex error of about $4.1\%$ compared with the first-harmonic polygon.
+Besides $c_1$ and $c_{23}$, the only nonzero coefficients are
+$c_2=0.55e^{1.2i}$, $c_3=0.35e^{-0.75i}$, $c_4=0.2e^{0.95i}$, and
+$c_{22}=0.15e^{-1.3i}$.}
+\label{fig:ellipse-limit-sequence}
+\end{figure}
+
+Figure~\ref{fig:ellipse-limit-irregular-sequence} starts much farther from
+that same ellipse. Its initial polygon has intersecting edges and
+contains every complementary frequency, with no preliminary averaging
+or smoothing. The first harmonic accounts for approximately $13.9\%$
+of the initial squared norm, compared with $93.1\%$ in the mild
+example, and the later snapshots show the larger complementary
+component decaying under the same fixed frame. The bound of
+Theorem~\ref{thm:rescaled-convergence}, which for the relative error
+reads $(a/b)\,q_n(\alpha)^m\|\vec p_\perp\|_2/\|\vec p_{\pm1}\|_2$
+with $a/b=2.2$ and $q_{24}(0.35)\approx0.9766$, gives relative
+errors of at most about $9.0\%$ at $m=80$ in the mild example and
+$1.9\%$ at $m=240$ in the irregular one; the observed errors are
+$4.1\%$ and $0.24\%$. These figures illustrate
+rescaled convergence, rather than the unrescaled averaging trajectory or a
+universal convexification-time bound.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/ellipse-limit-irregular-sequence}
+\caption[Rescaled dynamics from an irregular initial polygon]{Exact fixed-frame
+rescaled dynamics from a substantially irregular centered polygon, with
+$n=24$ and $\alpha=0.35$. Read left to right, then top to bottom:
+$m=0,10,40,240$. The black polygon initially has intersecting edges.
+The fixed red ellipse is predicted from the initial first-harmonic
+coefficients and is shown in every panel. All panels share the same scale
+and plotting window, and the ellipse is the same as in
+Figure~\ref{fig:ellipse-limit-sequence}. At $m=240$, the relative vertex
+error is approximately $0.24\%$:
+$\|(R_{\alpha,\vec p}^{(n)})^{240}\vec p-\vec p_{\pm1}\|_2/\|\vec p_{\pm1}\|_2$.
+The frame $H_{\vec p}$ remains fixed throughout. The complementary
+coefficients are
+$c_k=1.4\bigl(1+0.25\cos(0.71k)\bigr)e^{i(0.37k^2+0.19k)}$ for
+$2\le k\le22$, and $c_0=0$.}
+\label{fig:ellipse-limit-irregular-sequence}
+\end{figure}
+
+Thus, whenever the first harmonic is nondegenerate, the fixed
+normalization isolates the persistent first-harmonic geometry while all
+complementary modes decay (Theorem~\ref{thm:rescaled-convergence}).
+
+% -------------------------------------------------------
+\clearpage
+\section{Summary}
+\label{sec:first-harmonic-summary}
+
+This chapter constructed the pair-aligned rescaled operator
+$R_{\alpha,\vec p}^{(n)}$, which combines division by
+$\lambda_1^{(n)}(\alpha)$ with a fixed real-linear alignment
+$H_{\vec p}$ chosen from $c_1$ and $c_{n-1}$. Whenever the first
+harmonic is nondegenerate, $|c_1|\ne|c_{n-1}|$, the operator fixes the
+first-harmonic component of the initial polygon and contracts $E_\perp$,
+so the rescaled iterates converge to $\vec p_{\pm1}$ with error at most
+$(a/b)\,q_n(\alpha)^m\|\vec p_\perp\|_2
+\le(a/b)\|\vec p_\perp\|_2\,e^{-16\alpha(1-\alpha)m/n^2}$, on the
+time scale $n^2/[\alpha(1-\alpha)]$ of Chapter~2. The rescaled iterates are
+$S_m(A_\alpha^{(n)})^m\vec p$ for invertible linear maps $S_m$ of the
+plane, so an iterate has either geometric property exactly when its
+rescaled version does (Corollary~\ref{cor:aligned-convexity}); the
+original iterates still collapse to the centroid. Consequently, when
+$\Delta>0$, every iterate past an explicit threshold is both strictly
+convex and strictly radially convex, which reproves the coefficient
+criterion of Corollary~\ref{cor:coefficient-eventual-convexification}
+without orbit closures. Only the case $\Delta=0$ of Chapter~2, that is,
+$|c_1|=|c_{n-1}|$, including a vanishing first harmonic, lies outside
+the theorem.
+
+Apart from the distributional symmetry of
+Corollary~\ref{cor:alpha-reflection-convexification-times}, the results
+of Chapters~2 and~3 are deterministic: they describe the
+Fourier-mode evolution, geometric normalization, and limiting behavior of
+a fixed initial polygon satisfying the stated hypotheses. Chapter~4 first
+combines the geometric certificate with probability estimates to prove an
+expected upper bound of order $n^2/[\alpha(1-\alpha)]$ for a specified
+random-polygon ensemble. It then compares direct evaluations of the
+logarithmic spectral gap with the asymptotic expansion proved in
+Chapter~2, and uses Monte Carlo simulations to examine whether empirical
+convexification-time sample means for that ensemble exhibit the
+spectral dependence on $n$ and $\alpha$. These computations provide evidence for empirical scaling
+models, but they do not constitute proofs of an ensemble-level
+convexification-time asymptotic.

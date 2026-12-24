@@ -1,0 +1,643 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\lp}{\log^+}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\detop}{det}
+\title{Probability Bounds and a Quadratic Expected\\Convexification Upper Bound}
+\author{Supplementary analysis for the polygon-averaging thesis}
+\date{November 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the thesis's independent half-normal radial, uniform-angle ensemble,
+we derive explicit Fourier-amplitude and near-degeneracy bounds, an
+explicit dimension-dependent geometric tolerance, and a mode-weighted
+convexification certificate. Combining them gives an ensemble-specific
+expected upper bound of order $n^2/[\alpha(1-\alpha)]$, without assuming
+uniformly bounded initial higher-harmonic energy or a uniform Euclidean
+stability radius. The proof controls a random axis-gap logarithm and the
+residual after spectral smoothing. The bound concerns exact geometric
+predicates, not tolerance-dependent numerical stopping rules. It is an
+upper bound and does not establish an asymptotic equivalent, a matching
+lower bound, or a fitted prefactor.
+\end{abstract}
+
+\section{Model, notation, and main result}
+Let $n\ge4$ and $0<\alpha<1$, and write
+\[
+\beta=\alpha(1-\alpha),\qquad t_j=\frac{2\pi j}{n}.
+\]
+Take independent raw vertices
+\[
+Z_j=|G_j|e^{i\Theta_j},\qquad
+G_j\sim N(0,1),\quad \Theta_j\sim\operatorname{Uniform}[0,2\pi),
+\quad 0\le j<n,
+\]
+with all radius and angle draws mutually independent. Set
+$P_j=Z_j-n^{-1}\sum_r Z_r$ and
+\[
+(A\vec P)_j=(1-\alpha)P_j+\alpha P_{j+1}.
+\]
+Indices are interpreted modulo $n$. The thesis also divides the raw
+vertices by their root-mean-square radius. This common positive factor
+and centering do not change either geometric waiting time, so we work
+with the raw nonconstant Fourier coefficients
+\[
+c_k=\frac1{\sqrt n}\sum_{j=0}^{n-1}Z_j e^{-ikt_j},
+\qquad 1\le k<n.
+\]
+Define
+\[
+\lambda_k=(1-\alpha)+\alpha e^{2\pi i k/n},\quad
+\rho=|\lambda_1|,\quad
+\ell(k)=\min(k,n-k),\quad
+\Delta=\bigl||c_1|-|c_{n-1}|\bigr|.
+\]
+Here $\Delta$ is the smaller singular value of the real-linear
+first-harmonic map, in the raw coefficient scale. It need not equal the
+smaller semiaxis of the normalized polygon; ratios used below are
+invariant under the common scaling.
+
+Let $M_{\rm sc}$ and $M_{\rm src}$ denote the first nonnegative integer
+at which the exact strict-convexity and strict-radial-convexity criteria
+of Chapter 2, respectively, hold for $A^m\vec P$. Define
+\[
+T=\min\bigl\{m\in\mathbb Z_{\ge0}:
+A^r\vec P\text{ has both properties for every integer }r\ge m\bigr\}.
+\]
+All waiting-time minima are taken over nonnegative integers, with the
+minimum of an empty set defined to be $+\infty$.
+Our proof constructs a possibly larger certificate time $T_{\rm cert}$,
+defined in Section~\ref{sec:certified-time}, satisfying
+$M_{\rm sc},M_{\rm src}\le T\le T_{\rm cert}$.
+
+\begin{theorem}[Ensemble-specific expected upper bound]
+\label{thm:main}
+For the ensemble above, both geometric properties hold eventually with
+probability one. Uniformly for $n\ge4$ and $0<\alpha<1$,
+\[
+\boxed{\E T_{\rm cert}\le
+16\,\frac{n^2}{\alpha(1-\alpha)}.}
+\]
+In particular, this upper bound also holds for $\E T$, $\E M_{\rm sc}$,
+and $\E M_{\rm src}$. The numerical constant is deliberately conservative.
+With
+\[
+a_0=\frac{3-\log4}{16},\qquad
+s=\frac{4\beta m}{n^2},
+\]
+for every integer $m$ with $s\ge1$,
+\begin{align}
+\Prob(T_{\rm cert}>m)
+&\le \min\left\{1,\ 68e^{-3s/2}+4e^{-a_0n},\right.\notag\\[-2pt]
+&\hspace{37mm}\left.16n^{2/3}e^{-s/4}+36e^{-3s/2}\right\}.
+\label{eq:tail}
+\end{align}
+\end{theorem}
+
+The constant $16$ is not a proposed empirical prefactor. At fixed
+$\alpha$, the theorem gives a quadratic expected \emph{upper} order.
+It does not imply $\E M_{\mathcal P}\sim K n^2/\beta$ or
+$\E M_{\mathcal P}\gtrsim n^2/\beta$.
+
+\section{A geometric certificate that retains mode smoothness}
+Choose signed frequency representatives
+\[
+\kappa(k)=\begin{cases}k,&0\le k\le n/2,\\k-n,&n/2<k<n.\end{cases}
+\]
+For even $n$, the Nyquist representative $n/2$ is used once. At the
+sample locations, $e^{i\kappa(k)t_j}=e^{ikt_j}$. Define
+\[
+W_m=\sum_{k=2}^{n-2}\ell(k)^2|c_k|
+\left|\frac{\lambda_k}{\lambda_1}\right|^m,
+\qquad m\ge0,
+\]
+with the convention $0^0=1$.
+
+\begin{lemma}[Smooth perturbations of a circle]
+\label{lem:smooth}
+Let $h:\R\to\C$ be twice continuously differentiable and $2\pi$-periodic.
+If
+\[
+\max_{r=0,1,2}\|h^{(r)}\|_\infty<\frac14,
+\]
+then $\gamma(t)=e^{it}+h(t)$ is a regular, simple, strictly convex
+closed curve whose polar argument increases through exactly one turn.
+Consequently, its values at the parameters $t_j$ form a strictly convex
+polygon in strict radial order about the origin.
+\end{lemma}
+\begin{proof}
+Write $\varepsilon=\max_{r\le2}\|h^{(r)}\|_\infty<1/4$ and
+$\det(u,v)=\operatorname{Im}(\overline u v)$. Direct expansion gives
+\[
+|\gamma|,|\gamma'|\ge1-\varepsilon>0,
+\qquad
+\det(\gamma,\gamma'),\ \det(\gamma',\gamma'')
+\ge1-2\varepsilon-\varepsilon^2>0.
+\]
+The homotopy $e^{it}+u h(t)$, $0\le u\le1$, avoids zero, so
+$\gamma$ has winding number one around zero. Its argument derivative
+is $\det(\gamma,\gamma')/|\gamma|^2>0$. Thus it traverses each ray
+exactly once and is simple. Similarly, $\gamma'$ is homotopic through
+nonzero vectors to $ie^{it}$. Thus a continuous lift $\tau(t)$ of its
+tangent angle increases strictly by exactly $2\pi$ in one period,
+because $\tau'=\det(\gamma',\gamma'')/|\gamma'|^2>0$.
+For a fixed unit normal $\nu=e^{i\varphi}$, the projection
+$p_\nu(t)=\operatorname{Re}(\overline\nu\gamma(t))$ has derivative
+\[
+p_\nu'(t)=|\gamma'(t)|\cos(\tau(t)-\varphi).
+\]
+It therefore has exactly one maximum and one minimum per period.
+Moreover, every curve point is the unique supporting maximum for its
+outward normal. Consequently the trace is the boundary of its strictly
+convex convex hull, and every curve point is exposed.
+
+Each sampled point remains the unique supporting maximum for the same
+normal when the comparison set is restricted to the finite sample.
+Hence every sampled point is a vertex of the sampled convex hull.
+Since the curve traverses its boundary once, the parameter order of the
+samples is their cyclic boundary order; joining consecutive samples
+therefore gives the boundary polygon of that hull. No three samples
+are collinear, since a line meets a strictly convex boundary in at most
+two points. This proves strict polygonal convexity. Separately, the
+strictly increasing polar argument supplies strict radial order,
+including the positive wraparound gap.
+\end{proof}
+
+\begin{proposition}[Mode-weighted convexification certificate]
+\label{prop:certificate}
+If $\Delta>0$ and $W_m<\Delta/4$, then the centered averaging iterate
+$A^m\vec P$ is both strictly convex and strictly radially convex.
+Both properties hold at every later step as well.
+\end{proposition}
+\begin{proof}
+Write $\lambda_1=\rho e^{i\vartheta}$. After multiplying the vertices
+by the positive factor $\sqrt n\,\rho^{-m}$, the first harmonic is
+\[
+F_m(t)=c_1e^{im\vartheta}e^{it}
++c_{n-1}e^{-im\vartheta}e^{-it}=L_m(e^{it}),
+\]
+where $L_m$ is real-linear, with singular values
+$|c_1|+|c_{n-1}|$ and $\Delta$. The remaining interpolation is
+\[
+g_m(t)=\sum_{k=2}^{n-2}c_k
+\left(\frac{\lambda_k}{\rho}\right)^m e^{i\kappa(k)t}.
+\]
+For $r=0,1,2$, differentiation term by term yields
+$\|g_m^{(r)}\|_\infty\le W_m$, since $\ell(k)\ge2$.
+Thus $h_m=L_m^{-1}g_m$ satisfies
+\[
+\max_{r\le2}\|h_m^{(r)}\|_\infty\le W_m/\Delta<1/4.
+\]
+Lemma~\ref{lem:smooth} applies to $L_m^{-1}(F_m+g_m)$.
+An invertible real-linear map preserves strict convexity and cyclic
+radial order about zero, reversing both orientations if its determinant
+is negative. The sampled polygon is centered, since it contains no
+zeroth discrete Fourier mode. Thus its radial order is about its
+centroid, as required. Every complementary eigenvalue ratio has
+magnitude strictly below one, so $W_r\le W_m$ for $r\ge m$.
+The same argument applies at all later steps.
+\end{proof}
+
+\subsection{What this says about Euclidean stability radii}
+Let $\vec q$ be a nondegenerate unit-norm first-harmonic polygon, written
+\[
+q_j=\frac{a e^{it_j}+b e^{-it_j}}{\sqrt n},\qquad
+|a|^2+|b|^2=1,\qquad |a|\ne|b|.
+\]
+Put
+\[
+\chi=\bigl||a|-|b|\bigr|>0,\qquad
+D_n=\left(\sum_{k=1}^{n-1}\ell(k)^4\right)^{1/2}.
+\]
+For the normalized first-harmonic orbit arising from the raw initial
+coefficients $c_1,c_{n-1}$, write $\lambda_1=\rho e^{i\vartheta}$ and
+$S=(|c_1|^2+|c_{n-1}|^2)^{1/2}$. At step $m$ the coefficients of
+$\vec q$ are
+\[
+a=\frac{c_1e^{im\vartheta}}{S},\qquad
+b=\frac{c_{n-1}e^{-im\vartheta}}{S},\qquad
+\chi=\frac{\Delta}{S}.
+\]
+Thus $\chi$ is unchanged along this normalized orbit. The fixed
+real-linear map $L_q(z)=az+b\overline z$ has smaller singular value
+$\chi$, so $\|L_q^{-1}\|=1/\chi$.
+A centered perturbation with Fourier coefficients $d_k$ and Euclidean
+norm less than $\varepsilon$ has interpolation derivatives bounded by
+\[
+\sum_{k=1}^{n-1}\ell(k)^2|d_k|
+\le D_n\left(\sum_{k=1}^{n-1}|d_k|^2\right)^{1/2}
+<D_n\varepsilon.
+\]
+After multiplying the perturbed vertices by $\sqrt n$, their
+interpolation is $L_q(e^{it})+g(t)$, where
+$g(t)=\sum_{k=1}^{n-1}d_ke^{i\kappa(k)t}$.
+This time the perturbation may include first-harmonic terms; we keep
+$L_q$ fixed and treat all of them as part of $h=L_q^{-1}g$.
+Proposition~\ref{prop:certificate}'s argument therefore gives the explicit
+centered Euclidean tolerance
+\begin{equation}
+\varepsilon_n=\frac{\chi}{4D_n},\qquad
+\varepsilon_n\ge\frac{\chi}{n^{5/2}},
+\label{eq:euclidean-lower}
+\end{equation}
+because $D_n\le n^{5/2}/4$. These are sufficient radii, not asserted
+optimal radii. The assumption $\chi>0$ is essential: a degenerate
+first-harmonic polygon has $\chi=0$, and this argument supplies no
+positive stability radius for it.
+
+There is also a universal obstruction to a positive radius uniform in
+$n$. For any unit-norm polygon,
+\[
+\sum_j|q_{j+1}-q_j|^2\le4.
+\]
+Some edge has length at most $2/\sqrt n$. Replacing its two endpoints
+by their midpoint preserves the centroid and changes the polygon by
+at most $\sqrt{2/n}$ in Euclidean norm. The resulting repeated adjacent
+vertices violate both strict properties. Hence any full-neighborhood
+stability radius is at most $\sqrt{2/n}$. In particular, the uniform
+positive-radius hypothesis of the thesis's family-level corollary cannot
+hold for unbounded $n$ with this unit-norm, full-neighborhood definition.
+The new certificate replaces that hypothesis by smoothness of the
+actual spectrally filtered residual.
+
+\section{Explicit Fourier probability bounds}
+All probability statements in this section concern the raw coefficients.
+The Fourier coefficients are uncorrelated but are not assumed independent.
+The elementary moment identity is
+\begin{equation}
+\E|c_k|^2=1,\qquad \E c_k=0.
+\label{eq:moment}
+\end{equation}
+Indeed $\E Z_j=0$, $\E|Z_j|^2=1$, and the Fourier basis is orthonormal.
+
+\subsection{Amplitude tails and a conditional Gaussian representation}
+There is an equivalent representation
+\[
+Z_j\stackrel d=G_j e^{i\Theta_j}
+\]
+with signed standard normal $G_j$ and independent uniform latent phases.
+A negative sign can be absorbed into a uniform phase. These latent phases
+need not be identified with the observed polar arguments of the raw
+vertices. Conditional on them, the Fourier coefficients are jointly
+real Gaussian.
+
+Each real or imaginary component of $c_k$ has conditional variance at
+most one. Gaussian tails and a union bound therefore give
+\begin{equation}
+\Prob(|c_k|>u)\le4e^{-u^2/4},\qquad
+\Prob\left(\max_{1\le k<n}|c_k|>u\right)
+\le4(n-1)e^{-u^2/4}.
+\label{eq:amplitude}
+\end{equation}
+The conditional second moment of $|c_k|$ is exactly one, so
+$\E(|c_k|\mid\Theta)\le1$ as well.
+
+\begin{lemma}[Axis-gap small-ball estimates]
+\label{lem:gap}
+For $0<d\le1$, $n\ge4$, and $a_0=(3-\log4)/16$,
+\begin{equation}
+\boxed{
+\Prob(\Delta\le d)
+\le\min\{32d+4e^{-a_0n},\ 16n^{2/3}d^{1/6}\}.}
+\label{eq:small-ball}
+\end{equation}
+Consequently, $\Delta>0$ almost surely and
+\begin{equation}
+\sup_{n\ge4}\E\lp(1/\Delta)<180.
+\label{eq:loggap}
+\end{equation}
+Here $\lp x=\max(0,\log x)$ for $x>0$.
+\end{lemma}
+
+\begin{proof}[Proof of the first small-ball bound]
+Set $X=(\operatorname{Re}c_1,\operatorname{Im}c_1,
+\operatorname{Re}c_{n-1},\operatorname{Im}c_{n-1})^{\mathsf T}$.
+Conditional on the latent phases, its covariance is
+\[
+Q=\sum_j a_j a_j^{\mathsf T},\qquad
+a_j=\frac1{\sqrt n}
+\begin{pmatrix}
+\cos(\Theta_j-t_j)\\ \sin(\Theta_j-t_j)\\
+\cos(\Theta_j+t_j)\\ \sin(\Theta_j+t_j)
+\end{pmatrix}.
+\]
+The summands are independent positive-semidefinite matrices with norm
+$2/n$, and the root-of-unity sum gives
+\[
+\E Q=\tfrac12 I_4.
+\]
+The lower matrix Chernoff inequality~\cite[Corollary~5.2]{tropp}, with
+relative deviation $3/4$, implies
+\[
+\Prob\{\lambda_{\min}(Q)<1/8\}
+\le4\left[\frac{e^{-3/4}}{(1/4)^{1/4}}\right]^{n/4}
+=4e^{-a_0n}.
+\]
+On the complementary phase event, fix the latent phases and partition
+the covariance according to the two real coordinates of each complex
+coefficient:
+\[
+Q=\begin{pmatrix}U&V\\V^{\mathsf T}&B\end{pmatrix}
+\succeq\tfrac18 I_4.
+\]
+In particular $U$ is invertible. The conditional covariance of the
+second complex coefficient given the first is the Schur complement
+$\Sigma=B-V^{\mathsf T}U^{-1}V$. For every $y\in\R^2$,
+\[
+y^{\mathsf T}\Sigma y
+=\min_{x\in\R^2}
+\begin{pmatrix}x\\y\end{pmatrix}^{\mathsf T}
+Q\begin{pmatrix}x\\y\end{pmatrix}
+\ge\tfrac18|y|^2.
+\]
+Thus $\Sigma\succeq I_2/8$, and its planar conditional Gaussian density
+is at most $(2\pi\sqrt{\det\Sigma})^{-1}\le4/\pi$,
+irrespective of its conditional mean.
+For a first-coefficient magnitude $r$, the annulus
+$\{z:\bigl||z|-r\bigr|\le d\}$ has area at most
+$4\pi(rd+d^2)$. Conditional integration, followed by
+$\E(|c_1|\mid\Theta)\le1$, gives $16(d+d^2)\le32d$.
+Adding the exceptional phase probability proves the first bound.
+\end{proof}
+
+\begin{proof}[Proof of the second small-ball bound]
+The planar density of a raw vertex is
+\[
+f(z)=b\,\frac{e^{-|z|^2/2}}{|z|},\qquad
+b=\frac{\sqrt{2/\pi}}{2\pi}.
+\]
+It belongs to $L^{3/2}(\R^2)$, with
+\[
+I:=\int_{\R^2}f^{3/2}
+=\pi b^{3/2}(4/3)^{1/4}\Gamma(1/4).
+\]
+Choose vertex indices $0$ and $j_* =\lfloor n/4\rfloor$.
+Their contribution to $(c_1,c_{n-1})\in\C^2$ is the invertible complex map
+\[
+\frac1{\sqrt n}
+\begin{pmatrix}1&e^{-it_{j_*}}\\1&e^{it_{j_*}}\end{pmatrix}.
+\]
+Since $t_{j_*}\in[\pi/4,\pi/2]$, the absolute real determinant
+is $(2\sin t_{j_*}/n)^2\ge n^{-2}$. The density $g$ of this
+four-dimensional contribution satisfies
+\[
+\|g\|_{3/2}\le n^{2/3}\|f\|_{3/2}^2=n^{2/3}I^{4/3}.
+\]
+Adding the independent remaining vertices convolves $g$ with a
+probability measure and cannot increase this norm: apply Jensen to the
+power $3/2$ and integrate.
+
+For $R\ge d$, the subset of $\C^2$ with both magnitudes at most $R$
+and their difference at most $d$ has volume at most $8\pi^2R^3d$.
+H\"older's inequality and~\eqref{eq:amplitude} imply
+\[
+\Prob(\Delta\le d)
+\le n^{2/3}I^{4/3}(8\pi^2R^3d)^{1/3}+8e^{-R^2/4}.
+\]
+Choose $R=\sqrt{8\log(e/d)}$. For $0<d\le1$,
+\[
+\sqrt{8\log(e/d)}\,d^{1/3}
+\le\sqrt{24}\,e^{-1/3}d^{1/6}.
+\]
+The preceding estimate is at most $K n^{2/3}d^{1/6}$, where
+\[
+K=I^{4/3}(8\pi^2)^{1/3}\sqrt{24}\,e^{-1/3}+8e^{-2}<16.
+\]
+For example, the elementary estimate
+$\Gamma(1/4)<4+e^{-1}$, obtained by splitting its defining integral
+at one, suffices to verify the last conservative inequality.
+This proves the second bound and also $\Prob(\Delta=0)=0$.
+\end{proof}
+
+\begin{proof}[Proof of the uniform logarithmic moment]
+For $s\ge0$,~\eqref{eq:small-ball} gives
+\[
+\Prob(\Delta<e^{-s})
+\le\min\{32e^{-s}+4e^{-a_0n},\ 16n^{2/3}e^{-s/6}\}.
+\]
+Split the tail integral at
+$L_n=6\log(16n^{2/3})+6a_0n$. Then
+\begin{align*}
+\E\lp(1/\Delta)
+&=\int_0^\infty\Prob(\Delta<e^{-s})\,ds\\
+&\le32+24e^{-a_0n}
+\left(\log16+\tfrac23\log n+a_0n\right)+6e^{-a_0n}\\
+&\le32+24\log16+
+\frac{24(2/3+a_0)}{a_0e}+6<180.
+\end{align*}
+The last estimate uses $\log n\le n$ and
+$\sup_{x\ge0}xe^{-a_0x}=1/(a_0e)$.
+The exponentially small exceptional phase probability cannot simply be
+integrated as a constant to infinity; the second small-ball bound is
+what closes this step.
+\end{proof}
+
+For completeness, the same good-covariance argument gives a bound for
+the total first-harmonic amplitude
+$S=(|c_1|^2+|c_{n-1}|^2)^{1/2}$:
+\[
+\Prob(S\le u)\le8u^4+4e^{-a_0n}.
+\]
+The conditional four-dimensional Gaussian density is at most
+$16/\pi^2$ and a four-ball of radius $u$ has volume $\pi^2u^4/2$.
+Thus, for any $v,u>0$, the thesis's ratio obeys
+\[
+\Prob\{C(\vec P)>v\}
+\le8u^4+4e^{-a_0n}+\frac{n-3}{v^2u^2},
+\]
+by~\eqref{eq:moment} and Markov's inequality. This explicitly retains
+the dimension dependence of the initial higher-harmonic energy. No
+uniform boundedness of $C(\vec P)$ is used below.
+
+\section{Spectral smoothing with separate harmonic rates}
+\begin{lemma}[A nonasymptotic mode-wise rate]
+\label{lem:spectrum}
+For $2\le k\le n-2$,
+\begin{equation}
+\left|\frac{\lambda_k}{\lambda_1}\right|
+\le\exp\!\left[-\frac{4\beta}{n^2}(\ell(k)^2-1)\right].
+\label{eq:rate}
+\end{equation}
+Consequently, if $s=4\beta m/n^2\ge1$, then
+\begin{equation}
+\E W_m\le9e^{-3s}.
+\label{eq:smoothing}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The eigenvalue magnitudes satisfy
+$|\lambda_k|^2=1-4\beta\sin^2(\pi\ell(k)/n)$.
+For a nonzero numerator, $\log(1-u)-\log(1-v)\le-(u-v)$ for
+$0\le v\le u<1$ gives
+\[
+\log\left|\frac{\lambda_k}{\lambda_1}\right|
+\le-2\beta\left[\sin^2\!\frac{\pi\ell(k)}n
+-\sin^2\!\frac\pi n\right].
+\]
+For $2\le\ell\le n/2$, concavity of sine and $\sin x\le x$ give
+\[
+\sin^2(\pi\ell/n)-\sin^2(\pi/n)
+\ge\frac{4\ell^2-\pi^2}{n^2}
+\ge\frac{2(\ell^2-1)}{n^2},
+\]
+since $\pi^2<10\le2\ell^2+2$. If the numerator vanishes,
+\eqref{eq:rate} holds directly.
+
+There are at most two frequencies with each value of $\ell$.
+Using $\E|c_k|\le1$ and $s\ge1$,
+\begin{align*}
+\E W_m
+&\le2\sum_{\ell=2}^\infty\ell^2e^{-s(\ell^2-1)}\\
+&\le e^{-3s}\left[8+2\sum_{\ell=3}^\infty
+\ell^2e^{-(\ell^2-4)}\right]<9e^{-3s}.
+\end{align*}
+For the last constant, the first tail term is $9e^{-5}$ and subsequent
+terms have ratio at most $(16/9)e^{-7}$, so their sum is less than
+$1/2$.
+\end{proof}
+
+\section{Sharpened convexification estimates}
+\label{sec:certified-time}
+Define the random certificate time by
+\[
+T_{\rm cert}=\min\{m\in\mathbb Z_{\ge0}:W_m<\Delta/4\},
+\]
+with the empty-set convention stated above.
+It is finite almost surely: $\Delta>0$ almost surely and all
+complementary spectral ratios are strictly below one.
+Proposition~\ref{prop:certificate} supplies its geometric meaning.
+
+\begin{proof}[Proof of the tail estimate in Theorem~\ref{thm:main}]
+For $0<d\le1$,
+\[
+\Prob(T_{\rm cert}>m)
+\le\Prob(\Delta\le d)+\Prob(W_m\ge d/4)
+\le\Prob(\Delta\le d)+\frac{4\E W_m}{d}.
+\]
+For $s\ge1$, take $d=e^{-3s/2}$. The first small-ball bound gives
+$68e^{-3s/2}+4e^{-a_0n}$. The second gives
+$16n^{2/3}e^{-s/4}+36e^{-3s/2}$. Taking the minimum with one proves
+\eqref{eq:tail}. No independence between $W_m$ and $\Delta$ is needed.
+\end{proof}
+
+\begin{proof}[Proof of the expected upper bound]
+Let
+\[
+m_0=\left\lceil\frac{n^2}{4\beta}\right\rceil,
+\qquad Z=W_{m_0}.
+\]
+By~\eqref{eq:smoothing}, $\E Z\le9e^{-3}$. By~\eqref{eq:rate},
+for every integer $r\ge0$,
+\[
+W_{m_0+r}\le e^{-12\beta r/n^2}Z.
+\]
+Therefore
+\[
+T_{\rm cert}\le m_0+1+
+\left\lceil\frac{n^2}{12\beta}\lp\left(\frac{4Z}{\Delta}\right)
+\right\rceil.
+\]
+Set $\lp0=0$ in this expression if $Z=0$; then the bound still holds.
+The extra step ensures the strict inequality in the certificate even
+when the real threshold is an integer. For $Z>0$,
+\[
+\lp(4Z/\Delta)\le\log4+\lp Z+\lp(1/\Delta),
+\qquad \E\lp Z\le\E Z\le9e^{-3}.
+\]
+The same upper estimate is valid when $Z=0$. Taking expectations and
+using~\eqref{eq:loggap} yields
+\begin{align*}
+\E T_{\rm cert}
+&\le\frac{n^2}{4\beta}+3+
+\frac{n^2}{12\beta}(\log4+9e^{-3}+180)\\
+&<16\frac{n^2}{\beta},
+\end{align*}
+because $n\ge4$ and $\beta\le1/4$.
+\end{proof}
+
+\subsection{A computable deterministic improvement}
+The certificate $W_m<\Delta/4$ can be checked directly from the initial
+coefficients and eigenvalues. A simpler, but less precise, sufficient
+waiting time is the displayed estimate involving $Z=W_{m_0}$. The
+smoothing period makes $Z$ have a bounded expectation independently of
+$n$, despite the growth of the initial unweighted ratio $C(\vec P)$.
+This is the mechanism that removes the logarithmic dimensional penalty
+from the expected upper order. It does not assert that this certificate
+is numerically smaller than every existing polygon-dependent bound.
+
+\section{Checks and implications for the thesis}
+The accompanying verification program generated polygons from the stated
+raw model with seed $20261101$. It used $n=4,5,8,16,32,64,100$ and
+$\alpha=0.15,0.35,0.50,0.80$. For forty polygons per parameter pair,
+it found the first integer satisfying the spectral certificate by binary
+search, reconstructed the original averaging trajectory after removal
+of its common shrinking scale, and checked the geometric predicates
+independently at that integer and two later integers. All 3,360 tested
+states passed. A further 280 perturbed first-harmonic polygons passed
+checks of the dimension-dependent Euclidean tolerance, including thin
+ellipses and both orientations. Other tests checked the spectral
+inequality and the conditional covariance calculation.
+
+At $\alpha=0.35$, the illustrative mean certificate times were:
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$n$ & Mean $T_{\rm cert}$ & $\beta\,\overline T_{\rm cert}/n^2$\\
+\midrule
+4 & 4.85 & 0.06896\\
+5 & 6.75 & 0.06142\\
+8 & 20.60 & 0.07323\\
+16 & 74.925 & 0.06658\\
+32 & 354.375 & 0.07873\\
+64 & 1269.85 & 0.07053\\
+100 & 3271.30 & 0.07442\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are small new verification samples of a sufficient certificate,
+not the thesis's original sample means and not empirical estimates of
+the exact first convexification time. They check implementation and
+illustrate the proof's mechanism; they are not the justification for
+the theorem. The preceding arguments supply that justification.
+
+The analysis changes the available theoretical conclusion for this
+specific ensemble: an expected quadratic upper bound can be obtained
+without the thesis's uniform full-neighborhood stability hypothesis.
+The older individual-polygon results remain distinct and useful.
+The full-neighborhood uniform corollary should not be used as a
+nonvacuous explanation for growing $n$ under its present definition;
+its hypothesis needs replacement or a different metric/perturbation class.
+
+This supplement does not establish a matching expected lower bound,
+a limiting prefactor, an asymptotic equivalence, or the accuracy of the
+thesis's finite-range fitted constants. It also does not bound the
+stopping times of a numerical implementation using fixed degeneracy
+thresholds or a fixed iteration cap: arbitrarily thin exact ellipses
+may trigger such tolerances. The theorem concerns the exact geometric
+SC and SRC definitions and the specified independent raw sampling law.
+No claim is made for other random ensembles without checking the
+small-ball and logarithmic-moment arguments.
+
+\begin{thebibliography}{9}
+\bibitem{tropp}
+J.~A. Tropp, \emph{User-Friendly Tail Bounds for Sums of Random Matrices},
+Foundations of Computational Mathematics \textbf{12} (2012), 389--434.
+The lower matrix Chernoff inequality is Corollary~5.2 in the preprint.
+\url{https://tropp.caltech.edu/papers/Tro11-User-Friendly-preprint.pdf}.
+\end{thebibliography}
+\end{document}

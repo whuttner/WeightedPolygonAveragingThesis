@@ -1,0 +1,63 @@
+\begin{figure}[htbp]
+\centering
+\definecolor{gapTeal}{HTML}{007F82}
+\definecolor{gapBlue}{HTML}{0000B3}
+\definecolor{gapRed}{HTML}{B33632}
+\definecolor{gapInk}{HTML}{15334A}
+\pgfplotsset{gap leading/.style={
+ width=0.94\linewidth,height=5cm,xmin=8,xmax=200,xtick={8,50,100,150,200},
+ xlabel={$n$},label style={font=\small},tick label style={font=\small},
+ grid=major,grid style={gray!15},axis line style={gray!65},tick style={gray!65},
+}}
+
+\begin{subfigure}{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[gap leading,ylabel={$n^2\gamma_n(\alpha)$},ymin=6.5,ymax=18]
+\addplot[gapTeal,thick] table[x=n,y=s015] {figures/spectral-gap-leading-order.dat};
+\addplot[gapTeal,dashed] coordinates {(8,7.55024736683336) (200,7.55024736683336)};
+\addplot[gapBlue,thick] table[x=n,y=s025] {figures/spectral-gap-leading-order.dat};
+\addplot[gapBlue,dashed] coordinates {(8,11.1033049512255) (200,11.1033049512255)};
+\addplot[gapRed,thick] table[x=n,y=s035] {figures/spectral-gap-leading-order.dat};
+\addplot[gapRed,dashed] coordinates {(8,13.472010007487) (200,13.472010007487)};
+\addplot[gapInk,thick] table[x=n,y=s050] {figures/spectral-gap-leading-order.dat};
+\addplot[gapInk,dashed] coordinates {(8,14.804406601634) (200,14.804406601634)};
+\end{axis}
+\end{tikzpicture}
+\caption{Distinct limiting values.}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[gap leading,ylabel={$n^2\gamma_n(\alpha)/C_2(\alpha)$},ymin=0.90,ymax=1.175,ytick={0.9,1,1.1}]
+\addplot[gapTeal,thick] table[x=n,y=q015] {figures/spectral-gap-leading-order.dat};
+\addplot[gapBlue,thick] table[x=n,y=q025] {figures/spectral-gap-leading-order.dat};
+\addplot[gapRed,thick] table[x=n,y=q035] {figures/spectral-gap-leading-order.dat};
+\addplot[gapInk,thick] table[x=n,y=q050] {figures/spectral-gap-leading-order.dat};
+\addplot[gray!75!black,dashed] coordinates {(8,1) (200,1)};
+\end{axis}
+\end{tikzpicture}
+\caption{Normalization to a common limit.}
+\end{subfigure}
+\par\smallskip {\small
+\tikz[baseline=-0.5ex]{\draw[gapTeal,thick] (0,0)--(0.5,0);}\enspace $\alpha=0.15$\qquad
+\tikz[baseline=-0.5ex]{\draw[gapBlue,thick] (0,0)--(0.5,0);}\enspace $\alpha=0.25$\qquad
+\tikz[baseline=-0.5ex]{\draw[gapRed,thick] (0,0)--(0.5,0);}\enspace $\alpha=0.35$\qquad
+\tikz[baseline=-0.5ex]{\draw[gapInk,thick] (0,0)--(0.5,0);}\enspace $\alpha=0.50$
+\par}\medskip
+{\small Leading-coefficient check over $n=80,\ldots,400$\par\smallskip
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{ccccc}
+\toprule
+$\alpha$ & Fitted $C_2$ & Theoretical $C_2$ & Relative error & $\max |E_n|$\\
+\midrule
+0.15 & 7.547449 & 7.550247 & $3.71\times10^{-4}$ & 29.2801\\
+0.25 & 11.105484 & 11.103305 & $1.96\times10^{-4}$ & 22.8277\\
+0.35 & 13.479751 & 13.472010 & $5.75\times10^{-4}$ & 80.9599\\
+0.50 & 14.816066 & 14.804407 & $7.88\times10^{-4}$ & 121.9721\\
+\bottomrule
+\end{tabular}\par}
+\caption[Scaled and normalized polygon spectral gap]{Leading-order spectral-gap scaling for $\alpha=0.15,\;0.25,\;0.35,\;0.50$, evaluated at integer $n=8,\ldots,200$. Panel~(a) shows $n^2\gamma_n(\alpha)$ approaching the distinct constants $C_2(\alpha)=6\pi^2\alpha(1-\alpha)$. Panel~(b) shows the normalized ratios approaching $1$. Solid curves are numerical evaluations and dashed lines indicate the predicted limits. The table retains the fitted and theoretical leading coefficients, relative errors, and maximum absolute scaled residuals over $n=80,\ldots,400$.}
+\label{fig:spectral-gap-n2-scaling}
+\end{figure}

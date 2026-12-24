@@ -1,0 +1,339 @@
+\chapter{Conclusions}
+\label{ch:conclusions}
+
+\section*{Nontechnical Overview}
+\addcontentsline{toc}{section}{Nontechnical Overview}
+
+A repeated, simple instruction can bring order to a complicated drawing: move every corner part of the way toward the next corner, and keep repeating. The thesis addresses three questions: what survives, when the outline loses its dents and crossings, and what shape can still be seen as the drawing shrinks. This chapter brings those answers together.
+
+The main idea is that a drawing contains simpler patterns that disappear at different speeds. When the lasting patterns are present and do not flatten the shape into a line, they explain why a clean outline can eventually emerge. Enlarging and adjusting the drawing reveals corners lying on an ellipse or, in a special case, a circle. Without those adjustments, the original drawing approaches a point. The proofs give waiting-time estimates under stated conditions. For the specified random drawing model, they also bound the exact average waiting time by a constant times the square of the number of corners, divided by the movement share times its complement. The computer experiments suggest a more precise pattern in the cases tested.
+
+The chapter also separates what has been established from what remains to be learned. A single waiting-time estimate that holds uniformly for every starting drawing does not follow from the results, and the experiments do not settle what happens for every way of choosing drawings at random.
+
+Even for the chosen random model, it remains open whether the average wait must grow as fast as the square of the number of corners when the movement share is fixed, and whether a precise constant multiplying that growth emerges for each geometric test. Extending the probability estimates to other sampling models and relating exact waiting times to numerical tolerance tests are further questions.
+
+Beyond these questions, future work could study points moving in three-dimensional space, or let each point respond to neighbors connected in a different arrangement. Another proposed direction averages entire convex regions by forming weighted sums of points from two regions. This would require a different geometric framework from moving labeled corners. These are questions for further study, rather than additional conclusions of this thesis.
+
+\section*{Main Conclusions}
+\phantomsection
+\addcontentsline{toc}{section}{Main Conclusions}
+
+
+This thesis studied the spectral geometry of weighted cycle-averaging
+dynamics, with repeated averaging of planar polygons as its central problem.
+The circulant operator $A_{\alpha}^{(n)}$ separates the motion into Fourier
+modes.  After the centroid is removed, the first-harmonic pair decays more
+slowly than every other nonconstant mode.  The unnormalized centered
+iterates nevertheless decay toward zero, so the original polygon converges
+to its centroid. Relative to their shrinking size, the iterates approach
+a moving first-harmonic family. Whenever the first harmonic is nondegenerate,
+Chapter~3 obtains a stationary polygonal limit by applying the
+explicit time-dependent real-linear normalization of
+Lemma~\ref{lem:original-trajectory-normalization}. Its alignment
+parameters are fixed by the initial polygon; its compensating scale
+and conjugated rotation change with time. The main results quantify
+the spectral separation, interpret the resulting geometry, and connect
+the spectral scale to the time needed for polygons to become strictly convex.
+
+These conclusions place the thesis in direct continuity with the classical
+midpoint-polygon results of Cadwell and of Berlekamp, Gilbert, and Sinden.
+Cadwell showed that repeated cyclic linear transformations select affine
+images of regular polygons, while Berlekamp, Gilbert, and Sinden analyzed the
+midpoint problem through cyclic components and related the surviving
+components to elliptical limiting geometry and generic finite-time
+convexification \cite{cadwell1953,berlekamp1965}.  The present work extends
+that picture from the midpoint transformation to the full one-sided weighted
+family $0<\alpha<1$.  Its Fourier decomposition identifies the dominant
+first-harmonic pair and the spectral gap for every admissible weight, and its
+normalized dynamics prove the corresponding limiting statement for centered
+polygons while distinguishing circular, noncircular elliptic, and rank-one
+degenerate cases.  The thesis also supplies natural quantitative extensions
+of the midpoint convexification picture: deterministic bounds for strict and
+strict radial convexification, an ensemble-specific quadratic expected
+upper bound for exact geometric criteria, asymptotic quadratic spectral
+scaling, and numerical evidence for the associated dependence on
+$\alpha(1-\alpha)$.  The classical midpoint results thus become the
+case $\alpha=1/2$ of a one-parameter theory.
+
+The principal contributions are the six main results stated in the
+Introduction, here with the context the intervening chapters supply.
+
+\begin{enumerate}
+    \item \emph{Spectrum and time scale (Chapters~1 and~2).} The averaging
+    operator $A_{\alpha}^{(n)}$ is diagonal in the discrete Fourier basis
+    (Theorem~\ref{thm:circulant-diagonalization}), and among the nonconstant
+    modes the first-harmonic pair decays most slowly
+    (Lemma~\ref{lem:spectral-ordering}). The logarithmic spectral gap
+    satisfies
+    \[
+    \gamma_n(\alpha)
+    =
+    \frac{6\pi^2 t}{n^2}
+    +
+    \frac{10\pi^4 t(6t-1)}{n^4}
+    +
+    \mathcal{O}(n^{-6}),
+    \qquad
+    t=\alpha(1-\alpha),
+    \]
+    and $\gamma_n(\alpha)\ge16\alpha(1-\alpha)/n^2$ for every $n\ge4$
+    (Lemmas~\ref{lem:gap-asymptotics} and~\ref{lem:gap-lower-bound}). The
+    time scale of the whole thesis is therefore $n^2/[\alpha(1-\alpha)]$,
+    and it is symmetric under $\alpha\leftrightarrow1-\alpha$
+    (Corollary~\ref{cor:alpha-reflection-spectral-gap}).
+
+    \item \emph{Limiting shapes (Chapter~3).} After shrinkage is removed,
+    the iterates follow a moving sampling of a fixed first-harmonic curve:
+    an ellipse, a circle, or, in the degenerate case $|c_1|=|c_{n-1}|>0$,
+    a line segment, or, if both coefficients vanish, a single point
+    (Lemma~\ref{lem:first-harmonic-classification}).
+    Whenever $|c_1|\ne|c_{n-1}|$, a real-linear frame fixed by the initial
+    polygon turns this into convergence to a single polygon, with error at
+    most $(a/b)\,e^{-m\gamma_n(\alpha)}$ times the initial complementary
+    norm, where $a/b$ is the axis ratio of the limiting ellipse
+    (Theorem~\ref{thm:rescaled-convergence}).
+
+    \item \emph{Eventual convexity (Chapters~2 and~3).} Strict convexity
+    and strict radial convexity persist once reached
+    (Theorem~\ref{thm:convexity-preservation} and
+    Proposition~\ref{prop:radial-preservation}). Both hold eventually
+    whenever
+    \[
+    \Delta=\bigl||c_1|-|c_{n-1}|\bigr|>0
+    \]
+    (Corollary~\ref{cor:coefficient-eventual-convexification}), which is
+    exactly the condition for every limiting first-harmonic polygon to
+    have them. The waiting time is bounded explicitly in terms of the
+    Fourier coefficients (Proposition~\ref{prop:spectral-upper-bound} and
+    Remark~\ref{pc:rem:explicit-time}), and is of order
+    $n^2/[\alpha(1-\alpha)]$ for families on which
+    $\log^+\bigl(C(\vec p\,)/\varepsilon_{\mathcal P}\bigr)$ is uniformly
+    bounded (Corollary~\ref{cor:uniform-quadratic-upper-bound}).
+    Corollary~\ref{cor:aligned-convexity} gives a second proof through the
+    aligned frame of Chapter~3.
+
+    \item \emph{A computable certificate (Section~\ref{pc:sec:geometry}).}
+    The mode-weighted test $W_m<\Delta/4$ certifies both properties from
+    step $m$ onward (Proposition~\ref{pc:prop:certificate}). No purely
+    Euclidean tolerance can do this uniformly in $n$: for unit-norm
+    polygons, some perturbation of size at most $\sqrt{2/n}$ destroys
+    strict convexity (the universal obstruction in
+    Section~\ref{pc:par:obstruction}), while
+    Proposition~\ref{pc:prop:euclidean-tolerance} guarantees an explicit
+    tolerance of order $n^{-5/2}$.
+
+    \item \emph{Random polygons (Chapter~4).} For independent half-normal
+    vertex radii and uniform directions,
+    \[
+    \mathbb E\bigl[M_{\mathcal P}(\vec P_n;\alpha)\bigr]
+    \le16\,\frac{n^2}{\alpha(1-\alpha)},
+    \qquad n\ge4,\quad 0<\alpha<1,
+    \]
+    for both properties (Theorem~\ref{pc:thm:main}), with no uniform
+    geometric hypothesis. The constant is about $370$ to $520$ times the
+    observed one (Remark~\ref{pc:rem:constant}).
+
+    \item \emph{Numerical scaling (Chapter~4).} The Monte Carlo sample
+    means are consistent with $n^2$ growth through $n=95$. Over
+    $16\le n\le24$ they are fitted to within $1.4\%$ by
+    $a_{\mathcal P}(\alpha)n^2$, and
+    $a_{\mathcal P}(\alpha)\approx\kappa_{\mathcal P}/[6\pi^2\alpha(1-\alpha)]$
+    to within about $1\%$, with
+    $\kappa_{\mathrm{src}}\approx1.85$ and
+    $\kappa_{\mathrm{sc}}\approx2.49$. The prefactors drift by about
+    $2.7\%$ across $\alpha$, and the two waiting times differ by a nearly
+    constant factor of $1.345$. These are descriptive findings for one
+    ensemble and one numerical stopping rule.
+\end{enumerate}
+
+Taken together, these results separate spectral selection from geometric
+interpretation.  Spectral theory identifies the first-harmonic subspace and
+the rate at which complementary modes disappear; geometry identifies its
+members as real-linear images of the regular $n$-gon.
+
+\section{Scope and Limitations}
+
+\paragraph{The operator.}
+The deterministic results concern the one-sided cyclic operator
+$A_{\alpha}^{(n)}$ with $0<\alpha<1$. Its circulant structure supplies
+explicit Fourier eigenvalues, and the cyclic order of the vertices in the
+plane makes it possible to prove preservation and eventual attainment of
+strict convexity by signed-turning and perturbation arguments. Other
+averaging rules, including symmetric averaging on graphs, are discussed
+only as future directions in Section~\ref{subsec:graph-based-future}.
+
+\paragraph{The degenerate case.}
+The convergence and convexity results assume $\Delta>0$. When
+$|c_1|=|c_{n-1}|>0$, the first-harmonic curve is a line segment, or
+when the first harmonic vanishes, it is a single point; in either case
+the thesis proves neither a stationary limit nor eventual convexity.
+
+\paragraph{One random model.}
+Theorem~\ref{pc:thm:main} and the Monte Carlo results concern one
+sampling law: independent half-normal vertex radii and uniform
+directions. The theorem bounds exact waiting times from above; it gives
+no lower bound, asymptotic equivalent, or limiting prefactor.
+
+\paragraph{Descriptive numerics.}
+The fitted prefactors $\kappa_{\mathcal P}$ describe the sampled ensemble,
+the fitting range $16\le n\le24$, and stopping rules with fixed numerical
+tolerances. The simulations do not show that
+\[
+\mathbb E\!\left[M_{\mathcal P}(\vec P_n;\alpha)\right]
+\sim
+\frac{\kappa_{\mathcal P}n^2}{6\pi^2\alpha(1-\alpha)}
+\qquad(n\to\infty),
+\]
+nor that the prefactors have $\alpha$-independent limits. The design and
+statistical caveats are collected in
+Section~\ref{subsec:interpretation-limitations}.
+
+\section{Future Directions}
+
+Several directions arise naturally from the broader spectral-geometric
+viewpoint. Unless stated otherwise, the limiting-shape questions below
+concern centered configurations after an appropriate normalization; the
+unnormalized polygon dynamics still converge to the centroid.
+
+\subsection{Open Questions from This Thesis}
+
+\paragraph{Lower bounds.}
+The most important open question is whether the quadratic scale is sharp:
+whether suitable families of initial polygons, or the random ensemble of
+Chapter~4, satisfy a matching lower bound of order
+\[
+\Omega\!\left(\frac{n^2}{\alpha(1-\alpha)}\right).
+\]
+Such a result would show that the spectral-gap scale governs not only the
+proved upper-bound mechanism but also the actual order of convexification.
+
+\paragraph{The constant in the expected bound.}
+The constant $16$ in Theorem~\ref{pc:thm:main} is about $370$ to $520$
+times the observed one, and about $15$ of it comes from the uniform bound
+$\mathbb E\log^+(1/\Delta)<180$ on the logarithmic moment of
+$1/\Delta$, where $\Delta$ is the first-harmonic gap
+(Remark~\ref{pc:rem:constant}). A sharper estimate of that moment would
+lower the constant directly; asymptotic equivalents and limiting
+prefactors remain further open problems.
+
+\paragraph{The ratio of the two waiting times.}
+Over the fitted range, the strict-convexity and strict-radial-convexity
+times differ by a factor of about $1.345$ at every sampled $\alpha$. A
+proof, or even a heuristic, explaining why this ratio is nearly
+independent of $\alpha$ would connect the two geometric criteria more
+closely than Lemma~\ref{lem:sc-implies-src} alone.
+
+\paragraph{Other sampling laws and numerical stopping rules.}
+Extending Theorem~\ref{pc:thm:main} to other sampling laws requires new
+small-ball and logarithmic-moment estimates. A separate problem is to
+relate exact waiting times to numerical stopping rules with fixed
+degeneracy tolerances and iteration caps.
+
+\subsection{Graph-Based Extensions}
+\label{subsec:graph-based-future}
+
+The present thesis studies one especially transparent network: a cycle whose
+vertices are arranged in a fixed cyclic order.  A natural future direction is
+to replace that cycle by a more general network.  Imagine placing a point at
+each site of a network and repeatedly replacing each point by a weighted
+average of nearby points.  Such an averaging process gradually erases some
+features of the original configuration while preserving others for longer.
+The slowly disappearing patterns are the network analogue of the Fourier modes
+used in this thesis; the corresponding eigenvalue and eigenspace viewpoint is
+the standard spectral-graph framework of Chung~\cite{chung1997spectralgraph}.
+
+For a cycle, the most persistent nonconstant pattern is the familiar
+sine--cosine wave.  When interpreted as planar vertex positions, that pattern
+produces a regular polygon and its real-linear images, including ellipses.  On
+a different network, the slowest patterns might instead describe a shape in a
+higher-dimensional space.  If the network were associated with the edges of a
+polytope, one could ask whether its dominant patterns recover an affine copy
+of that polytope or of some other canonical shape.
+
+This is a research program, not a theorem claimed by the present thesis.  A
+network's slowest patterns need not describe the original geometric object,
+and even when the long-term normalized configuration has a recognizable
+shape, intermediate configurations may lose convexity, vertex extremality,
+or the original incidence relations.  The distinction matters: asymptotic
+selection of a geometric pattern is weaker than preservation of a polytope at
+every finite step.
+
+Several questions would be especially natural to pursue.  Which highly
+symmetric networks have dominant patterns with a clear geometric
+interpretation?  How do symmetric edge weights alter the selected shape?  How
+should the theory be formulated for nonregular networks, where the natural
+notion of a center may be weighted rather than an ordinary arithmetic
+centroid?  Finally, under what hypotheses can one prove finite-time
+preservation of convexity or of a shape's combinatorial structure?  The planar
+cycle is unusually tractable because cyclic order and signed-area determinants
+make these questions concrete; higher-dimensional settings would require new
+geometric stability methods.
+
+\subsection{Higher-Dimensional Cyclic Dynamics}
+
+There is also a distinct higher-dimensional continuation of the original
+one-sided cyclic polygon dynamics.  If
+\[
+\vec p=(p_0,\ldots,p_{n-1})^{\mathsf T},
+\qquad p_j\in\mathbb R^d,
+\]
+and
+\[
+p_j^{(m+1)}=(1-\alpha)p_j^{(m)}+\alpha p_{j+1}^{(m)},
+\]
+then the same circulant matrix acts independently on each coordinate.  Any
+real first-harmonic configuration has the form
+\[
+q_j
+=
+a\cos\!\left(\frac{2\pi j}{n}\right)
++b\sin\!\left(\frac{2\pi j}{n}\right),
+\qquad a,b\in\mathbb R^d,
+\]
+so its image lies in a subspace of dimension at most two.  This suggests a
+quantitative planarization theory for cyclic polygons in $\mathbb R^d$,
+including rates for the decay of nonplanarity, projected convexification, and
+in three dimensions possible interactions with knot type.  This problem is
+distinct from the graph-based extension described above: the former keeps the
+cycle graph and enlarges the ambient space, while the latter changes the
+underlying network so that its dominant patterns might have higher-dimensional
+geometric meaning.
+
+\subsection{Minkowski Averaging and Convex Bodies}
+\label{subsec:minkowski-future}
+
+A more advanced, continuous analogue of the spectral-selection picture is
+suggested by Minkowski addition.  For a compact convex body
+$K\subset\mathbb R^d$, the support function
+\[
+h_K(u)=\sup_{x\in K}\langle x,u\rangle,
+\qquad u\in S^{d-1},
+\]
+turns a Minkowski combination into a linear combination
+\cite{schneider2014convexbodies}:
+\begin{equation}
+\label{eq:minkowski-support-linearity}
+h_{(1-\alpha)K+\alpha L}
+=(1-\alpha)h_K+\alpha h_L.
+\end{equation}
+For example, let $R\in O(d)$ and consider the Minkowski iteration
+\begin{equation}
+\label{eq:minkowski-rotation-iteration}
+K_{m+1}=(1-\alpha)K_m+\alpha R K_m.
+\end{equation}
+Because $h_{RK}(u)=h_K(R^{-1}u)$, this becomes a linear iteration on support
+functions.  In the plane, Fourier modes of the support function would be the
+natural spectral coordinates; in higher dimensions, spherical harmonics may
+play an analogous role~\cite{muller1966sphericalharmonics}.  This suggests asking whether a distinguished
+nonconstant spectral sector can select a meaningful normalized limiting body.
+
+This analogy is only a prospective research direction.  A single Minkowski
+average is simply another convex body, and no canonical limiting shape follows
+without specifying additional dynamics, such as repeated averaging with a
+fixed transformation, averaging over a group action, or a sequence of varying
+summands.  Moreover, the polygon operator in Chapters~1--3 averages labeled
+vertices, not the underlying convex regions.  Support functions form an
+infinite-dimensional function space with the additional nonlinear requirement
+that they represent convex bodies.  Thus the relevant questions are whether
+the induced operator has a useful dominant spectral sector, whether normalized
+iterates converge, and which geometric classes can occur when they do.

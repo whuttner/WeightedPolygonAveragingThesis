@@ -1,0 +1,945 @@
+\chapter{Probabilistic Bounds and Numerical Convexification Scaling}
+\label{ch:numerical-investigation}
+\chaptermark{Probabilistic Bounds and Numerical Scaling}
+
+\section*{Nontechnical Overview}
+\addcontentsline{toc}{section}{Nontechnical Overview}
+
+The earlier chapters explain what repeated corner movement must do under stated conditions. For the particular random drawing model used here, this chapter proves an upper estimate for the average waiting time: at most a fixed constant times the square of the number of corners, divided by the movement share times its complement. The chapter then compares the theory with calculations and computer-generated drawings. The proof and the experiments answer different questions: an upper estimate bounds how long the exact average can be, while the fitted curves suggest a more precise pattern.
+
+The proof tracks how fast each of the faster-fading patterns disappears. After a sufficient period of smoothing, their combined disturbance has an average size that does not grow with the number of corners. The proof also shows that nearly flat lasting ellipses, which make the geometric guarantee harder to obtain, are rare enough that they do not spoil the average.
+
+The first set of calculations checks how quickly the slowest unwanted pattern fades, compared with the formula from Chapter~2. The second starts with many randomly chosen drawings, repeatedly moves their corners, and records when their outlines lose dents and crossings and when their corners follow their order around the center. The experiments vary both the number of corners and the share of the distance moved at each step.
+
+Across the cases tested, the average waiting times grow roughly fourfold when the number of corners doubles while the movement share stays fixed. They also show the expected dependence on that share: movement very close to either staying still or going all the way to the next corner takes longer to reveal the lasting shape. These observations agree well with the explanation developed earlier. They describe the drawings and sizes actually tested; they do not prove that every way of choosing random drawings, or every larger drawing, will follow exactly the same pattern. The measured averages are several hundred times smaller than the proved estimate, which is deliberately cautious.
+
+The theorem concerns exact geometric conditions. The computer tests decide the properties using small numerical tolerances (no run reached the step limit). How closely these recorded times match the exact waiting times has not been established.
+
+\section*{Chapter Roadmap}
+
+Chapters~2 and~3 describe a single polygon. This chapter asks how long a
+typical polygon takes, for one specific random model: independent
+vertices with half-normal radii and uniform angles (rescaled and
+centered, which does not change the waiting times). It answers the
+question twice, once by proof and once by experiment, and the two
+answers play different roles.
+
+The proof, Theorem~\ref{pc:thm:main}, shows that the expected waiting
+time for both strict properties is at most $16\,n^2/[\alpha(1-\alpha)]$.
+It combines the certificate of Section~\ref{pc:sec:geometry} with two
+probability estimates proved in Appendix~\ref{pc:app:probability}. The
+experiments measure the waiting times directly and find the same scale
+with much smaller constants: the sample means are close to
+$1.85/\gamma_n(\alpha)$ for strict radial convexity and
+$2.49/\gamma_n(\alpha)$ for strict convexity, where
+$\gamma_n(\alpha)\approx6\pi^2\alpha(1-\alpha)/n^2$ is the spectral gap
+of Chapter~2. These are about $370$ to $520$ times below the proved
+bound (Remark~\ref{pc:rem:constant}).
+\begin{itemize}
+\item Section~\ref{pc:sec:probabilistic} proves the expected bound.
+\item Section~\ref{sec:numerical-gap} checks the expansion of the
+spectral gap $\gamma_n(\alpha)$ from Chapter~2 numerically, including
+its $n^{-4}$ term.
+\item Section~\ref{sec:monte-carlo-scaling} describes the Monte Carlo
+experiments and fits the sample means: first in $n$, over
+$16\le n\le24$ (a range chosen from high-replication runs for
+$4\le n\le24$) with a check through $n=95$, then in $\alpha$.
+\item Section~\ref{sec:numerical-summary} summarizes what is proved and
+what is measured, and states the open question of a matching lower
+bound.
+\end{itemize}
+The experiments record the first step at which each property holds,
+the quantity $M_{\mathcal P}$ that the theorem bounds. However, they
+decide the properties with fixed numerical tolerances, so the recorded
+times can differ slightly from the exact ones.
+
+\input{probabilistic-convexification/expected-bound}
+
+\section{Numerical Evaluation of Spectral-Gap Asymptotics}
+\label{sec:numerical-gap}
+
+Lemma~\ref{lem:gap-asymptotics} established that
+\[
+\gamma_n(\alpha)
+\sim
+\frac{6\pi^2\alpha(1-\alpha)}{n^2}.
+\]
+
+To illustrate this leading-order behavior numerically, we compute
+$n^2\gamma_n(\alpha)$ for $8\le n\le400$
+(Figure~\ref{fig:spectral-gap-n2-scaling} plots $8\le n\le200$; its
+table checks $80\le n\le400$). Here
+$\gamma_n(\alpha)$ is evaluated exactly from \eqref{eq:mu-squared} as
+\[
+\gamma_n(\alpha)
+=\frac12\log\frac{1-4\beta\sin^2(\pi/n)}{1-4\beta\sin^2(2\pi/n)},
+\qquad \beta=\alpha(1-\alpha),
+\]
+and we write $C_2(\alpha)=6\pi^2\alpha(1-\alpha)$ for the predicted limit.
+As shown in Figure~\ref{fig:spectral-gap-n2-scaling},
+for the representative values
+\[
+\alpha\in\{0.15,0.25,0.35,0.50\},
+\]
+the quantity stabilizes near $C_2(\alpha)$, in agreement with the
+predicted $n^{-2}$ decay. Dividing by $C_2(\alpha)$ places all four
+curves on a common scale: the ratios in
+Figure~\ref{fig:spectral-gap-n2-scaling}(b) approach $1$, and at
+$n=400$ each is within $6\times10^{-5}$ of $1$.
+
+\input{figures/spectral-gap-leading-order}
+
+We further evaluate the scaled residual
+\[
+E_n(\alpha)
+=
+n^4\!\left(
+\gamma_n(\alpha)
+-
+\frac{6 \pi^2 \alpha(1-\alpha)}{n^2}
+\right).
+\]
+
+By the refined expansion of Lemma~\ref{lem:gap-asymptotics},
+\[
+E_n(\alpha)
+\longrightarrow
+10\pi^4\alpha(1-\alpha)
+\bigl(6\alpha(1-\alpha)-1\bigr),
+\]
+and Figure~\ref{fig:spectral-gap-scaled-residuals} shows the residuals
+approaching this limit. 
+
+\input{figures/spectral-gap-scaled-residuals}
+
+For $\alpha=0.15$, the limiting coefficient is negative:
+\[
+10\pi^4\alpha(1-\alpha)
+\bigl(6\alpha(1-\alpha)-1\bigr)
+\approx -29.1862.
+\]
+For $\alpha=0.25$, $0.35$, and $0.50$, the corresponding limits are
+approximately $22.8303$, $80.8861$, and $121.7614$, respectively.
+The coefficient changes sign where $6\beta-1=0$, that is, at
+$\beta=1/6$, or $\alpha=(3-\sqrt3)/6\approx0.211$; it is negative for
+$\alpha$ below this value. This sign change explains why, for all $n$
+shown, the leading-order approximation slightly overestimates
+$\gamma_n(\alpha)$ at $\alpha=0.15$ but underestimates it for the other
+three representative values.
+
+These computations reproduce both the leading coefficient and the
+explicit $n^{-4}$ correction. At $n=200$, each $E_n(\alpha)$ is within
+$0.034$ of its limit, and this difference shrinks by a factor of about
+$4$ when $n$ doubles, as the $\mathcal{O}(n^{-6})$ remainder of
+Lemma~\ref{lem:gap-asymptotics} predicts. Thus the leading asymptotic
+approximation gives an accurate description of the spectral gap over
+the range computed here; even at $n=20$, it is within
+about $2.1\%$ of $\gamma_n(\alpha)$ for the four values of
+$\alpha$ shown. The following section investigates whether the
+empirical convexification-time sample means display analogous dependence
+on $n$ and $\alpha$.
+
+\section{Monte Carlo Investigation of Convexification Scaling}
+\label{sec:monte-carlo-scaling}
+
+The purpose of this section is to investigate whether the empirical
+convexification-time sample means exhibit the spectral time scale
+suggested by Chapter~2. For its sampling law,
+Theorem~\ref{pc:thm:main} proves an upper bound of order
+\[
+\frac{n^2}{\alpha(1-\alpha)}
+\]
+for the exact ensemble expectations, without assuming uniform Euclidean
+stability radii. The Monte Carlo simulations below examine whether empirical sample means
+for the sampled random-polygon ensemble display approximately quadratic
+dependence on $n$ and inverse dependence on $\alpha(1-\alpha)$.
+Throughout this section, unless an ensemble expectation is explicitly
+mentioned, the term ``mean'' refers to the Monte Carlo sample mean for
+the specified finite ensemble; the regressions are descriptive and do
+not establish ensemble expectation asymptotics.
+
+\subsection{Sampling Ensemble and Stopping Rule}
+\label{subsec:sampling-stopping}
+
+Each simulated polygon is a realization of the random polygon of
+Section~\ref{pc:sec:probabilistic}. The generator draws independent raw
+radii $\widetilde r_0,\ldots,\widetilde r_{n-1}$ from
+$\operatorname{HalfNormal}(1)$ and independent arguments
+$\theta_0,\ldots,\theta_{n-1}$ from $\operatorname{Uniform}[0,2\pi)$.
+It then rescales the radii to unit root-mean-square value,
+$r_j=\widetilde r_j/\widehat\sigma$ with
+$\widehat\sigma=(n^{-1}\sum_j\widetilde r_j^{\,2})^{1/2}$, and centers the
+polygon $z_j=r_je^{i\theta_j}$ at its vertex centroid. The rescaled radii
+are therefore not independent, since they share the factor
+$\widehat\sigma$. Neither step changes the stopping times: rescaling is
+multiplication by a positive scalar, centering is a translation, both
+geometric properties are invariant under these operations, and the
+averaging map commutes with them.
+
+Simulations were run for
+\[
+\alpha\in\{0.15,0.20,0.25,0.30,0.35,0.40,0.45,0.50\}
+\]
+in the two datasets of Table~\ref{tab:monte-carlo-datasets}.
+
+\begin{table}[htbp]
+\centering
+\caption{The two Monte Carlo datasets. Both use the eight values of
+$\alpha$ listed in the text; the broad-range sizes are
+$n\in\{16,20,25,31,39,49,61,76,95\}$. ``Reps.'' is the number of replications for each
+$(n,\alpha)$ pair, and the last column gives the largest observed strict-radial-convexification and strict-convexification
+times.}
+\label{tab:monte-carlo-datasets}
+\begin{tabular}{lcccc}
+\toprule
+Dataset & $n$ & Reps. & Use & Max.\ SRC/SC \\
+\midrule
+High-replication & $4$--$24$ & $4096$ & cutoff; fits on $16\le n\le24$ & $800/835$ \\
+Broad-range & $16$--$95$ (nine) & $256$ & check through $n=95$ & $9726/10524$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Common random numbers.}
+Both datasets use master seed $2026$ and generate the polygon for size
+$n$ and replication index $r$ from the seed key $(2026,n,r)$. The value
+of $\alpha$ is not part of the key, so for fixed $n$ and $r$ the same
+initial polygon is used at every $\alpha$. This pairs the simulations
+across $\alpha$: results at different values of $\alpha$ are not based
+on independent samples, and any formal comparison across $\alpha$ would
+have to model the resulting covariance. Different values of $n$ and
+different replication indices use distinct keys. Because the two
+datasets share the seed construction, the broad-range samples at $n=16$
+and $n=20$ coincide with the first $256$ high-replication samples; at
+$n\ge25$ they do not overlap.
+
+\paragraph{Stopping rule.}
+For each polygon, the averaging iteration $p_j\mapsto(1-\alpha)p_j+\alpha p_{j+1}$
+was run until the iterate first satisfied each criterion, or until a
+cap of $10^5$ iterations; the strict-radial-convexification and
+strict-convexification times were recorded separately. The criteria are
+numerical, orientation-neutral versions of
+Definitions~\ref{def:strict-convexity}
+and~\ref{def:radial-and-strict-radial-convexity}, evaluated at machine
+precision with a scale-relative degeneracy tolerance
+$\varepsilon_{\mathrm{rel}}=10^{-12}$, an angular tolerance
+$\varepsilon_{\mathrm{ang}}=10^{-12}$, and a winding tolerance
+$\varepsilon_{\mathrm{wind}}=10^{-10}$. Both require total turning of
+exactly one revolution, so star polygons that wind more than once are
+rejected, as in the definitions. These tolerances are part of the
+operational definition of the recorded times: a trajectory near a
+threshold can change its recorded time if a tolerance changes, and no
+tolerance sweep was performed. Appendix~\ref{subsec:appendix-numerical-predicates}
+gives the predicates in full, together with the software settings, and
+Appendix~\ref{sec:appendix-computational-provenance} maps every
+numerical result to its notebook and data files.
+
+No trajectory reached the iteration cap, as the maxima in
+Table~\ref{tab:monte-carlo-datasets} show, so no observation was
+discarded or censored. For a property
+$\mathcal P\in\{\mathrm{src},\mathrm{sc}\}$ and replication count $k$,
+the reported mean is the ordinary sample mean
+\[
+\overline{M}_{\mathcal P}(n,\alpha)
+=
+\frac{1}{k}
+\sum_{r=1}^{k}
+M_{\mathcal P}^{(r)}(n,\alpha)
+\]
+of the observed times $M_{\mathcal P}^{(r)}(n,\alpha)$.
+
+\subsection{Selection of the Fitting Range}
+\label{subsec:fitting-range}
+
+\paragraph{Choice of the fitting cutoff.}
+The lower fitting cutoff $n=16$ was chosen by inspecting the normalized
+means of the high-replication dataset over $4\le n\le24$, and the
+quadratic coefficients were then fitted on $16\le n\le24$ of the same
+dataset. The fits are therefore in-sample descriptive summaries, and
+$n=16$ is an exploratory, data-dependent choice rather than an
+independently validated transition point.
+
+\paragraph{Normalized curves and finite-size effects.}
+
+For each fixed value of $\alpha$, let
+$a_{\mathrm{src}}(\alpha)$ and
+$a_{\mathrm{sc}}(\alpha)$
+denote the quadratic coefficients obtained by fitting the empirical
+convexification-time sample means over the interval
+$16 \le n \le 24$, by the zero-intercept least-squares fits described
+in Section~\ref{subsec:quadratic-fits} below.
+Rather than plotting the normalized means
+$\overline{M}_{\mathcal P}(n,\alpha)/n^{2}$ directly,
+we measure their relative deviations from the fitted quadratic
+coefficients:
+\[
+\delta_{\mathcal P}(n,\alpha)
+=
+\frac{\overline{M}_{\mathcal P}(n,\alpha)/n^{2}-a_{\mathcal P}(\alpha)}
+     {a_{\mathcal P}(\alpha)},
+\qquad
+\mathcal P\in\{\mathrm{src},\mathrm{sc}\}.
+\]
+Because the coefficients are fitted on $16\le n\le24$, the deviations
+in that range are small partly by construction; the informative part of
+these curves is their behavior for $n<16$.
+
+Figures~\ref{fig:relative-deviation-src}
+and~\ref{fig:relative-deviation-sc} show these deviations for the SRC
+and SC sample means at the representative values $\alpha=0.15$,
+$0.30$, and $0.50$. For both criteria the deviations are substantial
+for small $n$, reflecting stronger finite-size effects, and decrease
+rapidly as $n$ increases; the horizontal $\pm5\%$ reference bands give
+a visual measure of their size.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/convexification-relative-deviation-src.pdf}
+    \caption[Relative deviations for normalized SRC sample means]{
+    Relative deviations of the normalized
+    strict-radial-convexification-time sample means from their fitted
+    quadratic coefficients,
+    $\delta_{\mathrm{src}}(n,\alpha)
+    =
+    \bigl(
+    \overline{M}_{\mathrm{src}}(n,\alpha)/n^2
+    -
+    a_{\mathrm{src}}(\alpha)
+    \bigr)
+    /a_{\mathrm{src}}(\alpha)$,
+    for the representative parameter values
+    $\alpha=0.15$, $0.30$, and $0.50$. The deviations are comparatively
+    large at smaller polygon sizes, indicating stronger finite-size
+    effects, and decrease as $n$ increases. Over the empirically selected
+    fitting range beginning at $n=16$, the deviations remain substantially
+    closer to zero. The horizontal dashed lines mark relative deviations of
+    $\pm5\%$, and the vertical dashed line marks the empirical cutoff
+    $n=16$. The observed stabilization supports the use of an approximately
+    quadratic model over the selected fitting interval, but does not
+    establish an asymptotic law or a mathematically sharp transition at
+    $n=16$.}
+    \label{fig:relative-deviation-src}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/convexification-relative-deviation-sc.pdf}
+    \caption[Relative deviations for normalized SC sample means]{
+    Relative deviations of the normalized strict-convexification-time
+    sample means from their fitted quadratic coefficients,
+    $\delta_{\mathrm{sc}}(n,\alpha)
+    =
+    \bigl(
+    \overline{M}_{\mathrm{sc}}(n,\alpha)/n^2
+    -
+    a_{\mathrm{sc}}(\alpha)
+    \bigr)
+    /a_{\mathrm{sc}}(\alpha)$,
+    for the representative parameter values
+    $\alpha=0.15$, $0.30$, and $0.50$. The deviations show more pronounced
+    finite-size variation at smaller values of $n$ and decrease toward zero
+    as the polygon size increases. Over the empirically selected fitting
+    range beginning at $n=16$, they remain comparatively small and
+    fluctuate about zero. The horizontal dashed lines mark relative
+    deviations of $\pm5\%$, and the vertical dashed line marks the empirical
+    cutoff $n=16$. This behavior provides descriptive support for an
+    approximately quadratic fit over the selected interval, without
+    identifying a mathematically established transition point.}
+\label{fig:relative-deviation-sc}
+\end{figure}
+
+Together,
+Figures~\ref{fig:relative-deviation-src} and
+\ref{fig:relative-deviation-sc}
+show that both convexification metrics approach their fitted quadratic
+models at approximately the same value of $n$. Beyond $n\approx16$, the
+relative deviations remain small and fluctuate about zero, whereas
+smaller values of $n$ exhibit more pronounced finite-size discrepancies.
+Since the deviations for $n\ge16$ are small partly by construction,
+the evidence for the cutoff is the markedly larger deviations for
+$n<16$, together with the broad-range check below, which shows the
+quadratic behavior persisting through $n=95$. Appendix~\ref{sec:appendix-normalized-convexification}
+shows the normalized sample means, and
+Appendix~\ref{sec:appendix-relative-deviation} the corresponding
+relative deviations, for $\alpha=0.15$, $0.30$, and $0.50$ in separate
+panels.
+
+\paragraph{Broad-range checks.}
+
+To test whether this quadratic behavior persists well beyond the
+coefficient-fitting interval, an additional Monte Carlo dataset was
+generated on the approximately geometric grid
+\[
+n\in
+\{16, 20, 25, 31, 39, 49, 61, 76, 95\},
+\]
+with $k=256$ Monte Carlo replications for each $(\alpha,n)$ pair.
+The denser sampling near $n=16$ provides additional resolution where
+finite-size effects are still diminishing, while the progressively
+wider spacing at larger values of $n$ avoids unnecessary sampling once
+the normalized quantities have stabilized.
+
+Figure~\ref{fig:broad-range-normalized-scaling} shows the empirical SRC
+and SC sample means normalized by $n^2$ for the representative values
+$\alpha=0.15$, $0.30$, and $0.50$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+        {figures/broad-range-normalized-convexification-src-sc.pdf}
+    \caption[Broad-range normalized convexification-time sample means]
+    {Broad-range normalized convexification-time sample means
+    for representative values of $\alpha$. The upper row shows
+    $\overline{M}_{\mathrm{src}}(n,\alpha)/n^2$,
+    and the lower row shows
+    $\overline{M}_{\mathrm{sc}}(n,\alpha)/n^2$,
+    over the approximately geometric grid
+    $n\in\{16,20,25,31,39,49,61,76,95\}$.
+    The relative stability of the normalized means throughout this
+    extended range supports the use of an approximately quadratic model
+    for substantially larger polygons than those used in the coefficient
+    fits.}
+    \label{fig:broad-range-normalized-scaling}
+\end{figure}
+
+For each representative value of $\alpha$, the normalized SRC and SC
+sample means remain approximately constant across the full sampled range.
+Thus, the observed $n^2$ dependence is not merely a local feature of
+the interval $16\le n\le24$ selected for coefficient estimation.
+
+A complementary estimate of the scaling exponent is obtained from
+log--log regressions. If
+\[
+\overline{M}(n,\alpha)
+\approx
+C(\alpha)n^p,
+\]
+then
+\[
+\log \overline{M}(n,\alpha)
+\approx
+\log C(\alpha)+p\log n.
+\]
+Consequently, the slope of the regression of
+$\log\overline{M}(n,\alpha)$ against $\log n$ estimates the exponent
+$p$, with the predicted quadratic scaling corresponding to $p=2$.
+
+For each displayed value of $\alpha$ and each convexification metric,
+the log--log regression is an unweighted ordinary least-squares fit to
+the nine aggregate sample means associated with the broad-range
+$n$-grid. The reported confidence intervals are the conventional
+residual-based intervals for the fitted slope, conditional on the
+linear log--log model; their limitations are discussed in
+Section~\ref{subsec:interpretation-limitations}.
+
+Figure~\ref{fig:broad-range-loglog-scaling} shows these regressions for
+the SRC and SC sample means.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+        {figures/broad-range-loglog-convexification-src-sc.pdf}
+    \caption[Broad-range log--log regressions of convexification times]{Log--log regressions of the broad-range
+    convexification-time sample means for representative values of
+    $\alpha$. The upper row shows the SRC metric, and the lower row shows
+    the SC metric. In each panel, the fitted slope estimates the exponent
+    $p$ in the power-law model
+    $\overline{M}(n,\alpha)\approx C(\alpha)n^p$. The inset reports the
+    estimated exponent and its conventional residual-based approximate
+    $95\%$ confidence interval from the nine-point unweighted regression.}
+    \label{fig:broad-range-loglog-scaling}
+\end{figure}
+
+The fitted exponents and their approximate $95\%$ confidence intervals
+are reported in Table~\ref{tab:broad-range-loglog-slope-summary}.
+
+\input{tables/broad-range-loglog-slope-summary}
+
+For both convexification metrics and all three representative values of
+$\alpha$, the estimated exponents are close to $2$, and each reported
+approximate $95\%$ confidence interval contains the predicted value
+$p=2$. Together with the approximate constancy of the normalized means in
+Figure~\ref{fig:broad-range-normalized-scaling}, they show that an
+exponent near $2$ is compatible with the observed broad-range sample
+means over $16\le n\le95$.
+
+The broad-range dataset is used only to examine whether an exponent
+near $2$ remains consistent with the empirical sample means over the
+wider sampled range. The coefficients
+$a_{\mathrm{src}}(\alpha)$ and
+$a_{\mathrm{sc}}(\alpha)$ are estimated from the denser,
+higher-replication dataset over $16\le n\le24$, as described next.
+
+\subsection{Quadratic Fits in the Number of Vertices}
+\label{subsec:quadratic-fits}
+
+For each fixed value of $\alpha$ and each convexification criterion,
+the regression uses the nine sample means at $n=16,17,\ldots,24$, each
+based on $4096$ replications. Because of the pairing across $\alpha$
+described in Section~\ref{subsec:sampling-stopping}, the eight fits are
+not independent of one another.
+
+For each fixed value of $\alpha$, the sample means are fitted by the
+constrained quadratic models
+\[
+\overline{M}_{\mathrm{src}}(n,\alpha)
+\approx
+a_{\mathrm{src}}(\alpha)n^{2},
+\qquad
+\overline{M}_{\mathrm{sc}}(n,\alpha)
+\approx
+a_{\mathrm{sc}}(\alpha)n^{2},
+\]
+by ordinary unweighted least squares with the intercept constrained to
+zero, which gives the closed form
+\[
+\widehat a_{\mathcal P}(\alpha)
+=
+\frac{\sum_{i=1}^{9}n_i^2\,\overline{M}_{\mathcal P}(n_i,\alpha)}
+     {\sum_{i=1}^{9}n_i^4},
+\qquad n_i=15+i;
+\]
+inverse-variance weighted least squares is considered below as a
+sensitivity check. 
+The intercept is constrained to zero because the regression is intended
+to estimate only the leading coefficient of the theoretically motivated
+quadratic scale. The fitted relation is not asserted to describe the
+behavior of the stopping times near $n=0$, nor does the zero-intercept
+constraint exclude lower-order finite-size corrections over other
+ranges of $n$.
+
+Because the quadratic regressions are constrained to pass through the
+origin, the usual coefficient of determination is not informative: its
+uncentered version is close to $1$ for any such fit to positive,
+increasing data. We therefore summarize the quality of each fit by the
+relative root-mean-square deviation of the nine sample means from it,
+\[
+\varepsilon^{\mathrm{fit}}_{\mathcal P}(\alpha)
+=
+\left(
+\frac19\sum_{i=1}^{9}
+\left(
+\frac{\overline{M}_{\mathcal P}(n_i,\alpha)}
+     {\widehat{a}_{\mathcal P}(\alpha)n_i^2}
+-1
+\right)^2
+\right)^{1/2}.
+\]
+
+For each $(n,\alpha)$ pair, the Monte
+Carlo uncertainty of the sample mean is summarized by
+\[
+\operatorname{SE}\!\left(
+\overline{M}_{\mathcal P}(n,\alpha)
+\right)
+=
+\frac{\operatorname{sd}_{\mathcal P}(n,\alpha)}{\sqrt{4096}},
+\]
+where $\operatorname{sd}_{\mathcal P}(n,\alpha)$ is the sample standard deviation of
+the 4096 observed convexification times. These standard errors quantify
+simulation uncertainty in the individual response values, whereas the
+deviations $\varepsilon^{\mathrm{fit}}_{\mathcal P}(\alpha)$ quantify only the agreement
+of the nine sample means with the fitted quadratic model. The standard
+errors are not reported individually; they enter the analysis as the
+inverse-variance weights of the weighted least-squares sensitivity check
+below.
+
+Figure~\ref{fig:quadratic-fit-alpha030} provides a direct visual
+illustration of the constrained quadratic regression for the
+representative value $\alpha=0.30$. Since the horizontal coordinate is
+$n^2$, the predicted quadratic dependence on $n$ appears as a linear
+relationship through the origin.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+    {figures/convexification-quadratic-fit-alpha030-src-sc.pdf}
+    \caption[Representative quadratic fits at $\alpha=0.30$]{Representative zero-intercept quadratic fits for the
+    SRC and SC convexification-time sample means at $\alpha=0.30$,
+    using the fitting interval $16\le n\le24$.}
+    \label{fig:quadratic-fit-alpha030}
+\end{figure}
+
+For $\alpha=0.30$, the fitted relationships are
+\[
+\overline{M}_{\mathrm{src}}(n,\alpha)
+\approx
+0.1490\,n^2,
+\qquad
+\overline{M}_{\mathrm{sc}}(n,\alpha)
+\approx
+0.2003\,n^2,
+\]
+with relative root-mean-square deviations of $1.2\%$ and $0.9\%$,
+respectively.
+Thus, after the values $n<16$, which show stronger finite-size effects,
+are excluded, both sample means are nearly linear functions of $n^2$. The SC coefficient is larger
+than the SRC coefficient. This ordering is forced: by
+Lemma~\ref{lem:sc-implies-src}, every strictly convex centered polygon
+is strictly radially convex, so
+$M_{\mathrm{src}}\le M_{\mathrm{sc}}$ for every trajectory in exact
+arithmetic. The recorded sample means respect this inequality at every
+tested pair $(\alpha,n)$, and the ordering transfers to the fitted
+coefficients, because the closed form for $\widehat a_{\mathcal P}(\alpha)$
+above is a combination of the sample means with positive weights. Both criteria exhibit the same empirical
+quadratic dependence on $n$ as the conditional scale suggested by the
+first-harmonic spectral analysis.
+
+Table~\ref{tab:convexification-quadratic-fit-coefficients-n16-24} extends this comparison to the
+other representative values of $\alpha$ and reports the corresponding
+fit coefficients and relative deviations.
+Appendix~\ref{sec:appendix-quadratic-fits-all-alpha} shows the fits for
+all eight values of $\alpha$, and
+Appendix~\ref{sec:appendix-regression-residuals} their residuals.
+
+\begin{table}[htbp]
+\centering
+\caption{Zero-intercept quadratic fits to the convexification-time
+sample means over $n=16,\ldots,24$. For each fixed value of $\alpha$
+and each criterion, the regression contains nine response values, one
+for each value of $n$, and every response value is the mean of
+4096 Monte Carlo observations. The displayed
+fits have the form
+$\overline{M}_{\mathrm{src}}(n,\alpha)=a_{\mathrm{src}}(\alpha)n^2$
+and
+$\overline{M}_{\mathrm{sc}}(n,\alpha)=a_{\mathrm{sc}}(\alpha)n^2$.
+The intercept is constrained to zero, and the regressions are fitted by
+ordinary unweighted least squares. The columns $\varepsilon^{\mathrm{fit}}$ give the
+relative root-mean-square deviation of the nine means from each fit.}
+\label{tab:convexification-quadratic-fit-coefficients-n16-24}
+\begin{tabular}{ccccc}
+\toprule
+$\alpha$ & $a_{\mathrm{src}}$ & $\varepsilon^{\mathrm{fit}}_{\mathrm{src}}$
+& $a_{\mathrm{sc}}$ & $\varepsilon^{\mathrm{fit}}_{\mathrm{sc}}$ \\
+\midrule
+0.15 & 0.2498 & 1.4\% & 0.3359 & 1.0\% \\
+0.20 & 0.1977 & 1.3\% & 0.2658 & 0.9\% \\
+0.25 & 0.1676 & 1.2\% & 0.2255 & 0.9\% \\
+0.30 & 0.1490 & 1.2\% & 0.2003 & 0.9\% \\
+0.35 & 0.1370 & 1.2\% & 0.1842 & 1.0\% \\
+0.40 & 0.1295 & 1.2\% & 0.1741 & 1.0\% \\
+0.45 & 0.1253 & 1.3\% & 0.1686 & 1.0\% \\
+0.50 & 0.1240 & 1.3\% & 0.1668 & 1.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Numerical standard errors for
+$a_{\mathrm{src}}(\alpha)$ and
+$a_{\mathrm{sc}}(\alpha)$ are not reported here because the
+zero-intercept regressions were fitted to empirical sample means without
+propagating their individual Monte Carlo variances. Accordingly, the
+coefficients in Table~\ref{tab:convexification-quadratic-fit-coefficients-n16-24} should be
+interpreted as descriptive estimates over the selected fitting range,
+rather than as inferential estimates accompanied by confidence
+intervals.
+
+As a sensitivity check on the use of unweighted ordinary least squares,
+the same zero-intercept quadratic models were also fitted by
+inverse-variance weighted least squares, using weights equal to the
+inverse estimated variance of each Monte Carlo sample mean. Across the
+sampled values of $\alpha$, the maximum absolute OLS--WLS difference in
+the fitted coefficient was approximately $0.24\%$ for SRC and
+$0.31\%$ for SC, while the mean absolute differences were approximately
+$0.15\%$ and $0.19\%$, respectively. Thus the weighting scheme does
+not materially affect the estimated quadratic coefficients over
+$16\le n\le24$. We therefore use the OLS coefficients in the primary
+analysis and regard the WLS estimates as a robustness check.
+
+For every sampled value of $\alpha$, the nine sample means lie within a
+relative root-mean-square deviation of $1.4\%$ of the fit, consistent
+with the inverse-gap scale and with the exact expected upper bound in
+Theorem~\ref{pc:thm:main}. At each sampled
+value of $\alpha$, the fitted coefficient
+$a_{\mathrm{sc}}(\alpha)$ exceeds
+$a_{\mathrm{src}}(\alpha)$, indicating that the SC criterion requires
+a larger empirical multiplicative factor within this ensemble and
+parameter range. In fact the factor is almost exactly the same at every
+$\alpha$: the ratio $a_{\mathrm{sc}}(\alpha)/a_{\mathrm{src}}(\alpha)$
+lies between $1.3446$ and $1.3451$ for all eight sampled values
+(computed from the unrounded coefficients; the rounded entries of
+Table~\ref{tab:convexification-quadratic-fit-coefficients-n16-24} give
+$1.345\pm0.001$). Over
+the fitted range, the two stopping times thus differ by a fixed factor
+of about $1.345$, independent of $\alpha$, as expected if both are
+governed by the same spectral time scale.
+
+\subsection{Dependence on the Averaging Parameter}
+\label{subsec:alpha-dependence}
+
+Having established accurate quadratic fits in $n$ over the selected
+range, we next examine the dependence of the fitted quadratic
+coefficients on $\alpha$. The leading spectral scale suggests the
+proportional model
+\[
+a_{\mathcal P}(\alpha)
+\approx
+\frac{K_{\mathcal P}}{\alpha(1-\alpha)},
+\]
+where $K_{\mathcal P}$ is independent of $\alpha$.
+
+This is a second-stage regression on the eight fitted coefficients
+$a_{\mathcal P}(\alpha)$, one for each sampled $\alpha$, fitted by
+ordinary unweighted least squares. Because of the pairing across
+$\alpha$, these eight estimates are not independent, and the reported
+deviations and residual-based standard errors treat them as observed
+responses without propagating first-stage uncertainty.
+
+To assess whether the finite data exhibit a systematic departure from
+this constrained form, we first fit the more general affine model
+\[
+a_{\mathcal P}(\alpha)
+=
+b_{0,\mathcal P}
++
+b_{1,\mathcal P}
+\frac{1}{\alpha(1-\alpha)}.
+\]
+Here $b_{0,\mathcal P}$ is the fitted intercept and
+$b_{1,\mathcal P}$ is the fitted slope. The affine model is used as a
+diagnostic extension of the theoretically motivated proportional
+model: a nonzero intercept measures finite-range curvature or other
+systematic deviation not represented by strict proportionality.
+
+For comparison, we also fit the constrained proportional model
+\[
+a_{\mathcal P}(\alpha)
+=
+K_{\mathcal P}
+\frac{1}{\alpha(1-\alpha)}
+\]
+by ordinary unweighted least squares through the origin.
+
+The fitted relationships are shown in
+Figure~\ref{fig:regression-coefficients}.
+
+\input{figures/regression-coefficients}
+
+The regression coefficients are reported in
+Table~\ref{tab:coefficient-regression-results}, and the residuals of
+these second-stage fits are shown in
+Appendix~\ref{sec:appendix-regression-residuals}.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of affine and constrained proportional regressions
+of the fitted quadratic coefficients against
+$1/[\alpha(1-\alpha)]$. Each model is fitted to eight coefficient
+estimates, one for each sampled value of $\alpha$. Parenthesized
+quantities in the affine rows are residual-based ordinary least-squares
+standard errors. The column $\varepsilon^{\mathrm{fit}}$ gives the relative
+root-mean-square deviation of the eight coefficients from each model.}
+\label{tab:coefficient-regression-results}
+\begin{tabular}{llccc}
+\toprule
+Metric & Model & Intercept & Slope & $\varepsilon^{\mathrm{fit}}$ \\
+\midrule
+SRC & Affine & $-0.00697$ & $0.03274$ & $0.003\%$ \\
+[-1mm]
+& & $(0.000009)$ & $(0.000002)$ & \\
+[1mm]
+SRC & Proportional & $0$ fixed & $0.03146$ & $1.0\%$ \\
+[1mm]
+SC & Affine & $-0.00924$ & $0.04401$ & $0.003\%$ \\
+[-1mm]
+& & $(0.000008)$ & $(0.000002)$ & \\
+[1mm]
+SC & Proportional & $0$ fixed & $0.04230$ & $1.0\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The affine fits reproduce the eight coefficient estimates to within a
+relative root-mean-square deviation of $0.003\%$, and their intercepts
+are small and negative. The constrained proportional fits are less
+exact but still close, with relative deviations of about $1.0\%$ and
+fitted slopes
+\[
+K_{\mathrm{src}}\approx0.03146,
+\qquad
+K_{\mathrm{sc}}\approx0.04230.
+\]
+These values are close to the sample means of the products
+$\alpha(1-\alpha)a_{\mathcal P}(\alpha)$. The drop in relative deviation
+from about $1.0\%$ to $0.003\%$ when the intercept is freed indicates
+a small but systematic finite-range departure from exact
+proportionality. Accordingly, the data support approximate inverse
+proportionality to $\alpha(1-\alpha)$, while the affine fit provides a
+more accurate descriptive representation of the sampled coefficient
+estimates. Neither model establishes the limiting dependence as
+$n\to\infty$.
+
+As a robustness check, the first-stage zero-intercept quadratic
+coefficients were also estimated by inverse-variance weighted least
+squares and then carried through the same second-stage affine
+regression against $[\alpha(1-\alpha)]^{-1}$. Relative to the OLS-based
+analysis, the fitted second-stage slopes changed by approximately
+$0.52\%$ for SRC and $0.45\%$ for SC, while
+all four affine fits remained within a relative deviation of $0.01\%$.
+The fitted intercepts remained small and negative under both methods.
+Thus the conclusion that the quadratic coefficients are nearly affine
+functions of $[\alpha(1-\alpha)]^{-1}$ is insensitive to the choice
+between first-stage OLS and WLS.
+
+\paragraph{Dimensionless empirical prefactors.}
+\label{subsec:empirical-prefactors}
+The same $\alpha$-dependence can be read off in dimensionless form. To
+compare the fitted quadratic coefficients with the leading spectral
+scale, define the dimensionless spectral prefactors
+\[
+\kappa_{\mathcal P}(\alpha)
+=
+6\pi^2\alpha(1-\alpha)a_{\mathcal P}(\alpha),
+\qquad
+\mathcal P\in\{\mathrm{src},\mathrm{sc}\}.
+\]
+Thus $\kappa_{\mathcal P}$ removes from the fitted coefficient both the
+observed inverse dependence on $\alpha(1-\alpha)$ and the leading
+spectral constant $6\pi^2$.
+
+With this notation, the empirical scaling model becomes
+\[
+\overline{M}_{\mathcal P}(n,\alpha)
+\approx
+\frac{
+\kappa_{\mathcal P}(\alpha)
+}{
+6\pi^2\alpha(1-\alpha)
+}
+n^2.
+\]
+
+To assess the stability of the dimensionless scaling factor, we compare
+the values of $\kappa_{\mathcal P}(\alpha)$ across the sampled values of
+$\alpha$ (Table~\ref{tab:empirical-spectral-prefactors}).
+
+\begin{table}[htbp]
+\centering
+\caption{Dimensionless empirical prefactors computed from the fitted
+quadratic coefficients. The displayed values are point estimates.}
+\label{tab:empirical-spectral-prefactors}
+\begin{tabular}{ccc}
+\toprule
+$\alpha$ & $\kappa_{\mathrm{src}}(\alpha)$ & $\kappa_{\mathrm{sc}}(\alpha)$ \\
+\midrule
+0.15 & 1.886 & 2.536 \\
+0.20 & 1.873 & 2.519 \\
+0.25 & 1.861 & 2.504 \\
+0.30 & 1.852 & 2.491 \\
+0.35 & 1.845 & 2.482 \\
+0.40 & 1.840 & 2.475 \\
+0.45 & 1.837 & 2.471 \\
+0.50 & 1.836 & 2.469 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The dimensionless empirical prefactors have sample means
+\[
+\overline{\kappa}_{\mathrm{src}}
+\approx
+1.854,
+\qquad
+\overline{\kappa}_{\mathrm{sc}}
+\approx
+2.493.
+\]
+They are not constant: both decrease monotonically in $\alpha$, by about
+$2.7\%$ between $\alpha=0.15$ and $\alpha=0.50$. This is the same
+finding as the negative intercepts in
+Table~\ref{tab:coefficient-regression-results}, since the affine model
+gives $\kappa_{\mathcal P}(\alpha)=6\pi^2\bigl(b_{0,\mathcal P}\,
+\alpha(1-\alpha)+b_{1,\mathcal P}\bigr)$. Thus the leading factor
+$1/[\alpha(1-\alpha)]$ accounts for the $\alpha$-dependence of the
+fitted coefficients apart from a monotone drift of about $2.7\%$ over
+the sampled range.
+
+\subsection{Interpretation and Limitations}
+\label{subsec:interpretation-limitations}
+
+The computations provide four complementary pieces of numerical
+evidence related to the spectral theory developed in Chapter~2:
+
+\begin{enumerate}
+    \item
+    Normalization of the convexification-time sample means by $n^2$
+    shows stronger finite-size variation for smaller polygons and
+    relative stabilization beginning near $n=16$. This observation
+    motivates the selected fitting interval $16\le n\le24$, but does
+    not identify a mathematically established transition point.
+
+    \item
+    Over the selected fitting interval, the convexification-time sample means
+    are described accurately by quadratic models in $n$, with relative
+    root-mean-square deviations of at most $1.4\%$ for every sampled
+    value of $\alpha$. The broad-range log--log fits provide additional evidence
+    that an exponent near $2$ remains compatible with the data through
+    $n=95$.
+
+    \item
+    The fitted quadratic coefficients are nearly affine functions of
+    $[\alpha(1-\alpha)]^{-1}$ over the sampled parameter values, with
+    relative deviations of $0.003\%$. Thus the factor $\alpha(1-\alpha)$
+    accounts for most of the observed dependence on the averaging
+    parameter within the tested range.
+
+    \item
+    The dimensionless prefactors $\kappa_{\mathcal P}(\alpha)$ of
+    Section~\ref{subsec:empirical-prefactors} vary by about $2.7\%$ across
+    the sampled values of $\alpha$, decreasing monotonically, and
+    $\kappa_{\mathrm{sc}}/\kappa_{\mathrm{src}}
+    =a_{\mathrm{sc}}/a_{\mathrm{src}}\approx1.345$ at every $\alpha$.
+    Apart from that small drift, this supports the proposed separation
+    between a common spectral scale and criterion-dependent empirical
+    factors.
+\end{enumerate}
+
+The numerical results in this section are descriptive for the finite
+sampled ensemble. The first-stage quadratic coefficients are fitted to
+Monte Carlo sample means; the broad-range log--log intervals and the
+second-stage affine standard errors are residual-based and conditional
+on their respective regression models. Uncertainty from the Monte Carlo
+means has not been propagated through all subsequent coefficient,
+$\alpha$-scaling, and prefactor calculations. Consequently, the
+reported variation of the empirical prefactors is not a confidence
+interval or a formal statistical test that the prefactors are constant
+in $\alpha$.
+
+Theorem~\ref{pc:thm:main} separately proves an ensemble-specific expected
+upper bound for exact criteria. The selected fitting ranges and strong
+finite-range fits do not establish an asymptotic equivalent, a
+population-level power law, or universal constants; the theorem also
+makes no claim for other sampling laws or tolerance-based stopping rules.
+
+\section{Summary}
+\label{sec:numerical-summary}
+
+Theorem~\ref{pc:thm:main} proves that, for the specified ensemble, the
+expected waiting time for both exact strict properties is at most
+$16\,n^2/[\alpha(1-\alpha)]$. It uses each Fourier mode's own decay rate
+and the uniform logarithmic moment of $1/\Delta$, where $\Delta$ is the
+first-harmonic gap of \eqref{eq:first-harmonic-gap}
+(Lemma~\ref{pc:lem:gap}), with no uniform geometric hypothesis.
+
+The numerical work supports the same scale. Direct evaluation of the
+logarithmic spectral gap reproduces both terms of its expansion from
+Chapter~2. The Monte Carlo sample means are consistent with $n^2$ growth through
+$n=95$. Over $16\le n\le24$ they are fitted to within $1.4\%$ by
+$a_{\mathcal P}(\alpha)n^2$, and
+$a_{\mathcal P}(\alpha)\approx\kappa_{\mathcal P}/[6\pi^2\alpha(1-\alpha)]$
+to within about $1\%$, with
+$\kappa_{\mathrm{src}}\approx1.85$ and $\kappa_{\mathrm{sc}}\approx2.49$.
+These prefactors drift by about $2.7\%$ across $\alpha$, the two
+criteria differ by a nearly constant factor of $1.345$, and the proved
+constant is about $370$ to $520$ times larger than the observed one
+(Remark~\ref{pc:rem:constant}). The
+fitted constants and their suggested asymptotic equivalence are
+descriptive, for this ensemble and these numerical stopping rules, and
+remain unproved.
+
+The conditional upper bounds of Chapter~2
+(Corollary~\ref{cor:uniform-quadratic-upper-bound}) and the expected
+upper bound of Theorem~\ref{pc:thm:main} have no matching lower bound,
+and the computations here, though consistent with the quadratic scale,
+do not supply one. Chapter~\ref{ch:conclusions} states this open
+question and records the remaining limitations.

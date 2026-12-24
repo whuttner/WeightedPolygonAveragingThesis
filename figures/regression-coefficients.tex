@@ -1,0 +1,105 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+    group style={group size=2 by 1, horizontal sep=1.8cm},
+    width=7.2cm,
+    height=5.4cm,
+    grid=major,
+    grid style={line width=0.2pt, draw=gray!35},
+    axis line style={black},
+    tick style={black},
+    tick align=outside,
+    minor tick num=0,
+    tick label style={font=\small},
+    label style={font=\small},
+    legend style={
+        at={(0.05,0.95)},
+        anchor=north west,
+        draw=none,
+        fill=none,
+        font=\small
+    },
+    legend cell align={left},
+    xlabel={$1/[\alpha(1-\alpha)]$}
+]
+
+\nextgroupplot[
+    ylabel={$a_{\mathrm{src}}(\alpha)$}
+]
+\addplot[
+    only marks,
+    mark=*,
+    mark size=2.0pt,
+    black
+] coordinates {
+(7.843137,0.249841)
+(6.250000,0.197679)
+(5.333333,0.167649)
+(4.761905,0.148955)
+(4.395604,0.136958)
+(4.166667,0.129468)
+(4.040404,0.125328)
+(4.000000,0.124001)
+};
+\addlegendentry{data}
+
+\addplot[
+    domain=4:7.9,
+    samples=200,
+    thick,
+    dashed,
+    black
+]{-0.00696755+0.03274290*x};
+\addlegendentry{affine fit}
+
+\nextgroupplot[
+    ylabel={$a_{\mathrm{sc}}(\alpha)$}
+]
+\addplot[
+    only marks,
+    mark=*,
+    mark size=2.0pt,
+    black
+] coordinates {
+(7.843137,0.335931)
+(6.250000,0.265822)
+(5.333333,0.225481)
+(4.761905,0.200331)
+(4.395604,0.184213)
+(4.166667,0.174141)
+(4.040404,0.168578)
+(4.000000,0.166789)
+};
+
+\addplot[
+    domain=4:7.9,
+    samples=200,
+    thick,
+    dashed,
+    black
+]{-0.00923726+0.04400929*x};
+
+\end{groupplot}
+\end{tikzpicture}
+\caption[Dependence of the fitted quadratic coefficients on the averaging parameter]
+{Dependence of the fitted quadratic coefficients
+$a_{\mathrm{src}}(\alpha)$ and $a_{\mathrm{sc}}(\alpha)$ on
+$1/[\alpha(1-\alpha)]$ over the selected fitting interval
+$16\le n\le24$. Points represent coefficients from the first-stage
+zero-intercept quadratic fits in $n$, and dashed lines represent the
+second-stage affine models
+$a_{\mathcal P}(\alpha)
+=
+b_{0,\mathcal P}
++
+b_{1,\mathcal P}/[\alpha(1-\alpha)]$.
+The affine model diagnoses finite-range departures from the
+theoretically motivated proportional model
+$a_{\mathcal P}(\alpha)
+=
+K_{\mathcal P}/[\alpha(1-\alpha)]$.
+Both models are compared in
+Table~\ref{tab:coefficient-regression-results}.}
+\label{fig:regression-coefficients}
+\end{figure}

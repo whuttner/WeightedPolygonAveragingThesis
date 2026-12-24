@@ -1,0 +1,36 @@
+\begin{abstract}
+
+Take a closed polygon with $n$ vertices, possibly self-intersecting, and
+repeatedly replace every vertex by the point a fixed fraction
+$0<\alpha<1$ of the way to the next vertex. The polygon shrinks
+toward its centroid, but after rescaling, typical polygons untangle,
+become convex, and their vertices approach an ellipse.
+This thesis explains this behavior and bounds how long it takes.
+
+The averaging operator $A_{\alpha}^{(n)}$ is circulant, so it is
+diagonalized by the discrete Fourier basis. Its nonconstant modes decay
+at rates ordered by frequency, and the logarithmic spectral gap between
+the two slowest frequencies is
+$\gamma_n(\alpha)=6\pi^2\alpha(1-\alpha)/n^2+\mathcal O(n^{-4})$. The
+slowest pair of modes describes real-linear images of the regular
+$n$-gon, whose vertices lie on an ellipse, a circle, or a line segment.
+When that curve is a nondegenerate ellipse or circle, a time-dependent normalization
+converges exponentially to a fixed polygon.
+
+These spectral facts yield deterministic results. Strict convexity and
+strict radial convexity, once reached, are never lost. Whenever the two
+first-harmonic coefficients have different moduli, polygons eventually
+become strictly convex and strictly radially convex, with explicit
+bounds on when, and a computable mode-weighted certificate
+guarantees both properties from a given step onward. For random polygons
+with independent half-normal vertex radii and uniform directions, the
+expected time until both properties hold is at most
+$16\,n^2/[\alpha(1-\alpha)]$ for all $n\ge4$.
+
+Numerical computations agree closely with the spectral-gap expansion,
+and Monte Carlo sample means of the waiting times are well described by
+quadratic fits in $n$ with coefficients approximately proportional to
+$1/[\alpha(1-\alpha)]$. Matching lower bounds and limiting constants
+remain open.
+
+\end{abstract}

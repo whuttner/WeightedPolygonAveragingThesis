@@ -1,0 +1,45 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95, transform shape, >=Stealth, every node/.style={font=\scriptsize}]
+  \begin{scope}[shift={(0,0)}]
+    \draw[gray!55,->] (-1.25,0)--(1.25,0); \draw[gray!55,->] (0,-1.05)--(0,1.05);
+    \draw[orange!75!black, thick]
+      (-0.95,-0.5)--(-0.2,0.25)--(0.85,-0.58)--(0.2,0.1)--(0.95,0.62)--(-0.45,0.7)--cycle;
+    \node at (0,-1.37) {general initial polygon}; \node[orange!70!black] at (0,1.28) {nonconvex / self-intersecting};
+  \end{scope}
+  \draw[->, thick, black!65] (1.65,0)--(2.65,0);
+  \begin{scope}[shift={(4.2,0)}]
+    \draw[gray!55,->] (-1.25,0)--(1.25,0); \draw[gray!55,->] (0,-1.05)--(0,1.05);
+    \draw[blue!55!black, thick]
+      (0,0.86)--(0.33,0.12)--(0.86,-0.38)--(0.27,-0.86)--(-0.66,-0.57)--(-0.9,0.3)--cycle;
+    \draw[blue!45!black, dashed] (0,0)--(0,0.86) (0,0)--(0.33,0.12)
+      (0,0)--(0.86,-0.38) (0,0)--(0.27,-0.86)
+      (0,0)--(-0.66,-0.57) (0,0)--(-0.9,0.3);
+    \node at (0,-1.37) {intermediate}; \node[blue!55!black] at (0,1.28) {strictly radially convex};
+  \end{scope}
+  \draw[->, thick, black!65] (5.85,0)--(6.85,0);
+  \begin{scope}[shift={(8.4,0)}]
+    \draw[gray!55,->] (-1.25,0)--(1.25,0); \draw[gray!55,->] (0,-1.05)--(0,1.05);
+    \filldraw[fill=green!18, draw=green!45!black, thick]
+      (-0.9,-0.5)--(-0.62,0.55)--(0.15,0.83)--(0.87,0.3)--(0.72,-0.55)--(-0.12,-0.8)--cycle;
+    \node at (0,-1.37) {later}; \node[green!40!black] at (0,1.28) {strictly convex};
+  \end{scope}
+  \draw[->, thick, black!65] (10.05,0)--(11.05,0);
+  \begin{scope}[shift={(12.6,0)}]
+    \draw[gray!55,->] (-1.25,0)--(1.25,0); \draw[gray!55,->] (0,-1.05)--(0,1.05);
+    \begin{scope}[rotate=25]
+      \draw[blue!55!black, thick] (0,0) ellipse (0.98 and 0.68);
+      \fill[blue!55!black]
+        (0.98,0) circle (1.3pt)
+        (0.49,0.589) circle (1.3pt)
+        (-0.49,0.589) circle (1.3pt)
+        (-0.98,0) circle (1.3pt)
+        (-0.49,-0.589) circle (1.3pt)
+        (0.49,-0.589) circle (1.3pt);
+    \end{scope}
+    \node at (0,-1.37) {normalized limit}; \node[blue!55!black] at (0,1.28) {vertices on limiting ellipse};
+  \end{scope}
+\end{tikzpicture}
+\caption[Conceptual convexification timeline]{Repeated averaging can move a polygon from a nonconvex state through strict radial convexity to strict convexity; the final panel represents a normalized first-harmonic polygon whose vertices lie on an ellipse. A stationary polygonal limit requires compensation for both shrinkage and first-harmonic motion, with the pair-aligned construction applying whenever the first harmonic is nondegenerate. The original polygon approaches its centroid. This final picture is conditional, not a finite-time implication.}
+\label{fig:convexification-timeline}
+\end{figure}

@@ -1,0 +1,273 @@
+%% thesis.tex 2022/2/14
+%
+% Based on sample files of unknown authorship.
+%
+% The San Francisco State University LaTeX thesis template is
+% derived from the UC Berkeley LaTeX thesis template. 
+%
+% The current maintainer of this work at San Francisco State University is Robert Browder.
+%
+% A healthy alternative to working directly in LaTeX is to use the thesisdown or bookdown package with R Studio.
+% Thesis down provides the opportunity to embed executable code within the narrative flow of your document.
+% Thesis down provides both PDF and HTML output.  
+%
+% This is the main file for this template
+%
+% This file is where authors may customize title, author, degree semester, degree year, degree, 
+% chair, other members, and major.
+%
+% This file issues the commands to include each part of the document, 
+% Pre-formatted parts available - abstract, acknowledgments, introduction, chap1, chap2, and references
+% Any part can be omitted by commenting out its "include" command
+% Authors may also rearrange the order of contents and add additional chapters using the mark-up examples provided
+
+% !TEX TS-program = pdflatex
+
+% \DocumentMetadata{
+%  lang = en-US,
+%  pdfstandard = ua-1,
+%  testphase = phase-III
+% }
+
+% --- define \f@rtoc robustly (sfsuthesis uses it) ---
+\expandafter\def\csname f@rtoc\endcsname{}
+
+\documentclass{sfsuthesis}
+
+\usepackage[T1]{fontenc}
+
+\usepackage[
+  backend=biber,
+  style=numeric
+  ]{biblatex}
+\addbibresource{references.bib}
+
+% Mathematics
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{mathtools}
+\usepackage{amsthm}
+
+% Graphics and diagrams
+\usepackage{graphicx}
+\usepackage{rotating}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\usetikzlibrary{
+  arrows.meta,
+  angles,
+  calc,
+  patterns,
+  positioning,
+  quotes
+}
+\usepgfplotslibrary{groupplots}
+
+% Figures and tables
+\usepackage[
+  font=small,
+  labelfont=bf,
+  skip=6pt
+]{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{siunitx}
+\usepackage{array}
+
+% Table columns are ragged-right to avoid stretched final lines in narrow cells.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Lists and code
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Document structure
+\usepackage{indentfirst}
+\usepackage{appendix}
+
+% Load near the end
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{
+  hidelinks,
+  pdftitle={Weighted Polygon Averaging: Spectral Dynamics and Limiting Geometry},
+  pdfauthor={William M. Huttner},
+  pdfsubject={Master of Arts thesis in Mathematics},
+  pdfdisplaydoctitle=true,
+  pdflang={en-US}
+}
+
+\numberwithin{equation}{chapter}
+
+% ---------- Mathematical operators ----------
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\proj}{proj}
+
+% ---------- Theorem-like environments ----------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\hyphenation{mar-gin-al-ia}
+\hyphenation{bra-va-do}
+
+%path to the folder which contains figures
+\graphicspath{ {./figures/} }
+
+% Show subsections in the Table of Contents
+\setcounter{tocdepth}{2}
+
+% Number subsections (memoir numbers only through sections by default)
+\setsecnumdepth{subsection}
+
+% Allow three-digit page numbers in the table of contents and lists without
+% overfull page-number boxes.
+\setpnumwidth{2em}
+\setrmarg{3em}
+
+% Keep preliminary pages i--iv (title, copyright, approval, abstract)
+% unnumbered in print. Begin visible Roman numbering at v on the
+% acknowledgments, centered in the bottom margin, as in the SFSU template.
+\usepackage{etoolbox}
+\patchcmd{\abstract}{\setcounter{page}{1}}{}{}
+  {\PackageError{thesis}{Unable to remove the abstract page reset}
+    {Check the abstract definition in sfsuthesis.cls.}}
+\makepagestyle{romanfront}
+\makeevenhead{romanfront}{}{}{}
+\makeoddhead{romanfront}{}{}{}
+\makeevenfoot{romanfront}{}{\thepage}{}
+\makeoddfoot{romanfront}{}{\thepage}{}
+\renewenvironment{frontmatter}
+  {\clearpage\pagenumbering{roman}\setcounter{page}{5}%
+   \pagestyle{romanfront}\aliaspagestyle{chapter}{romanfront}}
+  {\clearpage\pagenumbering{arabic}\pagestyle{simple}%
+   \aliaspagestyle{chapter}{simple}}
+
+
+% The 2022 template always emits a fourth signature block. This thesis has
+% three committee members, so omit that unused block on the approval page.
+\makeatletter
+\patchcmd{\approvalpage}
+  {\vspace{46pt minus 4pt}
+
+\noindent\begin{tabular}{ll}
+\makebox[2.5in]{\hrulefill}\\
+\end{tabular}
+
+\@memberfour, \@memberfourdegree\par
+\@memberfourrank\par}
+  {}{}
+  {\PackageError{thesis}{Unable to remove unused fourth approval signature}
+    {Check the approvalpage definition in sfsuthesis.cls.}}
+\makeatother
+
+\begin{document}
+\pagenumbering{roman}
+
+% Declarations for Front Matter
+\title{Weighted Polygon Averaging: Spectral Dynamics and Limiting Geometry}
+\author{William M. Huttner}
+\degreesemester{December}
+% Select one of the semesters: December, May, or August.
+\degreeyear{2026}
+% Enter the year in which you are submitting your thesis.
+\degree{Master of Arts}
+%example: Masters of Science
+\chair{Arek Goetz}
+\chairdegree{Ph.D}
+\chairrank{Professor}
+\cochair{Alex Schuster}
+\cochairdegree{Ph.D}
+\cochairrank{Professor}
+\memberthree{Chun-Kit Lai}
+\memberthreedegree{Ph.D}
+\memberthreerank{Associate Professor}
+% For a co-chair who is subordinate to the \chair listed above
+% \cochair{Professor Benedict Francis Pope}
+% For two co-chairs of equal standing (do not use \chair with this one)
+% \cochairs{Professor Richard Francis Sony}{Professor Benedict Francis Pope}
+\numberofmembers{3}
+
+\field{Mathematics}
+% Example: Computer Science: Software Engineering
+% Designated Emphasis -- this is optional, and rare
+% \emphasis{Colloidal Telemetry}
+% This is optional, and rare
+% \jointinstitution{University of Western Maryland}
+% This is optional (default is Berkeley)
+% \campus{Berkeley}
+
+% ---------- Preliminary pages ----------
+% Suppress page anchors while the title, copyright, approval, and abstract pages are
+% produced. These pages otherwise create page.1, page.2, ... destinations
+% that conflict with the Arabic numbering used in the main matter.
+\hypersetup{pageanchor=false}
+\pagestyle{empty}
+
+\maketitle
+\copyrightpage
+\approvalpage
+
+\include{abstract}
+
+% ---------- Numbered front matter ----------
+\cleardoublepage
+\begin{frontmatter}
+
+% Re-enable page anchors only after front-matter numbering has begun.
+\hypersetup{pageanchor=true}
+
+\include{acknowledgments}
+
+% Contents and figure entries are populated by the project multi-pass build.
+\tableofcontents
+\clearpage
+
+%\listoftables
+%\clearpage
+
+\listoffigures
+\clearpage
+
+\end{frontmatter}
+
+% ---------- Main matter ----------
+\cleardoublepage
+% The frontmatter environment's \pagestyle{simple} is local to that
+% environment, so restore it here; otherwise the Introduction's later
+% pages inherit the empty style of the preliminary pages and print no number.
+\pagestyle{simple}
+
+% The end of frontmatter resets the main matter to Arabic page 1 exactly
+% once. The Introduction, chapters, bibliography, and appendices then share
+% one continuous page sequence.
+\include{introduction}
+
+\pagestyle{headings}
+
+% (Optional) \part{First Part}
+
+\include{chap1}
+\include{chap2}
+\include{chap3}
+\include{chap4}
+% The former graph/polytope chapter has been condensed into Future Directions
+% in chap5.tex, which now contains the Conclusions.
+\include{chap5}
+
+\printbibliography
+
+\include{appendix}
+
+\end{document}

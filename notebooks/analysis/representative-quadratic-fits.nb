@@ -1,0 +1,2286 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 14.3' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[    104789,       2394]
+NotebookOptionsPosition[     98438,       2263]
+NotebookOutlinePosition[    100750,       2313]
+CellTagsIndexPosition[    100671,       2308]
+WindowTitle->representative-quadratic-fits.nb
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Chapter 4", "Title",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"2c2c4b10-f1a5-4a62-9449-04444252bd48"],
+
+Cell["Representative Quadratic Fits", "Subtitle",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"ba0763a9-7ef0-438a-b44e-a473e4cc8c8d"],
+
+Cell[CellGroupData[{
+
+Cell["Purpose", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"595c562a-8886-4375-8fba-f9747579e82a"],
+
+Cell[TextData[{
+ "Imports Monte Carlo convexification-time sample means and produces representative \
+zero-intercept quadratic fits for SRC and SC at ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[Alpha]", "=", "0.30"}], TraditionalForm]],
+  FormatType->TraditionalForm,ExpressionUUID->
+  "60d3d8bf-e091-4012-942e-35ecc51b43fd"],
+ "."
+}], "Text",
+ CellChangeTimes->{{3.995734993575879*^9, 3.995735003732996*^9}},
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"491c51cc-f8a4-49dd-8bae-543286616530"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Inputs", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"f45e6a22-8e7c-4ed4-936d-edbf3329b681"],
+
+Cell["\<\
+Input file: data/convexification-means-n4-24-k4096.csv.\
+\>", "Text",
+ CellChangeTimes->{{3.995737006437214*^9, 3.9957370261386766`*^9}, 
+   3.9959071600395107`*^9},
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"37fffcd8-9b94-4621-8fa0-714f42f7c2dd"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Outputs", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"95b636e0-dee5-4cef-80d2-5f9ec087b28d"],
+
+Cell["\<\
+Output file: figures/convexification-quadratic-fit-alpha030-src-sc.pdf.\
+\>", "Text",
+ CellChangeTimes->{
+  3.995572091010071*^9, {3.995737000383361*^9, 3.995737002620737*^9}},
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"ba4303f2-2b23-4de8-8167-e602743f98e1"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Initialization", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"adcca2db-e50a-494a-81c8-04f76c5b971a"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Scan[
+  Function[name,
+    If[
+      NameQ[name],
+      Remove[name]
+    ]
+  ],
+  {
+    \"Global`InitializeThesisProject\",
+    \"Global`FindThesisProjectDirectory\",
+    \"Global`EnsureDirectory\",
+    \"Global`projectDirectory\",
+    \"Global`dataDirectory\",
+    \"Global`figureDirectory\",
+    \"Global`tablesDirectory\",
+    \"Global`packagesDirectory\"
+  }
+];
+
+notebookDirectory =
+  DirectoryName[
+    NotebookFileName[]
+  ];
+
+packageRoot =
+  SelectFirst[
+    NestWhileList[
+      DirectoryName,
+      notebookDirectory,
+      DirectoryName[#] =!= # &
+    ],
+    FileExistsQ[
+      FileNameJoin[
+        {
+          #,
+          \"packages\",
+          \"ThesisInitialization.wl\"
+        }
+      ]
+    ] &,
+    Missing[\"PackageNotFound\"]
+  ];
+
+If[
+  MissingQ[packageRoot],
+  Print[
+    \"Could not locate packages/ThesisInitialization.wl above \",
+    notebookDirectory
+  ];
+  Abort[]
+];
+
+Get[
+  FileNameJoin[
+    {
+      packageRoot,
+      \"packages\",
+      \"ThesisInitialization.wl\"
+    }
+  ]
+];
+
+InitializeThesisProject[
+  notebookDirectory
+];\
+\>", "Input",
+ InitializationCell->True,
+ CellTags->"CanonicalHeader",
+ CellLabel->"In[12]:=",ExpressionUUID->"0c10f5f8-8817-49fb-b8a9-b8cf2ebab49d"],
+
+Cell[CellGroupData[{
+
+
+}, Open  ]]
+}, Open  ]],
+
+Cell["\<\
+ClearAll[
+  targetAlpha,
+  nMin,
+  nMax,
+
+  dataFile,
+  rawTable,
+  headers,
+  data,
+  requiredHeaders,
+
+  coerceNumber,
+  validRowQ,
+  alphaMatchQ,
+  fitMetric,
+  makePanel,
+
+  srcResult,
+  scResult,
+  figure,
+  outputFile,
+
+  x,
+  n
+];
+
+targetAlpha = 0.30;
+nMin = 16;
+nMax = 24;\
+\>", "Input",
+ CellChangeTimes->{
+  3.9940896096360197`*^9, {3.994362710660681*^9, 3.9943627173077383`*^9}},
+ CellLabel->"In[23]:=",ExpressionUUID->"f13a0c01-d93d-43f0-b7b8-87c46aa1613d"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["1. Import the simulation CSV", "Section",ExpressionUUID->"d018754a-23e8-4c4d-8321-20cec2817552"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+dataFile =
+  FileNameJoin[
+    {
+      dataDirectory,
+      \"convexification-means-n4-24-k4096.csv\"
+    }
+  ];
+
+If[
+  ! FileExistsQ[dataFile],
+  Print[
+    \"Could not locate: \",
+    dataFile
+  ];
+  Abort[];
+];
+
+rawTable =
+  Import[
+    dataFile,
+    \"CSV\"
+  ];
+
+headers =
+  First[rawTable];
+
+data =
+  AssociationThread[
+      headers,
+      #
+    ] & /@
+    Rest[rawTable];
+
+Print[
+  \"Imported \",
+  Length[data],
+  \" rows from \",
+  dataFile
+];\
+\>", "Input",
+ CellChangeTimes->{
+  3.994089560193409*^9, {3.9951338502706537`*^9, 3.995133897760456*^9}, {
+   3.9955631376801987`*^9, 3.99556314001327*^9}, {3.995563226044018*^9, 
+   3.99556323375211*^9}, {3.995563338584309*^9, 3.995563355211742*^9}, {
+   3.9955634290840063`*^9, 3.995563430734193*^9}, {3.995906080455154*^9, 
+   3.9959060842613363`*^9}},
+ CellLabel->"In[28]:=",ExpressionUUID->"a91a41b2-993c-43fd-ae5b-814bca7b4518"]
+}, Open  ]],
+
+Cell["Expected columns: Alpha, N, AvgMsrcRetained, AvgMscRetained.", "Text",ExpressionUUID->"24f00e5f-9c82-49a4-a11c-d797b9e20748"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["2. Validate and normalize the data", "Section",ExpressionUUID->"1e387f0a-291f-4f99-b34b-fc2ef02a1dbb"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+requiredHeaders = {\"Alpha\", \"N\", \"AvgMsrcRetained\", \"AvgMscRetained\"};
+
+If[!ValueQ[data],
+  MessageDialog[\"No data are loaded. Import the CSV file first.\"];
+  Abort[]
+];
+
+If[Complement[requiredHeaders, Keys[First[data]]] =!= {},
+  MessageDialog[
+    \"Missing required columns: \" <>
+      StringRiffle[Complement[requiredHeaders, Keys[First[data]]], \", \"]
+  ];
+  Abort[]
+];
+
+coerceNumber[x_] := Which[
+  NumericQ[x], N[x],
+  StringQ[x], Quiet@Check[N@ToExpression[x], Missing[\"NotNumeric\"]],
+  True, Missing[\"NotNumeric\"]
+];
+
+data = Map[Map[coerceNumber, KeyTake[#, requiredHeaders]] &, data];
+validRowQ[row_] := And @@ (NumericQ[row[#]] & /@ requiredHeaders);
+data = Select[data, validRowQ];
+alphaMatchQ[x_, target_] := Abs[x - target] < 10^-10;
+
+Print[\"Valid rows retained: \", Length[data], \".\"];\
+\>", "Input",
+ CellLabel->"In[39]:=",ExpressionUUID->"b204cc52-ff9a-40d4-b6bf-f3e9180eca41"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"Valid rows retained: \"\>", "\[InvisibleSpace]", "168", 
+   "\[InvisibleSpace]", "\<\".\"\>"}],
+  SequenceForm["Valid rows retained: ", 168, "."],
+  Editable->False]], "Print",
+ CellChangeTimes->{
+  3.993928074143078*^9, 3.994088269226769*^9, 3.994089641591981*^9, 
+   3.994095798561575*^9, 3.994198938401678*^9, 3.994362800690733*^9, 
+   3.99436283217802*^9, {3.995133787911339*^9, 3.995133800916131*^9}, 
+   3.995133867900588*^9, 3.9951340453808327`*^9, 3.995134704435315*^9, 
+   3.995138655226221*^9, 3.9954805097163897`*^9, 3.995906108415704*^9, 
+   3.995981262633185*^9, 3.997014850553462*^9, 3.997019402090962*^9},
+ CellLabel->
+  "During evaluation of \
+In[39]:=",ExpressionUUID->"121a3fd8-ce4b-48b5-b134-48189c0c8caf"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["3. Fit zero-intercept models against n^2", "Section",ExpressionUUID->"fe11c675-95ce-4e8b-a47e-d0c576513641"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+fitMetric[metric_] := Module[
+  {rows, points, model, a, r2},
+
+  rows = Select[
+    data,
+    alphaMatchQ[#[\"Alpha\"], targetAlpha] &&
+      nMin <= #[\"N\"] <= nMax &
+  ];
+
+  points = SortBy[
+    ({#[\"N\"]^2, #[metric]} &) /@ rows,
+    First
+  ];
+
+  If[points === {},
+    Return[<|\"Metric\" -> metric, \"Points\" -> {},
+      \"Model\" -> Missing[\"NoData\"]|>]
+  ];
+
+  model = LinearModelFit[
+    points,
+    x,
+    x,
+    IncludeConstantBasis -> False
+  ];
+
+  a = First@Flatten@{model[\"BestFitParameters\"]};
+  r2 = model[\"RSquared\"];
+
+  <|
+    \"Metric\" -> metric,
+    \"Points\" -> points,
+    \"Model\" -> model,
+    \"Coefficient\" -> a,
+    \"RSquared\" -> r2
+  |>
+];
+
+srcResult = fitMetric[\"AvgMsrcRetained\"];
+scResult = fitMetric[\"AvgMscRetained\"];
+
+Dataset@{
+  <|\"Metric\" -> \"SRC\", \"a\" -> srcResult[\"Coefficient\"],
+    \"R2\" -> srcResult[\"RSquared\"]|>,
+  <|\"Metric\" -> \"SC\", \"a\" -> scResult[\"Coefficient\"],
+    \"R2\" -> scResult[\"RSquared\"]|>
+}\
+\>", "Input",
+ CellLabel->"In[53]:=",ExpressionUUID->"ff039787-6d7f-40c7-90fd-b238a09e506b"],
+
+Cell[BoxData[
+ TagBox[
+  TagBox[
+   DynamicModuleBox[{TypeSystem`NestedGrid`PackagePrivate`$state$$ = <|
+    "InitialData" -> {<|
+       "Metric" -> "SRC", "a" -> 0.148954505026764, "R2" -> 
+        0.999865642443553|>, <|
+       "Metric" -> "SC", "a" -> 0.20033127042618024`, "R2" -> 
+        0.9999213447271754|>}, "AllowEmbedding" -> True, "InitialShape" -> 
+     TypeSystem`PackageScope`HeaderShape[<|{All, "Metric"} -> 1, {All, "a"} -> 
+        1, {All, "R2"} -> 1|>, 
+       TypeSystem`PackageScope`Limited[
+        TypeSystem`PackageScope`ColumnShape[
+         TypeSystem`PackageScope`Limited[
+          
+          TypeSystem`PackageScope`RowShape[<|
+           "Metric" -> TypeSystem`PackageScope`AtomShape[33.6], "a" -> 
+            TypeSystem`PackageScope`AtomShape[60], "R2" -> 
+            TypeSystem`PackageScope`AtomShape[60]|>], 
+          DirectedInfinity[1], 3, {All}]], 2, 
+        DirectedInfinity[1], {}]], "InitialType" -> TypeSystem`Vector[
+       TypeSystem`Struct[{"Metric", "a", "R2"}, {
+         TypeSystem`Atom[String], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real]}], 2], "Meta" -> <||>, "RowTarget" -> 20, 
+     "ColumnTarget" -> 10, "Shape" -> 
+     TypeSystem`PackageScope`HeaderShape[<|{All, "Metric"} -> 1, {All, "a"} -> 
+        1, {All, "R2"} -> 1|>, 
+       TypeSystem`PackageScope`Limited[
+        TypeSystem`PackageScope`ColumnShape[
+         TypeSystem`PackageScope`Limited[
+          
+          TypeSystem`PackageScope`RowShape[<|
+           "Metric" -> TypeSystem`PackageScope`AtomShape[33.6], "a" -> 
+            TypeSystem`PackageScope`AtomShape[60], "R2" -> 
+            TypeSystem`PackageScope`AtomShape[60]|>], 
+          DirectedInfinity[1], 3, {All}]], 2, 
+        DirectedInfinity[1], {}]], "Type" -> TypeSystem`Vector[
+       TypeSystem`Struct[{"Metric", "a", "R2"}, {
+         TypeSystem`Atom[String], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real]}], 2], "Path" -> {}, "DisplayedRowCount" -> 2, 
+     "DisplayedColumnCount" -> 3, "DataRowCount" -> 2, "DataColumnCount" -> 3,
+      "SortPaths" -> {}, "SortDirections" -> {}, "HiddenItemsMap" -> Null, 
+     "UpdateType" -> 1|>, TypeSystem`NestedGrid`PackagePrivate`$outputID$$, 
+    TypeSystem`NestedGrid`PackagePrivate`$path$$ = {}, 
+    TypeSystem`NestedGrid`PackagePrivate`$vPos$$ = 1, 
+    TypeSystem`NestedGrid`PackagePrivate`$hPos$$ = 1, 
+    TypeSystem`NestedGrid`PackagePrivate`$grid$$ = 
+    DynamicModule[{
+     TypeSystem`NestedGrid`PackagePrivate`renderedGrid = Deploy[
+        Style[
+         Grid[{{
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["Metric", 
+                  Style[
+                  "Metric", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "Metric"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "Metric"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["a", 
+                  Style[
+                  "a", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "a"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{All, "a"},
+                 "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["R2", 
+                  Style[
+                  "R2", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "R2"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "R2"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}]}, {
+            Item[
+             Pane[
+              Annotation["SRC", 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["Metric"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{33.6, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.148955"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["a"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999866"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["R2"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation["SC", 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["Metric"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{33.6, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.200331"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["a"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999921"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["R2"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}}, 
+          BaseStyle -> {
+           ContextMenu -> 
+            Dynamic[TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger; 
+              Which[TypeSystem`NestedGrid`PackagePrivate`$lastOutputID =!= 
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                 TypeSystem`NestedGrid`PackagePrivate`$outputID$$], {}, 
+                TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger === 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenuTrigger, 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenu, True, 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenuTrigger = 
+                 TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger; 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenu = 
+                 Block[{TypeSystem`NestedGrid`PackagePrivate`$globalScrollPos = \
+{TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$}}, 
+                   
+                   With[{TypeSystem`NestedGrid`PackagePrivate`lastPath$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPathType, 
+                    TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$\
+lastPathIsLeafHeader, TypeSystem`NestedGrid`PackagePrivate`headerHidden$ = And[
+                    MatchQ[TypeSystem`NestedGrid`PackagePrivate`$lastPathType, 
+                    Alternatives["RowHeader", "ColumnHeader"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`headerHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$]], 
+                    TypeSystem`NestedGrid`PackagePrivate`allHidden$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`allHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`anyHidden$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`anyHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`columnSortDirection[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$[
+                    "SortPaths"], 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$[
+                    "SortDirections"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`haveData$ = Not[
+                    FailureQ[
+                    TypeSystem`NestedGrid`PackagePrivate`datasetInitialData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$]]], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$ = Not[
+                    FreeQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, Keys]]}, 
+                    Join[{
+                    If[
+                    Or[
+                    Not[TypeSystem`NestedGrid`PackagePrivate`haveData$], 
+                    Not[TypeSystem`NestedGrid`PackagePrivate`anyHidden$], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$], 
+                    Nothing, 
+                    MenuItem[
+                    "Show " <> 
+                    Which[TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "Item", "", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "RowHeader", "Row", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "ColumnHeader", "Column", True, ""], 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateHiddenItems[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "remove"]], MenuEvaluator -> Automatic]], 
+                    If[
+                    Or[
+                    Not[TypeSystem`NestedGrid`PackagePrivate`haveData$], 
+                    TypeSystem`NestedGrid`PackagePrivate`pathEmptyQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$, 
+                    And[
+                    TypeSystem`NestedGrid`PackagePrivate`allHidden$, 
+                    TypeSystem`NestedGrid`PackagePrivate`headerHidden$]], 
+                    Nothing, 
+                    MenuItem[
+                    "Hide " <> 
+                    Which[TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "Item", "", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "RowHeader", "Row", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "ColumnHeader", "Column", True, ""], 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateHiddenItems[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, "add"]], 
+                    MenuEvaluator -> Automatic]], Delimiter}, 
+                    If[
+                    And[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MatchQ[TypeSystem`NestedGrid`PackagePrivate`lastPathType$, 
+                    Alternatives["ColumnHeader", "KeyDummy"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$, 
+                    Not[TypeSystem`NestedGrid`PackagePrivate`allHidden$]], {
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    "Ascending", 
+                    MenuItem["Sort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "Ascending"]], MenuEvaluator -> Automatic], Nothing], 
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    "Descending", 
+                    MenuItem["Reverse Sort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "Descending"]], MenuEvaluator -> Automatic], Nothing], 
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    None, 
+                    MenuItem["Unsort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, None]], 
+                    MenuEvaluator -> Automatic], Nothing], Delimiter}, {}], {
+                    MenuItem["Copy Position to Clipboard", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentPosition[
+                    TypeSystem`NestedGrid`PackagePrivate`copyClip]], 
+                    MenuEvaluator -> Automatic], 
+                    If[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MenuItem["Copy Data to Clipboard", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`copyClip]], 
+                    MenuEvaluator -> Automatic], Nothing], Delimiter, 
+                    MenuItem["Paste Position in New Cell", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentPosition[
+                    TypeSystem`NestedGrid`PackagePrivate`cellPaste]], 
+                    MenuEvaluator -> Automatic], 
+                    If[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MenuItem["Paste Data in New Cell", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`cellPaste]], 
+                    MenuEvaluator -> Automatic], Nothing]}]]]]], FontFamily -> 
+            "Source Sans Pro", FontSize -> 14, FontWeight -> Plain}, Dividers -> 
+          All, FrameStyle -> 
+          RGBColor[0.749003690406716, 0.749003690406716, 0.749003690406716], 
+          Spacings -> {0, 0}, Alignment -> Left, 
+          BaseStyle -> {
+           FontFamily -> "Source Sans Pro", FontSize -> 14, FontWeight -> 
+            Plain}], LineBreakWithin -> False, ContextMenu -> {}, NumberMarks -> 
+         False, ShowAutoStyles -> False]], 
+      TypeSystem`NestedGrid`PackagePrivate`initialQ = True}, 
+     Dynamic[
+      TypeSystem`NestedGrid`PackagePrivate`setupViewPath[
+      TypeSystem`NestedGrid`PackagePrivate`$path$$, If[
+         Not[TypeSystem`NestedGrid`PackagePrivate`initialQ], 
+         Module[{
+          TypeSystem`NestedGrid`PackagePrivate`tmpGrid$ = $Failed, 
+           TypeSystem`NestedGrid`PackagePrivate`tmpData$ = 
+           TypeSystem`NestedGrid`PackagePrivate`datasetData[
+            TypeSystem`NestedGrid`PackagePrivate`$state$$]}, 
+          TypeSystem`NestedGrid`PackagePrivate`tmpGrid$ = If[
+             FailureQ[TypeSystem`NestedGrid`PackagePrivate`tmpData$], 
+             TypeSystem`NestedGrid`PackagePrivate`renderedGrid, 
+             TypeSystem`NestedGrid`PackagePrivate`renderGrid[
+             TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+              TypeSystem`NestedGrid`PackagePrivate`localHold[
+              TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+             TypeSystem`NestedGrid`PackagePrivate`tmpData$]]; If[
+            Not[
+             FailureQ[TypeSystem`NestedGrid`PackagePrivate`tmpGrid$]], 
+            TypeSystem`NestedGrid`PackagePrivate`renderedGrid = 
+            TypeSystem`NestedGrid`PackagePrivate`tmpGrid$]; Null]]; 
+       TypeSystem`NestedGrid`PackagePrivate`initialQ = False; 
+       TypeSystem`NestedGrid`PackagePrivate`$vPos$$; 
+       TypeSystem`NestedGrid`PackagePrivate`$hPos$$; If[
+         FailureQ[TypeSystem`NestedGrid`PackagePrivate`renderedGrid], 
+         TypeSystem`SparseGrid[
+          TypeSystem`H["(data no longer present)"]], 
+         TypeSystem`NestedGrid`PackagePrivate`renderedGrid]], 
+      TrackedSymbols :> {
+       TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$hPos$$}], 
+     DynamicModuleValues :> {}], 
+    TypeSystem`NestedGrid`PackagePrivate`$topBar$$ = Dynamic[
+     TypeSystem`NestedGrid`PackagePrivate`makeFramedBar[
+      TypeSystem`PackageScope`SubViewPathbar[
+      TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+       TypeSystem`NestedGrid`PackagePrivate`updateState[
+       TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+        TypeSystem`NestedGrid`PackagePrivate`localHold[
+        TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]]], 
+     TrackedSymbols :> {TypeSystem`NestedGrid`PackagePrivate`$path$$}], 
+    TypeSystem`NestedGrid`PackagePrivate`$bottomBar$$ = Dynamic[
+     Replace[
+      Replace[
+      TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$, {
+       TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][Null, 
+          Blank[]] -> "", TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`path$, 
+           Blank[]], 
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`pathType$, 
+           Blank[]], 
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$, 
+           Blank[]]] :> (
+         Increment[TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger]; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPath = 
+          TypeSystem`NestedGrid`PackagePrivate`path$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPathType = 
+          TypeSystem`NestedGrid`PackagePrivate`pathType$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPathIsLeafHeader = 
+          TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastOutputID = 
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+           TypeSystem`NestedGrid`PackagePrivate`$outputID$$]; 
+         TypeSystem`NestedGrid`PackagePrivate`makePathTrail[
+          TypeSystem`NestedGrid`PackagePrivate`path$, 
+           TypeSystem`NestedGrid`PackagePrivate`makePathElements]), Null :> 
+        Spacer[10], Blank[] :> Spacer[10]}], 
+      Pattern[TypeSystem`NestedGrid`PackagePrivate`bar, 
+        Except[
+         Alternatives[
+          Blank[Spacer], ""]]] :> 
+      TypeSystem`NestedGrid`PackagePrivate`makeFramedPathbar[
+       TypeSystem`NestedGrid`PackagePrivate`bar]], 
+     TrackedSymbols :> {
+      TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$}], 
+    TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$ = Null}, 
+    DynamicWrapperBox[
+     DynamicBox[ToBoxes[
+       Dataset`DatasetContent[
+       2, "Path" -> Hold[TypeSystem`NestedGrid`PackagePrivate`$path$$], 
+        "Grid" -> Hold[TypeSystem`NestedGrid`PackagePrivate`$grid$$], "State" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$state$$], "VPos" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$vPos$$], "HPos" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$hPos$$], "TopBar" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$topBar$$], "BottomBar" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$bottomBar$$], "OutputID" -> 
+        Hold[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]], StandardForm],
+      ImageSizeCache->{181.54, {37.530792236328125`, 43.262725830078125`}},
+      TrackedSymbols:>{
+       TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$grid$$}], 
+     TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$ = 
+     MouseAnnotation[],
+     ImageSizeCache->{181.54, {37.530792236328125`, 43.262725830078125`}}],
+    BaseStyle->{
+     LineBreakWithin -> False, 
+      LightDarkAutoColorRules -> <|"MarkedColors" -> True|>},
+    DynamicModuleValues:>{},
+    Initialization:>(TypeSystem`NestedGrid`PackagePrivate`$outputID$$ = 
+     CreateUUID[]),
+    UnsavedVariables:>{TypeSystem`NestedGrid`PackagePrivate`$outputID$$}],
+   Deploy,
+   DefaultBaseStyle->"Deploy"],
+  Dataset`InterpretDataset[1],
+  Editable->False,
+  SelectWithContents->True,
+  Selectable->False]], "Output",
+ CellChangeTimes->{
+  3.993928074244979*^9, 3.994088269267455*^9, 3.99408964162635*^9, 
+   3.9940957985920477`*^9, 3.994198938450577*^9, 3.994362800727109*^9, 
+   3.9943628321985598`*^9, {3.995133788757318*^9, 3.995133801611305*^9}, 
+   3.995133868699544*^9, 3.995134045428276*^9, 3.995134704483716*^9, 
+   3.995138655346591*^9, 3.995480516125428*^9, 3.995906108472966*^9, 
+   3.995981262680828*^9, 3.997014850608206*^9, 3.997019402201494*^9},
+ CellLabel->"Out[58]=",ExpressionUUID->"7122ab87-97aa-472e-aea4-ddf50de236f5"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["4. Produce the two-panel figure", "Section",ExpressionUUID->"5f56ce7d-3ff5-4583-a935-67f87fb42817"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+makePanel[result_, yLabel_] := Module[
+  {points, model, a, r2, xMin, xMax, dataPlot, fitPlot},
+
+  points = result[\"Points\"];
+  model = result[\"Model\"];
+  a = result[\"Coefficient\"];
+  r2 = result[\"RSquared\"];
+  {xMin, xMax} = MinMax[First /@ points];
+
+  dataPlot = ListPlot[
+    points,
+    PlotMarkers -> {Automatic, 8},
+    PlotStyle -> Directive[Black, PointSize[0.018]],
+    Frame -> True,
+    Axes -> False,
+    FrameLabel -> {
+      Style[TraditionalForm[n^2], 13],
+      Style[yLabel, 13]
+    },
+    PlotRange -> All,
+    ImagePadding -> {{70, 20}, {50, 35}},
+    BaseStyle -> {FontFamily -> \"Times\", FontSize -> 11},
+    GridLines -> Automatic,
+    GridLinesStyle -> Directive[GrayLevel[0.85], Thin],
+    ImageSize -> 500
+  ];
+
+  fitPlot = Plot[
+    model[x],
+    {x, xMin, xMax},
+    PlotStyle -> Directive[Black, Thick]
+  ];
+
+  Show[
+    dataPlot,
+    fitPlot,
+    Epilog -> {
+      Inset[
+        Framed[
+          Column[
+            {
+              Style[Row[{\"a = \", NumberForm[a, {8, 6}]}], 11],
+              Style[Row[{Superscript[\"R\", 2], \" = \",
+                NumberForm[r2, {8, 6}]}], 11]
+            },
+            Spacings -> 0.2
+          ],
+          Background -> White,
+          FrameStyle -> GrayLevel[0.75],
+          RoundingRadius -> 3
+        ],
+        Scaled[{0.72, 0.20}]
+      ]
+    }
+  ]
+];
+
+figure = GraphicsRow[
+  {
+    makePanel[
+      srcResult,
+      TraditionalForm@HoldForm[Subscript[OverBar[M], src]]
+    ],
+    makePanel[
+      scResult,
+      TraditionalForm@HoldForm[Subscript[OverBar[M], sc]]
+    ]
+  },
+  Spacings -> 0.25,
+  ImageSize -> 1100
+];
+
+figure\
+\>", "Input",
+ CellLabel->"In[59]:=",ExpressionUUID->"467e0fc9-a25b-41d5-8522-6c32ae56f820"],
+
+Cell[BoxData[
+ GraphicsBox[{{}, {InsetBox[
+     GraphicsBox[{{{}, 
+        InterpretationBox[{
+          TagBox[
+           TagBox[
+            {GrayLevel[0], PointSize[0.018], AbsoluteThickness[2], 
+             StyleBox[GeometricTransformationBox[InsetBox[
+                FormBox[
+                 StyleBox[
+                  GraphicsBox[
+                   {EdgeForm[None], DiskBox[{0, 0}]},
+                   PlotRangePadding->Scaled[0.15]],
+                  StripOnInput->False,
+                  GraphicsBoxOptions->{DefaultBaseStyle->Directive[
+                    AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 
+                    11, 
+                    GrayLevel[0], 
+                    PointSize[0.018]]}],
+                 TraditionalForm], {0., 0.}, Automatic, Offset[8]], {{{256., 
+               38.332763671875}}, {{289., 42.518310546875}}, {{324., 
+               49.078369140625}}, {{361., 53.911865234375}}, {{400., 
+               58.140380859375}}, {{441., 65.274658203125}}, {{484., 
+               71.92529296875}}, {{529., 79.99658203125}}, {{576., 
+               85.78564453125}}}],
+              FontFamily->"Times",
+              FontSize->11]},
+            Annotation[#, "Charting`Private`Tag#1"]& ],
+           {
+           "WolframDynamicHighlight", <|
+            "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>}], 
+          StyleBox[
+           DynamicBox[(Charting`HighlightActionBox["DynamicHighlight", {}, 
+             Slot["HighlightElements"], 
+             Slot["LayoutOptions"], 
+             Slot["Meta"], 
+             Charting`HighlightActionFunction["DynamicHighlight", {{
+                Annotation[{
+                  Directive[
+                   AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 
+                   11, 
+                   GrayLevel[0], 
+                   PointSize[0.018]], 
+                  GeometricTransformation[
+                   Inset[
+                    Style[
+                    Graphics[{
+                    EdgeForm[], 
+                    Disk[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], 
+                    GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 
+                    11, 
+                    GrayLevel[0], 
+                    PointSize[0.018]]}], {0., 0.}, Automatic, 
+                    Offset[8]], {{{256., 38.332763671875}}, {{289., 
+                   42.518310546875}}, {{324., 49.078369140625}}, {{361., 
+                   53.911865234375}}, {{400., 58.140380859375}}, {{441., 
+                   65.274658203125}}, {{484., 71.92529296875}}, {{529., 
+                   79.99658203125}}, {{576., 85.78564453125}}}]}, 
+                 "Charting`Private`Tag#1"]}}, <|
+              "HighlightElements" -> <|
+                "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+               "LayoutOptions" -> <|
+                "PanelPlotLayout" -> <||>, 
+                 "PlotRange" -> {{249.33333333333388`, 576.}, {
+                   0, 85.78564453125}}, 
+                 "Frame" -> {{True, True}, {True, True}}, 
+                 "AxesOrigin" -> {249.33333333333388`, 0}, 
+                 "ImageSize" -> {500, 500/GoldenRatio}, 
+                 "Axes" -> {False, False}, 
+                 "LabelStyle" -> {FontFamily -> "Times", FontSize -> 11}, 
+                 "AspectRatio" -> GoldenRatio^(-1), "DefaultStyle" -> {
+                   Directive[
+                    AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 
+                    11, 
+                    GrayLevel[0], 
+                    PointSize[0.018]]}, 
+                 "HighlightLabelingFunctions" -> <|
+                  "CoordinatesToolOptions" -> ({
+                    (Identity[#]& )[
+                    Part[#, 1]], 
+                    (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                   "ScalingFunctions" -> {{Identity, Identity}, {
+                    Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+                 False|>, 
+               "Meta" -> <|
+                "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+                 "Function" -> ListPlot, "GroupHighlight" -> False|>|>]]& )[<|
+             "HighlightElements" -> <|
+               "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+              "LayoutOptions" -> <|
+               "PanelPlotLayout" -> <||>, 
+                "PlotRange" -> {{249.33333333333388`, 576.}, {
+                  0, 85.78564453125}}, 
+                "Frame" -> {{True, True}, {True, True}}, 
+                "AxesOrigin" -> {249.33333333333388`, 0}, 
+                "ImageSize" -> {500, 500/GoldenRatio}, 
+                "Axes" -> {False, False}, 
+                "LabelStyle" -> {FontFamily -> "Times", FontSize -> 11}, 
+                "AspectRatio" -> GoldenRatio^(-1), "DefaultStyle" -> {
+                  Directive[
+                   AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 
+                   11, 
+                   GrayLevel[0], 
+                   PointSize[0.018]]}, 
+                "HighlightLabelingFunctions" -> <|
+                 "CoordinatesToolOptions" -> ({
+                    (Identity[#]& )[
+                    Part[#, 1]], 
+                    (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                  "ScalingFunctions" -> {{Identity, Identity}, {
+                    Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+                False|>, 
+              "Meta" -> <|
+               "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+                "Function" -> ListPlot, "GroupHighlight" -> False|>|>],
+            
+            ImageSizeCache->{{
+             4.503599627370496*^15, -4.503599627370496*^15}, {
+             4.503599627370496*^15, -4.503599627370496*^15}}],
+           Selectable->False]},
+         Annotation[{{
+            Annotation[{
+              Directive[
+               AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 11, 
+               GrayLevel[0], 
+               PointSize[0.018]], 
+              GeometricTransformation[
+               Inset[
+                Style[
+                 Graphics[{
+                   EdgeForm[], 
+                   Disk[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], 
+                 GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 
+                    11, 
+                    GrayLevel[0], 
+                    PointSize[0.018]]}], {0., 0.}, Automatic, 
+                Offset[8]], {{{256., 38.332763671875}}, {{289., 
+               42.518310546875}}, {{324., 49.078369140625}}, {{361., 
+               53.911865234375}}, {{400., 58.140380859375}}, {{441., 
+               65.274658203125}}, {{484., 71.92529296875}}, {{529., 
+               79.99658203125}}, {{576., 85.78564453125}}}]}, 
+             "Charting`Private`Tag#1"]}}, <|
+          "HighlightElements" -> <|
+            "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+           "LayoutOptions" -> <|
+            "PanelPlotLayout" -> <||>, 
+             "PlotRange" -> {{249.33333333333388`, 576.}, {
+               0, 85.78564453125}}, "Frame" -> {{True, True}, {True, True}}, 
+             "AxesOrigin" -> {249.33333333333388`, 0}, 
+             "ImageSize" -> {500, 500/GoldenRatio}, "Axes" -> {False, False}, 
+             "LabelStyle" -> {FontFamily -> "Times", FontSize -> 11}, 
+             "AspectRatio" -> GoldenRatio^(-1), "DefaultStyle" -> {
+               Directive[
+                AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 11, 
+                GrayLevel[0], 
+                PointSize[0.018]]}, 
+             "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                 (Identity[#]& )[
+                  Part[#, 1]], 
+                 (Identity[#]& )[
+                  Part[#, 2]]}& ), 
+               "ScalingFunctions" -> {{Identity, Identity}, {
+                 Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+             False|>, 
+           "Meta" -> <|
+            "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+             "Function" -> ListPlot, "GroupHighlight" -> False|>|>, 
+          "DynamicHighlight"]], {{}, {}}}, 
+       InterpretationBox[{
+         TagBox[{{{}, {}, 
+            TagBox[
+             {GrayLevel[0], Thickness[Large], Opacity[1.], 
+              LineBox[CompressedData["
+1:eJwVz3k01AkAB/CRSLKiNVZpQ6rd1qNYSWqmr8Yx45gZM34Ps9tBGDmnGfdg
+/GyiXoeish3aailauXqWeSVhtY7KUUrrkWVJIleyZoa1f3zf933/+3zNAqJ4
+QcsoFIrnUv7vfTrdmhSKCNlOFOWEHgO6ddEa59VEqLyhUm9bw0B3nN7yTeoi
+vF6YX1ViwIBowFWNqSnC19WfjCOMGLgur1Sc1RGh0HJ094gJA8qQnAmTtSI8
+MuyS9lsxUPkH581eGxFG391VtHswYCFrLJYFiuB82kdRnslAimdPsKRdhOfP
+8+oztJ3w+ctrTVY7j2LvbxxK3U9O8MmzYY9ePorBS47xV+adYHZsYtB4hRj+
+yebVGVJn6Af4bTYIF6NBGRnZPe2MsCvv41K7xViIKfpAi3VBcS73w5iTBFEL
+WwocZ11APeOvbV4oQaPpFy+KIlwx3HvZoZUajZk9A81bPrqi7xuZAU0aDa3p
+jXZaIUzU2NrrlfRGg1d1qyezl4kV19ZuuOAWg+g4A4/1B1mIVeW/3FcSA2nb
++DbqKxa41YLrgetjITCv7jH1c4P+rsGTGRmxEKU3NLS8dsNcqZGpeDQW4eQu
+sx6OO1jHYp60+cSBHpfnstjmjlpOstHnB3H4rBnxNoPlgRuxxdJz38UjI8uC
+Yd7qgVD/corlxXiwt1r07/fwhJ9TwLas+XgofsiZVtV7ojzNQSQUJkCWOfas
+1JkN6+qHAs2nCRhhl25oqmHjUgVVWLA9ESc23S9M3cGBcOXFdPnVRKjN3Fa5
+VXKw3+ex50U1KUruLTtM+4qLhxTqt0ORUrAOFd494MuFRiRt0843Ush+njjH
+yeVC0qnXzKEn4c71cJvpTi7cc3TSeoqS8ODmoZ2/GHiB5VkxsF0vGfXiE7OL
+XC9YNVsJj0uSEdzM42875YXkmx1KTl8yZjbkGIS0emFKbLann5GCGGhn8bV4
+aM/LPT1UmoL+A3NRTBYPXXXyzApDGRzdjLUn0nmoLyrLJxNl2POw11H4mId1
+420v6odk2Gi5rndYjY+WnKddQ5tToThy0taYzgf9rUtr/o+pqL0l/ugj4yP/
+dBEv6HwqTIMUroGP+DD5faA4syEVkukqgbmCD7au9Zqh+VSUp4y3j+72RlY/
+3/22JYnBLl91Ybw3Gg39qUcOkiirPNxRVuGNsoS0d4EXSIRmD2loznijxDch
+q+EJCUNa3rTOdgK2j7em5P9Jok+upTSyJlC19U3Y8SYSBfaS5ZttCNTNO7gy
+W0jY2zKpNFsCL68qVS3PSAgspuwi7Ako3srCOl+SyFvrkvgUBFyPHHf5e4DE
+ltkxyhkvAq3tdrb1gyTGJb4rL/MIcB2GzX79h0TlZJ1+AZ+AYBVTFTRMgjl2
+aWMNQSCieOX9kfdL3kFHp3E/AtmTp8wmJ0nc67iQwQ4gYCSgre6YIhHLpWQJ
+DhO4WjemLJ8mQX8WmhscSKAgm/06+hOJtqa9hSnBBKp36J2dmyMxVTvSfC+U
+AD2vNqn7XxJyunenPGzpn+bRUPk8ibQHNX81hi95X7U7JylJGFRlf+iNJOCF
+tO/3q0j07FiYeR9FoOuOjRl9gUR+RYhqVrTk1x/QNVkkEWHdqaEuJtCXkK1c
+XNp2JTTd1RIC/wGhnj+C
+               "]]},
+             Annotation[#, "Charting`Private`Tag#1"]& ]}, {}},
+          {
+          "WolframDynamicHighlight", <|
+           "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>}], 
+         StyleBox[
+          DynamicBox[(Charting`HighlightActionBox["DynamicHighlight", {}, 
+            Slot["HighlightElements"], 
+            Slot["LayoutOptions"], 
+            Slot["Meta"], 
+            Charting`HighlightActionFunction["DynamicHighlight", {{{{}, {}, 
+                Annotation[{
+                  Directive[
+                   Opacity[1.], 
+                   AbsoluteThickness[2], 
+                   GrayLevel[0], 
+                   Thickness[Large]], 
+                  Line[CompressedData["
+1:eJwVz3k01AkAB/CRSLKiNVZpQ6rd1qNYSWqmr8Yx45gZM34Ps9tBGDmnGfdg
+/GyiXoeish3aailauXqWeSVhtY7KUUrrkWVJIleyZoa1f3zf933/+3zNAqJ4
+QcsoFIrnUv7vfTrdmhSKCNlOFOWEHgO6ddEa59VEqLyhUm9bw0B3nN7yTeoi
+vF6YX1ViwIBowFWNqSnC19WfjCOMGLgur1Sc1RGh0HJ094gJA8qQnAmTtSI8
+MuyS9lsxUPkH581eGxFG391VtHswYCFrLJYFiuB82kdRnslAimdPsKRdhOfP
+8+oztJ3w+ctrTVY7j2LvbxxK3U9O8MmzYY9ePorBS47xV+adYHZsYtB4hRj+
+yebVGVJn6Af4bTYIF6NBGRnZPe2MsCvv41K7xViIKfpAi3VBcS73w5iTBFEL
+WwocZ11APeOvbV4oQaPpFy+KIlwx3HvZoZUajZk9A81bPrqi7xuZAU0aDa3p
+jXZaIUzU2NrrlfRGg1d1qyezl4kV19ZuuOAWg+g4A4/1B1mIVeW/3FcSA2nb
++DbqKxa41YLrgetjITCv7jH1c4P+rsGTGRmxEKU3NLS8dsNcqZGpeDQW4eQu
+sx6OO1jHYp60+cSBHpfnstjmjlpOstHnB3H4rBnxNoPlgRuxxdJz38UjI8uC
+Yd7qgVD/corlxXiwt1r07/fwhJ9TwLas+XgofsiZVtV7ojzNQSQUJkCWOfas
+1JkN6+qHAs2nCRhhl25oqmHjUgVVWLA9ESc23S9M3cGBcOXFdPnVRKjN3Fa5
+VXKw3+ex50U1KUruLTtM+4qLhxTqt0ORUrAOFd494MuFRiRt0843Ush+njjH
+yeVC0qnXzKEn4c71cJvpTi7cc3TSeoqS8ODmoZ2/GHiB5VkxsF0vGfXiE7OL
+XC9YNVsJj0uSEdzM42875YXkmx1KTl8yZjbkGIS0emFKbLann5GCGGhn8bV4
+aM/LPT1UmoL+A3NRTBYPXXXyzApDGRzdjLUn0nmoLyrLJxNl2POw11H4mId1
+420v6odk2Gi5rndYjY+WnKddQ5tToThy0taYzgf9rUtr/o+pqL0l/ugj4yP/
+dBEv6HwqTIMUroGP+DD5faA4syEVkukqgbmCD7au9Zqh+VSUp4y3j+72RlY/
+3/22JYnBLl91Ybw3Gg39qUcOkiirPNxRVuGNsoS0d4EXSIRmD2loznijxDch
+q+EJCUNa3rTOdgK2j7em5P9Jok+upTSyJlC19U3Y8SYSBfaS5ZttCNTNO7gy
+W0jY2zKpNFsCL68qVS3PSAgspuwi7Ako3srCOl+SyFvrkvgUBFyPHHf5e4DE
+ltkxyhkvAq3tdrb1gyTGJb4rL/MIcB2GzX79h0TlZJ1+AZ+AYBVTFTRMgjl2
+aWMNQSCieOX9kfdL3kFHp3E/AtmTp8wmJ0nc67iQwQ4gYCSgre6YIhHLpWQJ
+DhO4WjemLJ8mQX8WmhscSKAgm/06+hOJtqa9hSnBBKp36J2dmyMxVTvSfC+U
+AD2vNqn7XxJyunenPGzpn+bRUPk8ibQHNX81hi95X7U7JylJGFRlf+iNJOCF
+tO/3q0j07FiYeR9FoOuOjRl9gUR+RYhqVrTk1x/QNVkkEWHdqaEuJtCXkK1c
+XNp2JTTd1RIC/wGhnj+C
+                   "]]}, "Charting`Private`Tag#1"]}}, {}}, <|
+             "HighlightElements" -> <|
+               "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+              "LayoutOptions" -> <|
+               "PanelPlotLayout" -> <||>, 
+                "PlotRange" -> {{256., 576.}, {38.1323542596157, 
+                 85.79779392265195}}, 
+                "Frame" -> {{False, False}, {False, False}}, 
+                "AxesOrigin" -> {256.00000000000057`, 38.13235425961579}, 
+                "ImageSize" -> {360, 360/GoldenRatio}, "Axes" -> {True, True},
+                 "LabelStyle" -> {}, "AspectRatio" -> GoldenRatio^(-1), 
+                "DefaultStyle" -> {
+                  Directive[
+                   Opacity[1.], 
+                   AbsoluteThickness[2], 
+                   GrayLevel[0], 
+                   Thickness[Large]]}, 
+                "HighlightLabelingFunctions" -> <|
+                 "CoordinatesToolOptions" -> ({
+                    (Identity[#]& )[
+                    Part[#, 1]], 
+                    (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                  "ScalingFunctions" -> {{Identity, Identity}, {
+                    Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+                False|>, 
+              "Meta" -> <|
+               "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+                "Function" -> Plot, "GroupHighlight" -> False|>|>]]& )[<|
+            "HighlightElements" -> <|
+              "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+             "LayoutOptions" -> <|
+              "PanelPlotLayout" -> <||>, 
+               "PlotRange" -> {{256., 576.}, {38.1323542596157, 
+                85.79779392265195}}, 
+               "Frame" -> {{False, False}, {False, False}}, 
+               "AxesOrigin" -> {256.00000000000057`, 38.13235425961579}, 
+               "ImageSize" -> {360, 360/GoldenRatio}, "Axes" -> {True, True}, 
+               "LabelStyle" -> {}, "AspectRatio" -> GoldenRatio^(-1), 
+               "DefaultStyle" -> {
+                 Directive[
+                  Opacity[1.], 
+                  AbsoluteThickness[2], 
+                  GrayLevel[0], 
+                  Thickness[Large]]}, 
+               "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                   (Identity[#]& )[
+                    Part[#, 1]], 
+                   (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                 "ScalingFunctions" -> {{Identity, Identity}, {
+                   Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+               False|>, 
+             "Meta" -> <|
+              "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+               "Function" -> Plot, "GroupHighlight" -> False|>|>],
+           
+           ImageSizeCache->{{4.503599627370496*^15, -4.503599627370496*^15}, {
+            4.503599627370496*^15, -4.503599627370496*^15}}],
+          Selectable->False]},
+        Annotation[{{{{}, {}, 
+            Annotation[{
+              Directive[
+               Opacity[1.], 
+               AbsoluteThickness[2], 
+               GrayLevel[0], 
+               Thickness[Large]], 
+              Line[CompressedData["
+1:eJwVz3k01AkAB/CRSLKiNVZpQ6rd1qNYSWqmr8Yx45gZM34Ps9tBGDmnGfdg
+/GyiXoeish3aailauXqWeSVhtY7KUUrrkWVJIleyZoa1f3zf933/+3zNAqJ4
+QcsoFIrnUv7vfTrdmhSKCNlOFOWEHgO6ddEa59VEqLyhUm9bw0B3nN7yTeoi
+vF6YX1ViwIBowFWNqSnC19WfjCOMGLgur1Sc1RGh0HJ094gJA8qQnAmTtSI8
+MuyS9lsxUPkH581eGxFG391VtHswYCFrLJYFiuB82kdRnslAimdPsKRdhOfP
+8+oztJ3w+ctrTVY7j2LvbxxK3U9O8MmzYY9ePorBS47xV+adYHZsYtB4hRj+
+yebVGVJn6Af4bTYIF6NBGRnZPe2MsCvv41K7xViIKfpAi3VBcS73w5iTBFEL
+WwocZ11APeOvbV4oQaPpFy+KIlwx3HvZoZUajZk9A81bPrqi7xuZAU0aDa3p
+jXZaIUzU2NrrlfRGg1d1qyezl4kV19ZuuOAWg+g4A4/1B1mIVeW/3FcSA2nb
++DbqKxa41YLrgetjITCv7jH1c4P+rsGTGRmxEKU3NLS8dsNcqZGpeDQW4eQu
+sx6OO1jHYp60+cSBHpfnstjmjlpOstHnB3H4rBnxNoPlgRuxxdJz38UjI8uC
+Yd7qgVD/corlxXiwt1r07/fwhJ9TwLas+XgofsiZVtV7ojzNQSQUJkCWOfas
+1JkN6+qHAs2nCRhhl25oqmHjUgVVWLA9ESc23S9M3cGBcOXFdPnVRKjN3Fa5
+VXKw3+ex50U1KUruLTtM+4qLhxTqt0ORUrAOFd494MuFRiRt0843Ush+njjH
+yeVC0qnXzKEn4c71cJvpTi7cc3TSeoqS8ODmoZ2/GHiB5VkxsF0vGfXiE7OL
+XC9YNVsJj0uSEdzM42875YXkmx1KTl8yZjbkGIS0emFKbLann5GCGGhn8bV4
+aM/LPT1UmoL+A3NRTBYPXXXyzApDGRzdjLUn0nmoLyrLJxNl2POw11H4mId1
+420v6odk2Gi5rndYjY+WnKddQ5tToThy0taYzgf9rUtr/o+pqL0l/ugj4yP/
+dBEv6HwqTIMUroGP+DD5faA4syEVkukqgbmCD7au9Zqh+VSUp4y3j+72RlY/
+3/22JYnBLl91Ybw3Gg39qUcOkiirPNxRVuGNsoS0d4EXSIRmD2loznijxDch
+q+EJCUNa3rTOdgK2j7em5P9Jok+upTSyJlC19U3Y8SYSBfaS5ZttCNTNO7gy
+W0jY2zKpNFsCL68qVS3PSAgspuwi7Ako3srCOl+SyFvrkvgUBFyPHHf5e4DE
+ltkxyhkvAq3tdrb1gyTGJb4rL/MIcB2GzX79h0TlZJ1+AZ+AYBVTFTRMgjl2
+aWMNQSCieOX9kfdL3kFHp3E/AtmTp8wmJ0nc67iQwQ4gYCSgre6YIhHLpWQJ
+DhO4WjemLJ8mQX8WmhscSKAgm/06+hOJtqa9hSnBBKp36J2dmyMxVTvSfC+U
+AD2vNqn7XxJyunenPGzpn+bRUPk8ibQHNX81hi95X7U7JylJGFRlf+iNJOCF
+tO/3q0j07FiYeR9FoOuOjRl9gUR+RYhqVrTk1x/QNVkkEWHdqaEuJtCXkK1c
+XNp2JTTd1RIC/wGhnj+C
+               "]]}, "Charting`Private`Tag#1"]}}, {}}, <|
+         "HighlightElements" -> <|
+           "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+          "LayoutOptions" -> <|
+           "PanelPlotLayout" -> <||>, 
+            "PlotRange" -> {{256., 576.}, {38.1323542596157, 
+             85.79779392265195}}, "Frame" -> {{False, False}, {False, False}},
+             "AxesOrigin" -> {256.00000000000057`, 38.13235425961579}, 
+            "ImageSize" -> {360, 360/GoldenRatio}, "Axes" -> {True, True}, 
+            "LabelStyle" -> {}, "AspectRatio" -> GoldenRatio^(-1), 
+            "DefaultStyle" -> {
+              Directive[
+               Opacity[1.], 
+               AbsoluteThickness[2], 
+               GrayLevel[0], 
+               Thickness[Large]]}, 
+            "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                (Identity[#]& )[
+                 Part[#, 1]], 
+                (Identity[#]& )[
+                 Part[#, 2]]}& ), 
+              "ScalingFunctions" -> {{Identity, Identity}, {
+                Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+            False|>, 
+          "Meta" -> <|
+           "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, "Function" -> 
+            Plot, "GroupHighlight" -> False|>|>, "DynamicHighlight"]]},
+      AspectRatio->NCache[GoldenRatio^(-1), 0.6180339887498948],
+      Axes->{False, False},
+      AxesLabel->{None, None},
+      AxesOrigin->{249.33333333333388`, 0},
+      BaseStyle->{FontFamily -> "Times", FontSize -> 11},
+      DefaultBaseStyle->{"PlotGraphics", "Graphics"},
+      DisplayFunction->Identity,
+      Epilog->{
+        InsetBox[
+         BoxData[
+          FormBox[
+           FrameBox[
+            TagBox[
+             GridBox[{{
+                StyleBox[
+                 TemplateBox[{"\"a = \"", 
+                   TagBox[
+                    InterpretationBox[
+                    StyleBox["\"0.148955\"", ShowStringCharacters -> False], 
+                    0.148954505026764, AutoDelete -> True], 
+                    NumberForm[#, {8, 6}]& ]}, "RowDefault"], 11, 
+                 StripOnInput -> False]}, {
+                StyleBox[
+                 TemplateBox[{
+                   
+                   TemplateBox[{"\"R\"", "2"}, "Superscript", SyntaxForm -> 
+                    SuperscriptBox], "\" = \"", 
+                   TagBox[
+                    InterpretationBox[
+                    StyleBox["\"0.999866\"", ShowStringCharacters -> False], 
+                    0.999865642443553, AutoDelete -> True], 
+                    NumberForm[#, {8, 6}]& ]}, "RowDefault"], 11, 
+                 StripOnInput -> False]}}, 
+              GridBoxAlignment -> {"Columns" -> {{Left}}}, DefaultBaseStyle -> 
+              "Column", 
+              GridBoxItemSize -> {
+               "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}, 
+              GridBoxSpacings -> {
+               "Columns" -> {{Automatic}}, "Rows" -> {{0.2}}}], "Column"], 
+            Background -> GrayLevel[1], FrameStyle -> GrayLevel[0.75], 
+            RoundingRadius -> 3, StripOnInput -> False], TraditionalForm]], 
+         Scaled[{0.72, 0.2}]]},
+      Frame->{{True, True}, {True, True}},
+      FrameLabel->{{
+         FormBox[
+          TagBox[
+           StyleBox[
+            TagBox[
+             FormBox[
+              TagBox[
+               SubscriptBox[
+                OverscriptBox["M", "_"], "src"], HoldForm], TraditionalForm], 
+             TraditionalForm, Editable -> True], 13, StripOnInput -> False], 
+           HoldForm], TraditionalForm], None}, {
+         FormBox[
+          TagBox[
+           StyleBox[
+            TagBox[
+             FormBox[
+              SuperscriptBox["n", "2"], TraditionalForm], TraditionalForm, 
+             Editable -> True], 13, StripOnInput -> False], HoldForm], 
+          TraditionalForm], None}},
+      FrameTicks->{{Automatic, Automatic}, {Automatic, Automatic}},
+      GridLines->{Automatic, Automatic},
+      GridLinesStyle->Directive[
+        GrayLevel[0.85], 
+        Thickness[Tiny]],
+      ImagePadding->{{70., 20.}, {50., 35.}},
+      ImageSize->500,
+      Method->{
+       "AxisPadding" -> Scaled[0.02], "DefaultBoundaryStyle" -> Automatic, 
+        "DefaultGraphicsInteraction" -> {
+         "Version" -> 1.2, "TrackMousePosition" -> {True, False}, 
+          "Effects" -> {
+           "Highlight" -> {"ratio" -> 2}, "HighlightPoint" -> {"ratio" -> 2}, 
+            "Droplines" -> {
+             "freeformCursorMode" -> True, 
+              "placement" -> {"x" -> "All", "y" -> "None"}}}}, 
+        "DefaultMeshStyle" -> AbsolutePointSize[6], "DefaultPlotStyle" -> {
+          Directive[
+           RGBColor[0.24, 0.6, 0.8], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.95, 0.627, 0.1425], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.455, 0.7, 0.21], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.922526, 0.385626, 0.209179], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.578, 0.51, 0.85], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.772079, 0.431554, 0.102387], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.4, 0.64, 1.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[1., 0.75, 0.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.8, 0.4, 0.76], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.637, 0.65, 0.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.915, 0.3325, 0.2125], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.40082222609352647`, 0.5220066643438841, 0.85], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[
+           0.9728288904374106, 0.621644452187053, 0.07336199581899142], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.736782672705901, 0.358, 0.5030266573755369], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.28026441037696703`, 0.715, 0.4292089322474965], 
+           AbsoluteThickness[2]]}, "DomainPadding" -> Scaled[0.02], 
+        "PointSizeFunction" -> "SmallPointSize", "RangePadding" -> 
+        Scaled[0.05], "OptimizePlotMarkers" -> True, "IncludeHighlighting" -> 
+        Automatic, "HighlightStyle" -> Automatic, "OptimizePlotMarkers" -> 
+        True, "IncludeHighlighting" -> "CurrentPoint", "HighlightStyle" -> 
+        Automatic, "OptimizePlotMarkers" -> True, 
+        "CoordinatesToolOptions" -> {"DisplayFunction" -> ({
+            (Identity[#]& )[
+             Part[#, 1]], 
+            (Identity[#]& )[
+             Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+            (Identity[#]& )[
+             Part[#, 1]], 
+            (Identity[#]& )[
+             Part[#, 2]]}& )}},
+      PlotInteractivity:>True,
+      PlotRange->{{249.33333333333388`, 576.}, {0, 85.78564453125}},
+      PlotRangeClipping->True,
+      PlotRangePadding->{{
+         Scaled[0.02], 
+         Scaled[0.02]}, {
+         Scaled[0.02], 
+         Scaled[0.05]}},
+      Ticks->{Automatic, Automatic}], {250.125, -177.65681607841483}, 
+     ImageScaled[{0.5, 0.5}], {500., 338.39393538745685},
+     BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}], 
+    InsetBox[
+     GraphicsBox[{{{}, 
+        InterpretationBox[{
+          TagBox[
+           TagBox[
+            {GrayLevel[0], PointSize[0.018], AbsoluteThickness[2], 
+             StyleBox[GeometricTransformationBox[InsetBox[
+                FormBox[
+                 StyleBox[
+                  GraphicsBox[
+                   {EdgeForm[None], DiskBox[{0, 0}]},
+                   PlotRangePadding->Scaled[0.15]],
+                  StripOnInput->False,
+                  GraphicsBoxOptions->{DefaultBaseStyle->Directive[
+                    AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 
+                    11, 
+                    GrayLevel[0], 
+                    PointSize[0.018]]}],
+                 TraditionalForm], {0., 0.}, Automatic, Offset[8]], {{{256., 
+               51.208251953125}}, {{289., 57.148193359375}}, {{324., 
+               65.572021484375}}, {{361., 72.40234375}}, {{400., 
+               78.704833984375}}, {{441., 87.99609375}}, {{484., 
+               96.862548828125}}, {{529., 107.321044921875}}, {{576., 
+               115.479736328125}}}],
+              FontFamily->"Times",
+              FontSize->11]},
+            Annotation[#, "Charting`Private`Tag#1"]& ],
+           {
+           "WolframDynamicHighlight", <|
+            "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>}], 
+          StyleBox[
+           DynamicBox[(Charting`HighlightActionBox["DynamicHighlight", {}, 
+             Slot["HighlightElements"], 
+             Slot["LayoutOptions"], 
+             Slot["Meta"], 
+             Charting`HighlightActionFunction["DynamicHighlight", {{
+                Annotation[{
+                  Directive[
+                   AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 
+                   11, 
+                   GrayLevel[0], 
+                   PointSize[0.018]], 
+                  GeometricTransformation[
+                   Inset[
+                    Style[
+                    Graphics[{
+                    EdgeForm[], 
+                    Disk[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], 
+                    GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 
+                    11, 
+                    GrayLevel[0], 
+                    PointSize[0.018]]}], {0., 0.}, Automatic, 
+                    Offset[8]], {{{256., 51.208251953125}}, {{289., 
+                   57.148193359375}}, {{324., 65.572021484375}}, {{361., 
+                   72.40234375}}, {{400., 78.704833984375}}, {{441., 
+                   87.99609375}}, {{484., 96.862548828125}}, {{529., 
+                   107.321044921875}}, {{576., 115.479736328125}}}]}, 
+                 "Charting`Private`Tag#1"]}}, <|
+              "HighlightElements" -> <|
+                "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+               "LayoutOptions" -> <|
+                "PanelPlotLayout" -> <||>, 
+                 "PlotRange" -> {{249.33333333333388`, 576.}, {
+                   0, 115.479736328125}}, 
+                 "Frame" -> {{True, True}, {True, True}}, 
+                 "AxesOrigin" -> {249.33333333333388`, 0}, 
+                 "ImageSize" -> {500, 500/GoldenRatio}, 
+                 "Axes" -> {False, False}, 
+                 "LabelStyle" -> {FontFamily -> "Times", FontSize -> 11}, 
+                 "AspectRatio" -> GoldenRatio^(-1), "DefaultStyle" -> {
+                   Directive[
+                    AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 
+                    11, 
+                    GrayLevel[0], 
+                    PointSize[0.018]]}, 
+                 "HighlightLabelingFunctions" -> <|
+                  "CoordinatesToolOptions" -> ({
+                    (Identity[#]& )[
+                    Part[#, 1]], 
+                    (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                   "ScalingFunctions" -> {{Identity, Identity}, {
+                    Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+                 False|>, 
+               "Meta" -> <|
+                "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+                 "Function" -> ListPlot, "GroupHighlight" -> False|>|>]]& )[<|
+             "HighlightElements" -> <|
+               "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+              "LayoutOptions" -> <|
+               "PanelPlotLayout" -> <||>, 
+                "PlotRange" -> {{249.33333333333388`, 576.}, {
+                  0, 115.479736328125}}, 
+                "Frame" -> {{True, True}, {True, True}}, 
+                "AxesOrigin" -> {249.33333333333388`, 0}, 
+                "ImageSize" -> {500, 500/GoldenRatio}, 
+                "Axes" -> {False, False}, 
+                "LabelStyle" -> {FontFamily -> "Times", FontSize -> 11}, 
+                "AspectRatio" -> GoldenRatio^(-1), "DefaultStyle" -> {
+                  Directive[
+                   AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 
+                   11, 
+                   GrayLevel[0], 
+                   PointSize[0.018]]}, 
+                "HighlightLabelingFunctions" -> <|
+                 "CoordinatesToolOptions" -> ({
+                    (Identity[#]& )[
+                    Part[#, 1]], 
+                    (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                  "ScalingFunctions" -> {{Identity, Identity}, {
+                    Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+                False|>, 
+              "Meta" -> <|
+               "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+                "Function" -> ListPlot, "GroupHighlight" -> False|>|>],
+            
+            ImageSizeCache->{{
+             4.503599627370496*^15, -4.503599627370496*^15}, {
+             4.503599627370496*^15, -4.503599627370496*^15}}],
+           Selectable->False]},
+         Annotation[{{
+            Annotation[{
+              Directive[
+               AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 11, 
+               GrayLevel[0], 
+               PointSize[0.018]], 
+              GeometricTransformation[
+               Inset[
+                Style[
+                 Graphics[{
+                   EdgeForm[], 
+                   Disk[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], 
+                 GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 
+                    11, 
+                    GrayLevel[0], 
+                    PointSize[0.018]]}], {0., 0.}, Automatic, 
+                Offset[8]], {{{256., 51.208251953125}}, {{289., 
+               57.148193359375}}, {{324., 65.572021484375}}, {{361., 
+               72.40234375}}, {{400., 78.704833984375}}, {{441., 
+               87.99609375}}, {{484., 96.862548828125}}, {{529., 
+               107.321044921875}}, {{576., 115.479736328125}}}]}, 
+             "Charting`Private`Tag#1"]}}, <|
+          "HighlightElements" -> <|
+            "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+           "LayoutOptions" -> <|
+            "PanelPlotLayout" -> <||>, 
+             "PlotRange" -> {{249.33333333333388`, 576.}, {
+               0, 115.479736328125}}, "Frame" -> {{True, True}, {True, True}},
+              "AxesOrigin" -> {249.33333333333388`, 0}, 
+             "ImageSize" -> {500, 500/GoldenRatio}, "Axes" -> {False, False}, 
+             "LabelStyle" -> {FontFamily -> "Times", FontSize -> 11}, 
+             "AspectRatio" -> GoldenRatio^(-1), "DefaultStyle" -> {
+               Directive[
+                AbsoluteThickness[2], FontFamily -> "Times", FontSize -> 11, 
+                GrayLevel[0], 
+                PointSize[0.018]]}, 
+             "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                 (Identity[#]& )[
+                  Part[#, 1]], 
+                 (Identity[#]& )[
+                  Part[#, 2]]}& ), 
+               "ScalingFunctions" -> {{Identity, Identity}, {
+                 Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+             False|>, 
+           "Meta" -> <|
+            "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+             "Function" -> ListPlot, "GroupHighlight" -> False|>|>, 
+          "DynamicHighlight"]], {{}, {}}}, 
+       InterpretationBox[{
+         TagBox[{{{}, {}, 
+            TagBox[
+             {GrayLevel[0], Thickness[Large], Opacity[1.], 
+              LineBox[CompressedData["
+1:eJwVj2s0lAkAhqdyOUUZSYdUs3NKagsRKbvsm1Uat3FtGJ9tKU1SGmZcBzPf
+rKjOhuRSVqg1NtaQtAmrqUEloyVDO07rntJd6WQZtbM/3vOc99/z0MOP+0Us
+pFAoXpr9Txd9lQ6FwgUxGnGaX87AMjlfO3cBF49GTBUzFQyoEqha6xdx4TbS
+tTS1kgHumNuCvTpcbBu2P3uihoHSphtz2fpc6A9qny+4yYD6cN47mikXzSqJ
+5KaCgRvtzIHvbLkw63l6Wz3NwGbhXanwIBdPZBGf0ne7I83rySFeDxcGZXrl
+9Gl3fDK62GHlEIPYB+1GWwo9wCqx9X5ZFIP0lOPtixw8QU9/N26mGwsPG9kN
+zrgnDMODzVccjQW2rovameGFqF9eJIhUsZi0sdxfaO8N6XmfV69deXBt3pAv
+H/GGcVbYknWVPDzMsssKETPxbLDIUWHMR4Yt/wBMfDBkIVzhJOCjxSVo5FSk
+D27Z7aDWDvLRudKO4tjoA92Lpmvz3eOw7dWo81UDX8TPS/pcauNQP2G2P/RH
+X/g0sksPro5H1qhFaXeDLwx3jp/OzIzHrsubRVVL/TBz1eSr2Jfx0MtsdGkO
+9QMjPe5eNysB1sdWmede98NtZqrJpz8TcCRRe7JU2x+X4qWCs18ngnKiVcEL
+9ceRsGsUy4JERAcm+dbU+yPYNdw6ZzYR0+6NDTStAFwTO3I5nCQodymcWCEB
+sGlsYet0JaEzNFLSXh2AwnpjTsXWZBQ5fZYWqQPAWVxwoqk4GW1rD/Xb+wci
+lHXHq2CBAFrmQcO65YFooRhvnIgWoHTLmiVlc4HQjnZa7zAggNGMSlniuw+8
+XuoDpnMKSp5/RSov7YNHnr74SVUKfhpw9Oqe2QeGV/3YVmoqhFODswvdWbB6
+YMXJ4KUiQJHMKL7AQurlR2rmUCrEVyYb5t6y8D6W/u3I92m4Xzmqm4sg9JSc
+PzNxNQ2Hq2sS3hQGoV/edLJ+pRA0pVYHORmE1qo6CZksRK3Mr1mwMxir3nQr
+WyeEuFDN6/omJxideV39E+YiFN1ae8d2JBjOw3sUEkKEjz3Fyrc72JCcqfKL
+yBVhU+XyU0bZbNAaxqQn20TgS5bToofY8F5ms3xiVgTTX58qs7aHIGfE3+M3
+SxJ97S5HJzJDcHdlmHHkfhJR1YXl5Y9DUJckfn4wnwQ7T6beaEWgNigpp+0e
+ibBLMdvH0wjY3dmUJrlPIoYpq/MUEbi5aSAqo4OEcF7f8g+SgHzW0W1vJ4my
+4CvrMtIJ9BWr5zsfkhg0HKJuPE1gblgY1dtHghB7vozKJ+AWmbFndIwE64BF
+2YffCSh6ttu1jpPgGMaZEVICPo7P6OVPScTL5AVtNQTYenvnI56RKDD74Ux+
+HYFj0sXXJ19oenrzkh0aCJyb+pk+NUXC33VhoEBOwITtZPDoPYkD75ndY60E
+iuWv1dc+aPzLLnp4thOoOOf9N/8jibPqHS5r7hNotKdmz8yQ6L5+3FrWRcC5
+5HaK6l8Sw+EtVRZ/afp0Yo40zZJ4S9XbkNOt8X3csztFTcLgWMXqsF4CvhBv
+C50nQTObLuxQEui/Ykt3/kzCumOXkW2/xt9wbBntCwnnhOysoscEhpLOqb9o
+vrf5P4sXqQj8ByAeQe4=
+               "]]},
+             Annotation[#, "Charting`Private`Tag#1"]& ]}, {}},
+          {
+          "WolframDynamicHighlight", <|
+           "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>}], 
+         StyleBox[
+          DynamicBox[(Charting`HighlightActionBox["DynamicHighlight", {}, 
+            Slot["HighlightElements"], 
+            Slot["LayoutOptions"], 
+            Slot["Meta"], 
+            Charting`HighlightActionFunction["DynamicHighlight", {{{{}, {}, 
+                Annotation[{
+                  Directive[
+                   Opacity[1.], 
+                   AbsoluteThickness[2], 
+                   GrayLevel[0], 
+                   Thickness[Large]], 
+                  Line[CompressedData["
+1:eJwVj2s0lAkAhqdyOUUZSYdUs3NKagsRKbvsm1Uat3FtGJ9tKU1SGmZcBzPf
+rKjOhuRSVqg1NtaQtAmrqUEloyVDO07rntJd6WQZtbM/3vOc99/z0MOP+0Us
+pFAoXpr9Txd9lQ6FwgUxGnGaX87AMjlfO3cBF49GTBUzFQyoEqha6xdx4TbS
+tTS1kgHumNuCvTpcbBu2P3uihoHSphtz2fpc6A9qny+4yYD6cN47mikXzSqJ
+5KaCgRvtzIHvbLkw63l6Wz3NwGbhXanwIBdPZBGf0ne7I83rySFeDxcGZXrl
+9Gl3fDK62GHlEIPYB+1GWwo9wCqx9X5ZFIP0lOPtixw8QU9/N26mGwsPG9kN
+zrgnDMODzVccjQW2rovameGFqF9eJIhUsZi0sdxfaO8N6XmfV69deXBt3pAv
+H/GGcVbYknWVPDzMsssKETPxbLDIUWHMR4Yt/wBMfDBkIVzhJOCjxSVo5FSk
+D27Z7aDWDvLRudKO4tjoA92Lpmvz3eOw7dWo81UDX8TPS/pcauNQP2G2P/RH
+X/g0sksPro5H1qhFaXeDLwx3jp/OzIzHrsubRVVL/TBz1eSr2Jfx0MtsdGkO
+9QMjPe5eNysB1sdWmede98NtZqrJpz8TcCRRe7JU2x+X4qWCs18ngnKiVcEL
+9ceRsGsUy4JERAcm+dbU+yPYNdw6ZzYR0+6NDTStAFwTO3I5nCQodymcWCEB
+sGlsYet0JaEzNFLSXh2AwnpjTsXWZBQ5fZYWqQPAWVxwoqk4GW1rD/Xb+wci
+lHXHq2CBAFrmQcO65YFooRhvnIgWoHTLmiVlc4HQjnZa7zAggNGMSlniuw+8
+XuoDpnMKSp5/RSov7YNHnr74SVUKfhpw9Oqe2QeGV/3YVmoqhFODswvdWbB6
+YMXJ4KUiQJHMKL7AQurlR2rmUCrEVyYb5t6y8D6W/u3I92m4Xzmqm4sg9JSc
+PzNxNQ2Hq2sS3hQGoV/edLJ+pRA0pVYHORmE1qo6CZksRK3Mr1mwMxir3nQr
+WyeEuFDN6/omJxideV39E+YiFN1ae8d2JBjOw3sUEkKEjz3Fyrc72JCcqfKL
+yBVhU+XyU0bZbNAaxqQn20TgS5bToofY8F5ms3xiVgTTX58qs7aHIGfE3+M3
+SxJ97S5HJzJDcHdlmHHkfhJR1YXl5Y9DUJckfn4wnwQ7T6beaEWgNigpp+0e
+ibBLMdvH0wjY3dmUJrlPIoYpq/MUEbi5aSAqo4OEcF7f8g+SgHzW0W1vJ4my
+4CvrMtIJ9BWr5zsfkhg0HKJuPE1gblgY1dtHghB7vozKJ+AWmbFndIwE64BF
+2YffCSh6ttu1jpPgGMaZEVICPo7P6OVPScTL5AVtNQTYenvnI56RKDD74Ux+
+HYFj0sXXJ19oenrzkh0aCJyb+pk+NUXC33VhoEBOwITtZPDoPYkD75ndY60E
+iuWv1dc+aPzLLnp4thOoOOf9N/8jibPqHS5r7hNotKdmz8yQ6L5+3FrWRcC5
+5HaK6l8Sw+EtVRZ/afp0Yo40zZJ4S9XbkNOt8X3csztFTcLgWMXqsF4CvhBv
+C50nQTObLuxQEui/Ykt3/kzCumOXkW2/xt9wbBntCwnnhOysoscEhpLOqb9o
+vrf5P4sXqQj8ByAeQe4=
+                   "]]}, "Charting`Private`Tag#1"]}}, {}}, <|
+             "HighlightElements" -> <|
+               "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+              "LayoutOptions" -> <|
+               "PanelPlotLayout" -> <||>, 
+                "PlotRange" -> {{256., 576.}, {51.28480653738799, 
+                 115.39081045719396`}}, 
+                "Frame" -> {{False, False}, {False, False}}, 
+                "AxesOrigin" -> {256.00000000000057`, 51.28480653738811}, 
+                "ImageSize" -> {360, 360/GoldenRatio}, "Axes" -> {True, True},
+                 "LabelStyle" -> {}, "AspectRatio" -> GoldenRatio^(-1), 
+                "DefaultStyle" -> {
+                  Directive[
+                   Opacity[1.], 
+                   AbsoluteThickness[2], 
+                   GrayLevel[0], 
+                   Thickness[Large]]}, 
+                "HighlightLabelingFunctions" -> <|
+                 "CoordinatesToolOptions" -> ({
+                    (Identity[#]& )[
+                    Part[#, 1]], 
+                    (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                  "ScalingFunctions" -> {{Identity, Identity}, {
+                    Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+                False|>, 
+              "Meta" -> <|
+               "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+                "Function" -> Plot, "GroupHighlight" -> False|>|>]]& )[<|
+            "HighlightElements" -> <|
+              "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+             "LayoutOptions" -> <|
+              "PanelPlotLayout" -> <||>, 
+               "PlotRange" -> {{256., 576.}, {51.28480653738799, 
+                115.39081045719396`}}, 
+               "Frame" -> {{False, False}, {False, False}}, 
+               "AxesOrigin" -> {256.00000000000057`, 51.28480653738811}, 
+               "ImageSize" -> {360, 360/GoldenRatio}, "Axes" -> {True, True}, 
+               "LabelStyle" -> {}, "AspectRatio" -> GoldenRatio^(-1), 
+               "DefaultStyle" -> {
+                 Directive[
+                  Opacity[1.], 
+                  AbsoluteThickness[2], 
+                  GrayLevel[0], 
+                  Thickness[Large]]}, 
+               "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                   (Identity[#]& )[
+                    Part[#, 1]], 
+                   (Identity[#]& )[
+                    Part[#, 2]]}& ), 
+                 "ScalingFunctions" -> {{Identity, Identity}, {
+                   Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+               False|>, 
+             "Meta" -> <|
+              "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+               "Function" -> Plot, "GroupHighlight" -> False|>|>],
+           
+           ImageSizeCache->{{4.503599627370496*^15, -4.503599627370496*^15}, {
+            4.503599627370496*^15, -4.503599627370496*^15}}],
+          Selectable->False]},
+        Annotation[{{{{}, {}, 
+            Annotation[{
+              Directive[
+               Opacity[1.], 
+               AbsoluteThickness[2], 
+               GrayLevel[0], 
+               Thickness[Large]], 
+              Line[CompressedData["
+1:eJwVj2s0lAkAhqdyOUUZSYdUs3NKagsRKbvsm1Uat3FtGJ9tKU1SGmZcBzPf
+rKjOhuRSVqg1NtaQtAmrqUEloyVDO07rntJd6WQZtbM/3vOc99/z0MOP+0Us
+pFAoXpr9Txd9lQ6FwgUxGnGaX87AMjlfO3cBF49GTBUzFQyoEqha6xdx4TbS
+tTS1kgHumNuCvTpcbBu2P3uihoHSphtz2fpc6A9qny+4yYD6cN47mikXzSqJ
+5KaCgRvtzIHvbLkw63l6Wz3NwGbhXanwIBdPZBGf0ne7I83rySFeDxcGZXrl
+9Gl3fDK62GHlEIPYB+1GWwo9wCqx9X5ZFIP0lOPtixw8QU9/N26mGwsPG9kN
+zrgnDMODzVccjQW2rovameGFqF9eJIhUsZi0sdxfaO8N6XmfV69deXBt3pAv
+H/GGcVbYknWVPDzMsssKETPxbLDIUWHMR4Yt/wBMfDBkIVzhJOCjxSVo5FSk
+D27Z7aDWDvLRudKO4tjoA92Lpmvz3eOw7dWo81UDX8TPS/pcauNQP2G2P/RH
+X/g0sksPro5H1qhFaXeDLwx3jp/OzIzHrsubRVVL/TBz1eSr2Jfx0MtsdGkO
+9QMjPe5eNysB1sdWmede98NtZqrJpz8TcCRRe7JU2x+X4qWCs18ngnKiVcEL
+9ceRsGsUy4JERAcm+dbU+yPYNdw6ZzYR0+6NDTStAFwTO3I5nCQodymcWCEB
+sGlsYet0JaEzNFLSXh2AwnpjTsXWZBQ5fZYWqQPAWVxwoqk4GW1rD/Xb+wci
+lHXHq2CBAFrmQcO65YFooRhvnIgWoHTLmiVlc4HQjnZa7zAggNGMSlniuw+8
+XuoDpnMKSp5/RSov7YNHnr74SVUKfhpw9Oqe2QeGV/3YVmoqhFODswvdWbB6
+YMXJ4KUiQJHMKL7AQurlR2rmUCrEVyYb5t6y8D6W/u3I92m4Xzmqm4sg9JSc
+PzNxNQ2Hq2sS3hQGoV/edLJ+pRA0pVYHORmE1qo6CZksRK3Mr1mwMxir3nQr
+WyeEuFDN6/omJxideV39E+YiFN1ae8d2JBjOw3sUEkKEjz3Fyrc72JCcqfKL
+yBVhU+XyU0bZbNAaxqQn20TgS5bToofY8F5ms3xiVgTTX58qs7aHIGfE3+M3
+SxJ97S5HJzJDcHdlmHHkfhJR1YXl5Y9DUJckfn4wnwQ7T6beaEWgNigpp+0e
+ibBLMdvH0wjY3dmUJrlPIoYpq/MUEbi5aSAqo4OEcF7f8g+SgHzW0W1vJ4my
+4CvrMtIJ9BWr5zsfkhg0HKJuPE1gblgY1dtHghB7vozKJ+AWmbFndIwE64BF
+2YffCSh6ttu1jpPgGMaZEVICPo7P6OVPScTL5AVtNQTYenvnI56RKDD74Ux+
+HYFj0sXXJ19oenrzkh0aCJyb+pk+NUXC33VhoEBOwITtZPDoPYkD75ndY60E
+iuWv1dc+aPzLLnp4thOoOOf9N/8jibPqHS5r7hNotKdmz8yQ6L5+3FrWRcC5
+5HaK6l8Sw+EtVRZ/afp0Yo40zZJ4S9XbkNOt8X3csztFTcLgWMXqsF4CvhBv
+C50nQTObLuxQEui/Ykt3/kzCumOXkW2/xt9wbBntCwnnhOysoscEhpLOqb9o
+vrf5P4sXqQj8ByAeQe4=
+               "]]}, "Charting`Private`Tag#1"]}}, {}}, <|
+         "HighlightElements" -> <|
+           "Label" -> {"XYLabel"}, "Ball" -> {"InterpolatedBall"}|>, 
+          "LayoutOptions" -> <|
+           "PanelPlotLayout" -> <||>, 
+            "PlotRange" -> {{256., 576.}, {51.28480653738799, 
+             115.39081045719396`}}, 
+            "Frame" -> {{False, False}, {False, False}}, 
+            "AxesOrigin" -> {256.00000000000057`, 51.28480653738811}, 
+            "ImageSize" -> {360, 360/GoldenRatio}, "Axes" -> {True, True}, 
+            "LabelStyle" -> {}, "AspectRatio" -> GoldenRatio^(-1), 
+            "DefaultStyle" -> {
+              Directive[
+               Opacity[1.], 
+               AbsoluteThickness[2], 
+               GrayLevel[0], 
+               Thickness[Large]]}, 
+            "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                (Identity[#]& )[
+                 Part[#, 1]], 
+                (Identity[#]& )[
+                 Part[#, 2]]}& ), 
+              "ScalingFunctions" -> {{Identity, Identity}, {
+                Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+            False|>, 
+          "Meta" -> <|
+           "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, "Function" -> 
+            Plot, "GroupHighlight" -> False|>|>, "DynamicHighlight"]]},
+      AspectRatio->NCache[GoldenRatio^(-1), 0.6180339887498948],
+      Axes->{False, False},
+      AxesLabel->{None, None},
+      AxesOrigin->{249.33333333333388`, 0},
+      BaseStyle->{FontFamily -> "Times", FontSize -> 11},
+      DefaultBaseStyle->{"PlotGraphics", "Graphics"},
+      DisplayFunction->Identity,
+      Epilog->{
+        InsetBox[
+         BoxData[
+          FormBox[
+           FrameBox[
+            TagBox[
+             GridBox[{{
+                StyleBox[
+                 TemplateBox[{"\"a = \"", 
+                   TagBox[
+                    InterpretationBox[
+                    StyleBox["\"0.200331\"", ShowStringCharacters -> False], 
+                    0.20033127042618024`, AutoDelete -> True], 
+                    NumberForm[#, {8, 6}]& ]}, "RowDefault"], 11, 
+                 StripOnInput -> False]}, {
+                StyleBox[
+                 TemplateBox[{
+                   
+                   TemplateBox[{"\"R\"", "2"}, "Superscript", SyntaxForm -> 
+                    SuperscriptBox], "\" = \"", 
+                   TagBox[
+                    InterpretationBox[
+                    StyleBox["\"0.999921\"", ShowStringCharacters -> False], 
+                    0.9999213447271754, AutoDelete -> True], 
+                    NumberForm[#, {8, 6}]& ]}, "RowDefault"], 11, 
+                 StripOnInput -> False]}}, 
+              GridBoxAlignment -> {"Columns" -> {{Left}}}, DefaultBaseStyle -> 
+              "Column", 
+              GridBoxItemSize -> {
+               "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}, 
+              GridBoxSpacings -> {
+               "Columns" -> {{Automatic}}, "Rows" -> {{0.2}}}], "Column"], 
+            Background -> GrayLevel[1], FrameStyle -> GrayLevel[0.75], 
+            RoundingRadius -> 3, StripOnInput -> False], TraditionalForm]], 
+         Scaled[{0.72, 0.2}]]},
+      Frame->{{True, True}, {True, True}},
+      FrameLabel->{{
+         FormBox[
+          TagBox[
+           StyleBox[
+            TagBox[
+             FormBox[
+              TagBox[
+               SubscriptBox[
+                OverscriptBox["M", "_"], "sc"], HoldForm], TraditionalForm], 
+             TraditionalForm, Editable -> True], 13, StripOnInput -> False], 
+           HoldForm], TraditionalForm], None}, {
+         FormBox[
+          TagBox[
+           StyleBox[
+            TagBox[
+             FormBox[
+              SuperscriptBox["n", "2"], TraditionalForm], TraditionalForm, 
+             Editable -> True], 13, StripOnInput -> False], HoldForm], 
+          TraditionalForm], None}},
+      FrameTicks->{{Automatic, Automatic}, {Automatic, Automatic}},
+      GridLines->{Automatic, Automatic},
+      GridLinesStyle->Directive[
+        GrayLevel[0.85], 
+        Thickness[Tiny]],
+      ImagePadding->{{70., 20.}, {50., 35.}},
+      ImageSize->500,
+      Method->{
+       "AxisPadding" -> Scaled[0.02], "DefaultBoundaryStyle" -> Automatic, 
+        "DefaultGraphicsInteraction" -> {
+         "Version" -> 1.2, "TrackMousePosition" -> {True, False}, 
+          "Effects" -> {
+           "Highlight" -> {"ratio" -> 2}, "HighlightPoint" -> {"ratio" -> 2}, 
+            "Droplines" -> {
+             "freeformCursorMode" -> True, 
+              "placement" -> {"x" -> "All", "y" -> "None"}}}}, 
+        "DefaultMeshStyle" -> AbsolutePointSize[6], "DefaultPlotStyle" -> {
+          Directive[
+           RGBColor[0.24, 0.6, 0.8], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.95, 0.627, 0.1425], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.455, 0.7, 0.21], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.922526, 0.385626, 0.209179], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.578, 0.51, 0.85], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.772079, 0.431554, 0.102387], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.4, 0.64, 1.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[1., 0.75, 0.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.8, 0.4, 0.76], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.637, 0.65, 0.], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.915, 0.3325, 0.2125], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.40082222609352647`, 0.5220066643438841, 0.85], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[
+           0.9728288904374106, 0.621644452187053, 0.07336199581899142], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.736782672705901, 0.358, 0.5030266573755369], 
+           AbsoluteThickness[2]], 
+          Directive[
+           RGBColor[0.28026441037696703`, 0.715, 0.4292089322474965], 
+           AbsoluteThickness[2]]}, "DomainPadding" -> Scaled[0.02], 
+        "PointSizeFunction" -> "SmallPointSize", "RangePadding" -> 
+        Scaled[0.05], "OptimizePlotMarkers" -> True, "IncludeHighlighting" -> 
+        Automatic, "HighlightStyle" -> Automatic, "OptimizePlotMarkers" -> 
+        True, "IncludeHighlighting" -> "CurrentPoint", "HighlightStyle" -> 
+        Automatic, "OptimizePlotMarkers" -> True, 
+        "CoordinatesToolOptions" -> {"DisplayFunction" -> ({
+            (Identity[#]& )[
+             Part[#, 1]], 
+            (Identity[#]& )[
+             Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+            (Identity[#]& )[
+             Part[#, 1]], 
+            (Identity[#]& )[
+             Part[#, 2]]}& )}},
+      PlotInteractivity:>True,
+      PlotRange->{{249.33333333333388`, 576.}, {0, 115.479736328125}},
+      PlotRangeClipping->True,
+      PlotRangePadding->{{
+         Scaled[0.02], 
+         Scaled[0.02]}, {
+         Scaled[0.02], 
+         Scaled[0.05]}},
+      Ticks->{Automatic, Automatic}], {750.375, -177.65681607841483}, 
+     ImageScaled[{0.5, 0.5}], {500., 338.39393538745685},
+     BaseStyle->{Graphics3DBoxOptions -> {SphericalRegion -> False}}]}, {}},
+  ImageSize->1100,
+  Method->{"IgnoreImageSizeAutomaticLimit" -> True},
+  PlotRange->{{0, 1000.5}, {-355.31363215682967`, 0}},
+  PlotRangePadding->Automatic]], "Output",
+ CellChangeTimes->{
+  3.994089641830295*^9, 3.9940957988927927`*^9, 3.994198938845345*^9, 
+   3.9943628009342337`*^9, 3.994362832392148*^9, {3.995133789670702*^9, 
+   3.9951338021199923`*^9}, 3.995133869229517*^9, 3.995134045948699*^9, 
+   3.99513470485979*^9, 3.995138655731483*^9, 3.99548052362799*^9, 
+   3.99590610882703*^9, 3.9959812630577517`*^9, 3.9970148509958677`*^9, 
+   3.997019402606513*^9},
+ CellLabel->"Out[63]=",ExpressionUUID->"78213a63-23b1-4bc2-a78e-6df26694ed01"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["5. Export the figure", "Section",ExpressionUUID->"39358de4-b866-4d2f-8d91-adc46970f709"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"outputFile", "=", 
+    RowBox[{"FileNameJoin", "[", 
+     RowBox[{"{", 
+      RowBox[{
+      "figureDirectory", 
+       ",", "\"\<convexification-quadratic-fit-alpha030-src-sc.pdf\>\""}], 
+      "}"}], "]"}]}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"Export", "[", 
+    RowBox[{"outputFile", ",", "figure", ",", "\"\<PDF\>\""}], "]"}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{"Print", "[", 
+   RowBox[{"\"\<Exported Figure 4.7 to: \>\"", ",", "outputFile"}], "]"}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Print", "[", 
+   RowBox[{"\"\<File exists: \>\"", ",", 
+    RowBox[{"FileExistsQ", "[", "outputFile", "]"}]}], "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Print", "[", 
+   RowBox[{"\"\<Modification date: \>\"", ",", 
+    RowBox[{"FileDate", "[", "outputFile", "]"}]}], "]"}], ";"}]}], "Input",
+ CellChangeTimes->{{3.995139010780551*^9, 3.9951390107838583`*^9}, 
+   3.995572104620143*^9},
+ CellLabel->"In[64]:=",ExpressionUUID->"c2eba203-1933-427d-a3f6-d94471e02ad7"],
+
+Cell[CellGroupData[{
+
+
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"File exists: \"\>", "\[InvisibleSpace]", "True"}],
+  SequenceForm["File exists: ", True],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.9951390148755302`*^9, 3.995480535702839*^9, 
+  3.995572175884618*^9, 3.995906109034503*^9, 3.9959812644338923`*^9, 
+  3.997014852251824*^9, 3.9970194039253693`*^9},
+ CellLabel->
+  "During evaluation of \
+In[64]:=",ExpressionUUID->"e6da6def-97ce-42bc-8056-88860716a5ac"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"Modification date: \"\>", "\[InvisibleSpace]", 
+   TemplateBox[{
+     RowBox[{"\"Sat 29 Aug 2026 12:10:03\"", 
+       StyleBox[
+        RowBox[{"\"GMT\"", "\[InvisibleSpace]", 
+          StyleBox[
+           RowBox[{"-", "7"}], NumberMarks -> False, StripOnInput -> False]}],
+         "TimeZoneLabel"]}], 
+     RowBox[{"DateObject", "[", 
+       RowBox[{
+         RowBox[{"{", 
+           
+           RowBox[{"2026", ",", "8", ",", "29", ",", "12", ",", "10", ",", 
+             "3.`"}], "}"}], ",", "\"Instant\"", ",", "\"Gregorian\"", ",", 
+         RowBox[{"-", "7.`"}]}], "]"}]},
+    "DateObject",
+    Editable->False]}],
+  SequenceForm["Modification date: ", 
+   DateObject[{2026, 8, 29, 12, 10, 3.}, "Instant", "Gregorian", -7.]],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.9951390148755302`*^9, 3.995480535702839*^9, 
+  3.995572175884618*^9, 3.995906109034503*^9, 3.9959812644338923`*^9, 
+  3.997014852251824*^9, 3.997019403926222*^9},
+ CellLabel->
+  "During evaluation of \
+In[64]:=",ExpressionUUID->"b46becf2-a384-4335-9510-80c309b0309b"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{925, 911},
+WindowMargins->{{Automatic, 54}, {Automatic, 45}},
+WindowTitle->"representative-quadratic-fits.nb",
+FrontEndVersion->"14.3 for Mac OS X ARM (64-bit) (July 8, 2025)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"8b63e281-02a0-4b26-aa48-7deff1511a20"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "CanonicalHeader"->{
+  Cell[622, 23, 114, 2, 96, "Title",ExpressionUUID->"2c2c4b10-f1a5-4a62-9449-04444252bd48",
+   CellTags->"CanonicalHeader"],
+  Cell[739, 27, 137, 2, 52, "Subtitle",ExpressionUUID->"ba0763a9-7ef0-438a-b44e-a473e4cc8c8d",
+   CellTags->"CanonicalHeader"],
+  Cell[901, 33, 114, 2, 66, "Section",ExpressionUUID->"595c562a-8886-4375-8fba-f9747579e82a",
+   CellTags->"CanonicalHeader"],
+  Cell[1018, 37, 484, 12, 33, "Text",ExpressionUUID->"491c51cc-f8a4-49dd-8bae-543286616530",
+   CellTags->"CanonicalHeader"],
+  Cell[1539, 54, 113, 2, 66, "Section",ExpressionUUID->"f45e6a22-8e7c-4ed4-936d-edbf3329b681",
+   CellTags->"CanonicalHeader"],
+  Cell[1655, 58, 272, 6, 33, "Text",ExpressionUUID->"37fffcd8-9b94-4621-8fa0-714f42f7c2dd",
+   CellTags->"CanonicalHeader"],
+  Cell[1964, 69, 114, 2, 66, "Section",ExpressionUUID->"95b636e0-dee5-4cef-80d2-5f9ec087b28d",
+   CellTags->"CanonicalHeader"],
+  Cell[2081, 73, 274, 6, 33, "Text",ExpressionUUID->"ba4303f2-2b23-4de8-8167-e602743f98e1",
+   CellTags->"CanonicalHeader"],
+  Cell[2392, 84, 121, 2, 66, "Section",ExpressionUUID->"adcca2db-e50a-494a-81c8-04f76c5b971a",
+   CellTags->"CanonicalHeader"],
+  Cell[2538, 90, 1220, 69, 1155, "Input",ExpressionUUID->"0c10f5f8-8817-49fb-b8a9-b8cf2ebab49d",
+   InitializationCell->True,
+   CellTags->"CanonicalHeader"],
+  Cell[3783, 163, 850, 17, 41, "Print",ExpressionUUID->"ebff209a-f47f-4122-9f5a-ac144d281f63",
+   CellTags->"CanonicalHeader"],
+  Cell[4636, 182, 854, 17, 41, "Print",ExpressionUUID->"01038d4b-c370-4a2f-b0f7-cf6da86f876c",
+   CellTags->"CanonicalHeader"],
+  Cell[5493, 201, 866, 18, 41, "Print",ExpressionUUID->"67e2564c-9b94-4e1d-bd53-40a2c216644b",
+   CellTags->"CanonicalHeader"],
+  Cell[6362, 221, 864, 18, 41, "Print",ExpressionUUID->"6841cd86-40de-491f-a61d-75ad9d9fa713",
+   CellTags->"CanonicalHeader"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"CanonicalHeader", 98836, 2275}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[622, 23, 114, 2, 96, "Title",ExpressionUUID->"2c2c4b10-f1a5-4a62-9449-04444252bd48",
+ CellTags->"CanonicalHeader"],
+Cell[739, 27, 137, 2, 52, "Subtitle",ExpressionUUID->"ba0763a9-7ef0-438a-b44e-a473e4cc8c8d",
+ CellTags->"CanonicalHeader"],
+Cell[CellGroupData[{
+Cell[901, 33, 114, 2, 66, "Section",ExpressionUUID->"595c562a-8886-4375-8fba-f9747579e82a",
+ CellTags->"CanonicalHeader"],
+Cell[1018, 37, 484, 12, 33, "Text",ExpressionUUID->"491c51cc-f8a4-49dd-8bae-543286616530",
+ CellTags->"CanonicalHeader"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[1539, 54, 113, 2, 66, "Section",ExpressionUUID->"f45e6a22-8e7c-4ed4-936d-edbf3329b681",
+ CellTags->"CanonicalHeader"],
+Cell[1655, 58, 272, 6, 33, "Text",ExpressionUUID->"37fffcd8-9b94-4621-8fa0-714f42f7c2dd",
+ CellTags->"CanonicalHeader"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[1964, 69, 114, 2, 66, "Section",ExpressionUUID->"95b636e0-dee5-4cef-80d2-5f9ec087b28d",
+ CellTags->"CanonicalHeader"],
+Cell[2081, 73, 274, 6, 33, "Text",ExpressionUUID->"ba4303f2-2b23-4de8-8167-e602743f98e1",
+ CellTags->"CanonicalHeader"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[2392, 84, 121, 2, 66, "Section",ExpressionUUID->"adcca2db-e50a-494a-81c8-04f76c5b971a",
+ CellTags->"CanonicalHeader"],
+Cell[CellGroupData[{
+Cell[2538, 90, 1220, 69, 1155, "Input",ExpressionUUID->"0c10f5f8-8817-49fb-b8a9-b8cf2ebab49d",
+ InitializationCell->True,
+ CellTags->"CanonicalHeader"],
+Cell[CellGroupData[{
+Cell[3783, 163, 850, 17, 41, "Print",ExpressionUUID->"ebff209a-f47f-4122-9f5a-ac144d281f63",
+ CellTags->"CanonicalHeader"],
+Cell[4636, 182, 854, 17, 41, "Print",ExpressionUUID->"01038d4b-c370-4a2f-b0f7-cf6da86f876c",
+ CellTags->"CanonicalHeader"],
+Cell[5493, 201, 866, 18, 41, "Print",ExpressionUUID->"67e2564c-9b94-4e1d-bd53-40a2c216644b",
+ CellTags->"CanonicalHeader"],
+Cell[6362, 221, 864, 18, 41, "Print",ExpressionUUID->"6841cd86-40de-491f-a61d-75ad9d9fa713",
+ CellTags->"CanonicalHeader"]
+}, Open  ]]
+}, Open  ]],
+Cell[7253, 243, 479, 33, 514, "Input",ExpressionUUID->"f13a0c01-d93d-43f0-b7b8-87c46aa1613d"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[7769, 281, 102, 0, 66, "Section",ExpressionUUID->"d018754a-23e8-4c4d-8321-20cec2817552"],
+Cell[CellGroupData[{
+Cell[7896, 285, 909, 47, 688, "Input",ExpressionUUID->"a91a41b2-993c-43fd-ae5b-814bca7b4518"],
+Cell[8808, 334, 833, 19, 41, "Print",ExpressionUUID->"001d0e88-abdf-4767-8885-757def1ea019"]
+}, Open  ]],
+Cell[9656, 356, 131, 0, 33, "Text",ExpressionUUID->"24f00e5f-9c82-49a4-a11c-d797b9e20748"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[9824, 361, 108, 0, 66, "Section",ExpressionUUID->"1e387f0a-291f-4f99-b34b-fc2ef02a1dbb"],
+Cell[CellGroupData[{
+Cell[9957, 365, 923, 29, 480, "Input",ExpressionUUID->"b204cc52-ff9a-40d4-b6bf-f3e9180eca41"],
+Cell[10883, 396, 774, 15, 23, "Print",ExpressionUUID->"121a3fd8-ce4b-48b5-b134-48189c0c8caf"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[11706, 417, 114, 0, 66, "Section",ExpressionUUID->"fe11c675-95ce-4e8b-a47e-d0c576513641"],
+Cell[CellGroupData[{
+Cell[11845, 421, 1092, 49, 827, "Input",ExpressionUUID->"ff039787-6d7f-40c7-90fd-b238a09e506b"],
+Cell[12940, 472, 29450, 536, 97, "Output",ExpressionUUID->"7122ab87-97aa-472e-aea4-ddf50de236f5"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[42439, 1014, 105, 0, 66, "Section",ExpressionUUID->"5f56ce7d-3ff5-4583-a935-67f87fb42817"],
+Cell[CellGroupData[{
+Cell[42569, 1018, 1724, 75, 1277, "Input",ExpressionUUID->"467e0fc9-a25b-41d5-8522-6c32ae56f820"],
+Cell[44296, 1095, 50410, 1059, 407, "Output",ExpressionUUID->"78213a63-23b1-4bc2-a78e-6df26694ed01"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[94755, 2160, 94, 0, 66, "Section",ExpressionUUID->"39358de4-b866-4d2f-8d91-adc46970f709"],
+Cell[CellGroupData[{
+Cell[94874, 2164, 1070, 29, 151, "Input",ExpressionUUID->"c2eba203-1933-427d-a3f6-d94471e02ad7"],
+Cell[CellGroupData[{
+Cell[95969, 2197, 848, 19, 41, "Print",ExpressionUUID->"8d2c2ffb-2cff-4004-aaa6-23675e3d6ecc"],
+Cell[96820, 2218, 459, 10, 23, "Print",ExpressionUUID->"e6da6def-97ce-42bc-8056-88860716a5ac"],
+Cell[97282, 2230, 1104, 27, 25, "Print",ExpressionUUID->"b46becf2-a384-4335-9510-80c309b0309b"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+

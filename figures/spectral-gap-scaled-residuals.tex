@@ -1,0 +1,77 @@
+\begin{figure}[htbp]
+\centering
+\definecolor{gapTeal}{HTML}{007F82}
+\definecolor{gapBlue}{HTML}{0000B3}
+\definecolor{gapRed}{HTML}{B33632}
+\definecolor{gapInk}{HTML}{15334A}
+\pgfplotsset{gap residual/.style={
+  width=0.88\linewidth,height=4.1cm,
+  xmin=20,xmax=200,xtick={20,100,200},
+  xlabel={$n$},ylabel={$E_n(\alpha)$},
+  label style={font=\small},tick label style={font=\small},
+  scaled y ticks=false,yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  grid=major,grid style={gray!15},axis line style={gray!65},
+  tick style={gray!65},enlarge y limits=0.08,
+}}
+\begin{subfigure}{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[gap residual]
+\addplot[gapTeal,thick] table[x=n,y=a015] {figures/spectral-gap-residuals.dat};
+\addplot[gray!75!black,thick,dashed] coordinates {(20,-29.186198901063) (200,-29.186198901063)};
+\end{axis}
+\end{tikzpicture}
+\caption{$\alpha=0.15$}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[gap residual]
+\addplot[gapBlue,thick] table[x=n,y=a025] {figures/spectral-gap-residuals.dat};
+\addplot[gray!75!black,thick,dashed] coordinates {(20,22.8302557110943) (200,22.8302557110943)};
+\end{axis}
+\end{tikzpicture}
+\caption{$\alpha=0.25$}
+\end{subfigure}
+
+\vspace{0.6em}
+
+\begin{subfigure}{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[gap residual]
+\addplot[gapRed,thick] table[x=n,y=a035] {figures/spectral-gap-residuals.dat};
+\addplot[gray!75!black,thick,dashed] coordinates {(20,80.8860739673597) (200,80.8860739673597)};
+\end{axis}
+\end{tikzpicture}
+\caption{$\alpha=0.35$}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[gap residual]
+\addplot[gapInk,thick] table[x=n,y=a050] {figures/spectral-gap-residuals.dat};
+\addplot[gray!75!black,thick,dashed] coordinates {(20,121.761363792503) (200,121.761363792503)};
+\end{axis}
+\end{tikzpicture}
+\caption{$\alpha=0.50$}
+\end{subfigure}
+\par\smallskip
+{\small
+\tikz[baseline=-0.5ex]{\draw[gapInk,thick] (0,0)--(0.65,0);}\enspace Computed residual
+\qquad
+\tikz[baseline=-0.5ex]{\draw[gray!75!black,thick,dashed] (0,0)--(0.65,0);}\enspace Theoretical limit
+}\par\medskip
+\caption[Scaled residuals for the spectral-gap expansion]{Scaled residuals
+$E_n=n^4\!\left(\gamma_n(\alpha)
+-6\pi^2\alpha(1-\alpha)n^{-2}\right)$
+for representative values
+$\alpha=0.15,\;0.25,\;0.35,\;0.50$.
+Solid colored curves show the computed residuals; dashed lines show the theoretical limits. In each case, the residual approaches the theoretical limit
+$10\pi^4\alpha(1-\alpha)\bigl(6\alpha(1-\alpha)-1\bigr)$ predicted
+by the explicit $n^{-4}$ coefficient. Differences in vertical scale and
+sign reflect the dependence of this coefficient on $\alpha$.}
+\label{fig:spectral-gap-scaled-residuals}
+\end{figure}

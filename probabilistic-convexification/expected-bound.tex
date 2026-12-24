@@ -1,0 +1,276 @@
+% !TEX root = ../thesis.tex
+\section{An Ensemble-Specific Expected Upper Bound}
+\label{pc:sec:probabilistic}
+Fix $n\ge4$ and $0<\alpha<1$, put $\beta=\alpha(1-\alpha)$, and abbreviate
+$A=A_{\alpha}^{(n)}$. Take independent raw vertices
+\[
+Z_j=|G_j|e^{i\Theta_j},\qquad G_j\sim N(0,1),\quad
+\Theta_j\sim\operatorname{Uniform}[0,2\pi),\qquad 0\le j<n,
+\]
+with all radius and angle draws independent. Let
+\[
+\vec Z_n=(Z_0,\ldots,Z_{n-1})^{\mathsf T},\qquad
+Z_{\mathrm{cen}}=\frac1n\sum_{j=0}^{n-1}Z_j,
+\]
+and define the centered raw random polygon by
+\[
+\vec P_n=(P_0,\ldots,P_{n-1})^{\mathsf T}
+=\vec Z_n-Z_{\mathrm{cen}}\vec 1,\qquad P_j=Z_j-Z_{\mathrm{cen}}.
+\]
+Here $\vec 1=(1,\ldots,1)^{\mathsf T}$; the dependence on $n$ is
+suppressed in the scalar coordinates. Centering changes only the
+coefficient $c_0$, because $\langle\vec 1,\vec\phi_k\rangle=0$ for
+$1\le k<n$. Hence the raw nonconstant Fourier coefficients are
+\[
+c_k=\langle\vec P_n,\vec\phi_k\rangle
+=\frac1{\sqrt n}\sum_{j=0}^{n-1}Z_je^{-2\pi i kj/n},\qquad 1\le k<n.
+\] For the common raw-RMS scale, set
+\[
+\widehat\sigma_n=\left(\frac1n\sum_{j=0}^{n-1}|Z_j|^2\right)^{1/2},
+\qquad
+\vec P_n^{\mathrm{rms}}=\frac{\vec P_n}{\widehat\sigma_n}.
+\]
+The initial polygon used in Section~\ref{subsec:sampling-stopping} is a
+realization of $\vec P_n^{\mathrm{rms}}$. This scaling is performed using
+the raw radii before centering; it differs from normalization of a
+centered polygon to Euclidean norm one. The nonconstant Fourier
+coefficients of $\vec P_n^{\mathrm{rms}}$ are $c_k/\widehat\sigma_n$.
+Positive scaling and centering leave the exact SC and SRC waiting times
+unchanged, so the theorem may be applied using either preprocessing:
+both properties are invariant under positive scaling; $A$ fixes constant
+vectors, so $A^m\vec Z_n=A^m\vec P_n+Z_{\mathrm{cen}}\vec 1$ and strict
+convexity is invariant under translation; and strict radial convexity
+is defined for, and evaluated on, the centered polygon.
+All coefficient probability estimates in this section and
+Appendix~\ref{pc:app:probability} use the raw-scale coefficients $c_k$
+defined above. In particular, $W_m$ and $\Delta$ below are formed from
+those coefficients.
+
+Use $W_m$ and $\Delta$ from Section~\ref{pc:sec:geometry}, and define
+\[
+T=\min\{m\in\mathbb Z_{\ge0}:A^r\vec P_n\text{ has both strict
+properties for every integer }r\ge m\},
+\]
+\[
+T_{\mathrm{cert}}=\min\{m\in\mathbb Z_{\ge0}:W_m<\Delta/4\}.
+\]
+As in Chapter~2, every minimum is over nonnegative integers and an empty
+set has minimum $+\infty$. Then
+\[
+M_{\mathrm{sc}},M_{\mathrm{src}}\le T\le T_{\mathrm{cert}}:
+\]
+the first inequalities hold by definition, and the second by
+Proposition~\ref{pc:prop:certificate}, including its statement that both
+properties hold at every later step. Since $\Delta>0$ almost surely
+(Lemma~\ref{pc:lem:gap}) and each of the finitely many terms of $W_m$
+tends to $0$, because all complementary spectral ratios are strictly
+below one (Lemma~\ref{lem:spectral-ordering}), $T_{\mathrm{cert}}$ is
+finite almost surely.
+These definitions use exact geometric properties, rather than the fixed
+tolerances and iteration cap used in the numerical stopping rules.
+
+\begin{theorem}[Ensemble-specific expected upper bound]
+\label{pc:thm:main}
+For the ensemble above, both geometric properties hold eventually with
+probability one, since $T\le T_{\mathrm{cert}}<\infty$ almost surely. Uniformly for $n\ge4$ and $0<\alpha<1$,
+\[
+\boxed{\mathbb E T_{\mathrm{cert}}\le
+16\,\frac{n^2}{\alpha(1-\alpha)}.}
+\]
+In particular, this upper bound also holds for $\mathbb E T$, $\mathbb E M_{\mathrm{sc}}$,
+and $\mathbb E M_{\mathrm{src}}$. The numerical constant is deliberately conservative.
+With
+\[
+a_0=\frac{3-\log4}{16},\qquad
+s=\frac{4\beta m}{n^2},
+\]
+for every integer $m$ with $s\ge1$,
+\begin{align}
+\mathbb P(T_{\mathrm{cert}}>m)
+&\le \min\left\{1,\ 68e^{-3s/2}+4e^{-a_0n},\right.\notag\\[-2pt]
+&\hspace{37mm}\left.16n^{2/3}e^{-s/4}+36e^{-3s/2}\right\}.
+\label{pc:eq:tail}
+\end{align}
+\end{theorem}
+
+\begin{remark}[Size of the constant]
+\label{pc:rem:constant}
+The constant $16$ is not a proposed empirical prefactor, and it is far
+from sharp. The fitted quadratic coefficients of the Monte Carlo sample
+means in Section~\ref{sec:monte-carlo-scaling} are close to
+$0.042\,n^2/\beta$ for strict convexity and $0.031\,n^2/\beta$ for
+strict radial convexity (Table~\ref{tab:coefficient-regression-results}),
+so over the sampled range $0.15\le\alpha\le0.50$, that is,
+$0.1275\le\beta\le0.25$, the bound exceeds the affine fits by a factor
+between about $374$ and $384$ for strict convexity and between about
+$502$ and $516$ for strict radial convexity. Almost all of this gap comes from one step
+of the proof below. Of the constant $16$, the part
+$(\log4+9e^{-3}+180)/12\approx15.2$ comes from the logarithmic term, and
+there the uniform bound $\mathbb E\log^+(1/\Delta)<180$ of
+Lemma~\ref{pc:lem:gap} dominates. A sharper bound on that logarithmic
+moment would lower the constant directly. At fixed $\alpha$, the
+theorem gives a quadratic expected \emph{upper} order; it does not imply
+$\mathbb E M_{\mathcal P}\sim K n^2/\beta$ or
+$\mathbb E M_{\mathcal P}\gtrsim n^2/\beta$.
+\end{remark}
+
+\subsection{Probability Inputs and Proof Mechanism}
+The two estimates needed for the proof are established in
+Appendix~\ref{pc:app:probability}. The elementary Fourier moment identity is
+\[
+\mathbb E c_k=0,\qquad \mathbb E|c_k|^2=1,
+\]
+so $\mathbb E|c_k|\le1$. For $a_0=(3-\log4)/16$ and $0<d\le1$,
+Lemma~\ref{pc:lem:gap} gives
+\[
+\mathbb P(\Delta\le d)
+\le\min\{32d+4e^{-a_0n},\ 16n^{2/3}d^{1/6}\},
+\qquad
+\sup_{n\ge4}\mathbb E\log^+(1/\Delta)<180.
+\]
+In particular $\Delta>0$ almost surely. The first bound comes from
+conditional Gaussian covariance and the matrix Chernoff inequality;
+the second handles the arbitrarily small-gap tail. Combining them,
+rather than integrating the exceptional-probability term indefinitely,
+is essential to the uniform logarithmic moment. The argument does not
+assume that the Fourier coefficients are independent.
+
+\paragraph{Why separate-mode estimates are needed.}
+For this sampling model, the expected initial complementary Fourier
+energy is $n-3$, while the expected first-harmonic energy is $2$. The
+coarse estimate of Proposition~\ref{prop:spectral-upper-bound} treats
+every complementary mode at the slowest decay rate and keeps the
+initial-data dependence through $C(\vec p\,)$, which grows with $n$. The
+proof below instead retains each mode's own decay rate. After a
+deterministic smoothing period of order $n^2/\beta$, the mode-weighted
+residual $V=W_{m_0}$ has expectation bounded independently of $n$, and
+the remaining time is bounded by logarithms of $V$ and of $1/\Delta$.
+Combined with the uniform logarithmic moment of $1/\Delta$, this gives
+the quadratic expected bound without assuming a uniform bound on
+$C(\vec p\,)$ or a dimension-independent Euclidean stability radius.
+
+\subsection{Spectral Smoothing with Separate Harmonic Rates}
+\begin{lemma}[A nonasymptotic mode-wise rate]
+\label{pc:lem:spectrum}
+For $2\le k\le n-2$,
+\begin{equation}
+\left|\frac{\lambda_k}{\lambda_1}\right|
+\le\exp\!\left[-\frac{4\beta}{n^2}(\ell(k)^2-1)\right].
+\label{pc:eq:rate}
+\end{equation}
+Consequently, if $s=4\beta m/n^2\ge1$, then
+\begin{equation}
+\mathbb E W_m\le9e^{-3s}.
+\label{pc:eq:smoothing}
+\end{equation}
+\end{lemma}
+\begin{proof}
+By \eqref{eq:mu-squared}, and since
+$\sin^2(\pi k/n)=\sin^2(\pi\ell(k)/n)$, the eigenvalue magnitudes
+satisfy $|\lambda_k|^2=1-4\beta\sin^2(\pi\ell(k)/n)$. Put
+$u=4\beta\sin^2(\pi\ell(k)/n)$ and $v=4\beta\sin^2(\pi/n)$, so that
+$\log|\lambda_k/\lambda_1|=\tfrac12[\log(1-u)-\log(1-v)]$ and
+$0\le v\le u$. For a nonzero numerator, $u<1$, and since
+$\frac{d}{dx}\log(1-x)=-1/(1-x)\le-1$ on $[0,1)$, we have
+$\log(1-u)-\log(1-v)\le-(u-v)$. This gives
+\[
+\log\left|\frac{\lambda_k}{\lambda_1}\right|
+\le-2\beta\left[\sin^2\!\frac{\pi\ell(k)}n
+-\sin^2\!\frac\pi n\right].
+\]
+For $2\le\ell\le n/2$, we have $\pi\ell/n\le\pi/2$, and concavity of
+sine gives $\sin x\ge(2/\pi)x$ on $[0,\pi/2]$, so
+$\sin^2(\pi\ell/n)\ge4\ell^2/n^2$; with $\sin x\le x$, this gives
+\[
+\sin^2(\pi\ell/n)-\sin^2(\pi/n)
+\ge\frac{4\ell^2-\pi^2}{n^2}
+\ge\frac{2(\ell^2-1)}{n^2},
+\]
+since $\pi^2<10\le2\ell^2+2$. If the numerator vanishes,
+\eqref{pc:eq:rate} holds directly.
+
+There are at most two frequencies with each value of $\ell$.
+Using $\mathbb E|c_k|\le1$, and, for $\ell\ge3$ and $s\ge1$,
+$e^{-s(\ell^2-1)}=e^{-3s}e^{-s(\ell^2-4)}\le e^{-3s}e^{-(\ell^2-4)}$,
+\begin{align*}
+\mathbb E W_m
+&\le2\sum_{\ell=2}^\infty\ell^2e^{-s(\ell^2-1)}\\
+&\le e^{-3s}\left[8+2\sum_{\ell=3}^\infty
+\ell^2e^{-(\ell^2-4)}\right]<9e^{-3s}.
+\end{align*}
+For the last constant, the first tail term is $9e^{-5}$ and subsequent
+terms have ratio at most $(16/9)e^{-7}$, so their sum is less than
+$1/2$.
+\end{proof}
+
+
+\begin{proof}[Proof of the tail estimate in Theorem~\ref{pc:thm:main}]
+If $T_{\mathrm{cert}}>m$, then $W_m\ge\Delta/4$, so either
+$\Delta\le d$ or $W_m\ge d/4$. Hence, for $0<d\le1$, by Markov's
+inequality,
+\[
+\mathbb P(T_{\mathrm{cert}}>m)
+\le\mathbb P(\Delta\le d)+\mathbb P(W_m\ge d/4)
+\le\mathbb P(\Delta\le d)+\frac{4\mathbb E W_m}{d}.
+\]
+For $s\ge1$, take $d=e^{-3s/2}$. The first small-ball bound gives
+$68e^{-3s/2}+4e^{-a_0n}$. The second gives
+$16n^{2/3}e^{-s/4}+36e^{-3s/2}$. Taking the minimum with one proves
+\eqref{pc:eq:tail}. No independence between $W_m$ and $\Delta$ is needed.
+\end{proof}
+
+\begin{proof}[Proof of the expected upper bound]
+Let
+\[
+m_0=\left\lceil\frac{n^2}{4\beta}\right\rceil,
+\qquad V=W_{m_0}.
+\]
+Since $4\beta m_0/n^2\ge1$, \eqref{pc:eq:smoothing} gives
+$\mathbb E V\le9e^{-3}$. By~\eqref{pc:eq:rate}, and because
+$\ell(k)^2-1\ge3$ for $2\le k\le n-2$, for every integer $r\ge0$,
+\[
+W_{m_0+r}\le e^{-12\beta r/n^2}V.
+\]
+Hence $W_{m_0+r}<\Delta/4$ as soon as
+$r>(n^2/12\beta)\log(4V/\Delta)$, and
+$r=1+\lceil(n^2/12\beta)\log^+(4V/\Delta)\rceil$ is such an $r$.
+Therefore
+\[
+T_{\mathrm{cert}}\le m_0+1+
+\left\lceil\frac{n^2}{12\beta}\log^+\left(\frac{4V}{\Delta}\right)
+\right\rceil.
+\]
+Set $\log^+0=0$ in this expression if $V=0$; then the bound still holds.
+The extra step ensures the strict inequality in the certificate even
+when the real threshold is an integer. For $V>0$,
+\[
+\log^+(4V/\Delta)\le\log4+\log^+ V+\log^+(1/\Delta),
+\qquad \mathbb E\log^+ V\le\mathbb E V\le9e^{-3}.
+\]
+The same upper estimate is valid when $V=0$. Taking expectations,
+using $m_0\le n^2/(4\beta)+1$, $\lceil x\rceil\le x+1$,
+and~\eqref{pc:eq:loggap}, yields
+\begin{align*}
+\mathbb E T_{\mathrm{cert}}
+&\le\frac{n^2}{4\beta}+3+
+\frac{n^2}{12\beta}(\log4+9e^{-3}+180)\\
+&<15.41\,\frac{n^2}{\beta}+3
+<16\frac{n^2}{\beta},
+\end{align*}
+because $\tfrac14+(\log4+9e^{-3}+180)/12<15.41$, and $n\ge4$ and
+$\beta\le1/4$ give $n^2/\beta\ge64$, so $3\le\tfrac{3}{64}\,n^2/\beta<0.05\,n^2/\beta$.
+\end{proof}
+
+\paragraph{Interpretation and scope.}
+The expected upper bound concerns the specified independent sampling law
+and the exact geometric criteria. It establishes neither a matching
+expected lower bound nor an asymptotic equivalent or limiting prefactor.
+In particular, a positive leading correction of size $n^2\log n$ for the
+exact ensemble expectations is incompatible with this upper bound.
+The numerical implementation uses fixed degeneracy tolerances and an
+iteration cap; arbitrarily thin exact ellipses may interact with these
+tolerances, so its stopping-time distribution needs separate analysis.
+The small certificate-verification samples in
+Section~\ref{pc:sec:checks} are reported separately from the original
+Monte Carlo measurements below.
+

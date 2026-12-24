@@ -1,0 +1,1477 @@
+\appendix
+
+\makeatletter
+\gdef\f@rtoc{Proof of the Spectral-Gap Expansion}
+\makeatother
+\chapter{Proof of the Spectral-Gap Expansion}
+\label{app:analytical-proofs}
+\label{sec:app-ch2-material}
+\label{subsec:app-spectral-gap}
+
+This appendix proves the large-$n$ expansion of the logarithmic
+spectral gap stated in Lemma~\ref{lem:gap-asymptotics}.
+
+\begin{proof}
+Set
+\[
+t:=\alpha(1-\alpha)\in(0,1/4].
+\]
+By \eqref{eq:mu-squared},
+\[
+\left(\mu_k^{(n)}(\alpha)\right)^2
+=
+1-4t\sin^2\!\left(\frac{\pi k}{n}\right).
+\]
+Since $n\to\infty$, we may assume $n>4$, so $(n,\alpha)\ne(4,\tfrac12)$;
+then Definition~\ref{def:log-spectral-gap} and
+Lemma~\ref{lem:spectral-ordering} give
+\[
+\gamma_n(\alpha)
+=
+\log\!\left(
+\frac{\mu_1^{(n)}(\alpha)}
+     {\mu_2^{(n)}(\alpha)}
+\right).
+\]
+Therefore, with
+\[
+x:=\frac{\pi}{n},
+\]
+we may write
+\[
+\gamma_n(\alpha)
+=
+\frac12
+\left[
+\log\!\left(1-4t\sin^2 x\right)
+-
+\log\!\left(1-4t\sin^2(2x)\right)
+\right].
+\]
+
+As $x\to0$,
+\[
+\sin^2 x
+=
+x^2-\frac{x^4}{3}+\mathcal{O}(x^6).
+\]
+Hence, for fixed $k$,
+\[
+4t\sin^2(kx)
+=
+4tk^2x^2
+-
+\frac{4}{3}tk^4x^4
++
+\mathcal{O}(x^6).
+\]
+Using
+\[
+\log(1-u)
+=
+-u-\frac{u^2}{2}+\mathcal{O}(u^3)
+\qquad (u\to0),
+\]
+and noting that $u=\mathcal{O}(x^2)$, we obtain the following; all
+expansions involve only even powers of $x$, because $\sin^2$ is even,
+which is why the remainder after the $x^4$ term is $\mathcal{O}(x^6)$:
+\begin{align*}
+\log\!\left(1-4t\sin^2(kx)\right)
+&=
+-\left(
+4tk^2x^2
+-
+\frac{4}{3}tk^4x^4
+\right)
+-\frac12\left(4tk^2x^2\right)^2
++\mathcal{O}(x^6)
+\\
+&=
+-4tk^2x^2
++
+\left(
+\frac{4}{3}t-8t^2
+\right)k^4x^4
++
+\mathcal{O}(x^6).
+\end{align*}
+
+Applying this formula with $k=1$ and $k=2$ gives
+\begin{align*}
+\gamma_n(\alpha)
+&=
+\frac12
+\Biggl[
+-4tx^2
++
+\left(
+\frac{4}{3}t-8t^2
+\right)x^4
+\\
+&\hspace{25mm}
+-
+\left\{
+-16tx^2
++
+16\left(
+\frac{4}{3}t-8t^2
+\right)x^4
+\right\}
+\Biggr]
++
+\mathcal{O}(x^6)
+\\
+&=
+6tx^2
++
+\left(60t^2-10t\right)x^4
++
+\mathcal{O}(x^6)
+\\
+&=
+6tx^2
++
+10t(6t-1)x^4
++
+\mathcal{O}(x^6).
+\end{align*}
+Since $x=\pi/n$, this becomes
+\[
+\gamma_n(\alpha)
+=
+\frac{6\pi^2t}{n^2}
++
+\frac{10\pi^4t(6t-1)}{n^4}
++
+\mathcal{O}(n^{-6}).
+\]
+Substituting $t=\alpha(1-\alpha)$ yields
+\[
+\gamma_n(\alpha)
+=
+\frac{6\pi^2\alpha(1-\alpha)}{n^2}
++
+\frac{
+10\pi^4\alpha(1-\alpha)
+\bigl(6\alpha(1-\alpha)-1\bigr)
+}{n^4}
++
+\mathcal{O}(n^{-6}).
+\]
+
+In particular,
+\[
+\gamma_n(\alpha)
+\sim
+\frac{6\pi^2\alpha(1-\alpha)}{n^2}.
+\]
+Subtracting the leading term and multiplying by $n^4$ also gives
+\[
+n^4\left(
+\gamma_n(\alpha)
+-
+\frac{6\pi^2\alpha(1-\alpha)}{n^2}
+\right)
+\longrightarrow
+10\pi^4\alpha(1-\alpha)
+\bigl(6\alpha(1-\alpha)-1\bigr),
+\]
+which is the scaled-residual form stated in Chapter~2.
+
+The implied constants are independent of $\alpha$. The remainder in
+$\sin^2x=x^2-x^4/3+\mathcal{O}(x^6)$ is an absolute constant times $x^6$.
+For $k\le2$ and $0<t\le\tfrac14$, we have
+$0\le u=4t\sin^2(kx)\le\sin^2(kx)\le4x^2$, so once $n\ge2\sqrt2\,\pi$ (so that $4x^2\le\tfrac12$), a condition
+independent of $\alpha$, the remainder in
+$\log(1-u)=-u-u^2/2+\mathcal{O}(u^3)$ is at most an absolute constant
+times $u^3=\mathcal{O}(x^6)$. Finally, every coefficient is a polynomial
+in $t\in(0,\tfrac14]$ and is therefore bounded independently of $\alpha$.
+Moreover, every term in the expansion of $\log\bigl(1-4t\sin^2(kx)\bigr)$
+carries at least one factor $t$, and $t^2,t^3\le t$ on $(0,\tfrac14]$, so
+each remainder above is at most an absolute constant times $t\,x^6$;
+the $\mathcal{O}(n^{-6})$ term is therefore $\mathcal{O}(t\,n^{-6})$,
+uniformly in $\alpha$.
+\end{proof}
+
+%------------------------------------------------
+
+\input{probabilistic-convexification/probability-proofs}
+
+\makeatletter
+\gdef\f@rtoc{Supplementary Numerical Results}
+\makeatother
+\chapter{Supplementary Numerical Results}
+\label{app:numerical-results}
+
+The figures in this appendix provide supplementary numerical evidence supporting
+the empirical results of Chapter~4. They are intended to document the consistency
+of the observed finite-range behavior across the sampled parameter values and to
+illustrate additional diagnostics used during the regression analysis.
+All of these diagnostics are descriptive. The fitting cutoff, the fitted
+coefficients, and the deviations shown here all come from the same
+high-replication dataset, so they are within-dataset checks rather than
+independent validation; Monte Carlo uncertainty is not propagated through
+the second-stage regressions; and none of the figures establishes an
+asymptotic law, exact inverse proportionality, or a sharp transition at
+$n=16$.
+
+\section{Normalized Convexification-Time Curves}
+\label{sec:appendix-normalized-convexification}
+
+This section compares the convexification-time sample means for SRC and SC 
+that underlie the relative-deviation diagnostics discussed in
+Chapter~4.  For each pair $(n,\alpha)$, let
+\[
+\overline{M}_{\mathrm{src}}(n,\alpha)
+\qquad\text{and}\qquad
+\overline{M}_{\mathrm{sc}}(n,\alpha)
+\]
+denote the SRC and SC sample means of the convexification
+times, respectively.  The corresponding normalized sample means are
+\[
+\frac{
+\overline{M}_{\mathrm{src}}(n,\alpha)
+}{n^{2}}
+\qquad\text{and}\qquad
+\frac{
+\overline{M}_{\mathrm{sc}}(n,\alpha)
+}{n^{2}}.
+\]
+
+The normalization by $n^{2}$ removes the leading quadratic scale suggested
+by the spectral analysis. In particular, if the empirical sample means are
+well described over the sampled range by
+\[
+\overline{M}(n,\alpha)
+\approx
+a(\alpha)n^{2},
+\]
+then
+\[
+\frac{\overline{M}(n,\alpha)}{n^{2}}
+\approx
+a(\alpha).
+\]
+An approximately horizontal normalized curve is therefore consistent with
+quadratic dependence of the empirical convexification-time sample means on
+$n$ over the sampled range.
+
+Figure~\ref{fig:appendix-normalized-convexification-src} shows the normalized
+convexification-time sample means for SRC at the representative parameter
+values $\alpha=0.15$, $0.30$, and $0.50$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+        {appendix-normalized-convexification-src.pdf}
+     \caption[Normalized SRC convexification-time sample means]{Normalized SRC convexification-time sample means
+    $\overline{M}_{\mathrm{src}}(n,\alpha)/n^{2}$
+    as functions of $n$ for
+    $\alpha=0.15$, $0.30$, and $0.50$.
+    Finite-size variation is more pronounced at smaller values of $n$ and
+    becomes substantially less pronounced over the upper portion of the
+    sampled range. This relative stabilization provides descriptive support
+    for an approximately quadratic dependence on $n$ over the selected
+    fitting range, but does not establish an asymptotic law or a sharp
+    transition point.}
+    \label{fig:appendix-normalized-convexification-src}
+\end{figure}
+
+For each value of $\alpha$, the normalized SRC sample means exhibit
+noticeable finite-size variation at small $n$. As $n$ increases over the
+sampled range, this variation becomes less pronounced and the normalized
+means fluctuate about an approximately constant level. The observed level
+depends on $\alpha$: on the sampled range $\alpha\le1/2$, larger values of
+$\alpha$ give smaller normalized convexification times,
+consistent with the dependence of the spectral time scale on
+$\alpha(1-\alpha)$.
+
+Figure~\ref{fig:appendix-normalized-convexification-sc} presents the corresponding
+normalized convexification-time sample means for SC.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+        {appendix-normalized-convexification-sc.pdf}
+    \caption[Normalized SC convexification-time sample means]{Normalized SC convexification-time sample means
+    $\overline{M}_{\mathrm{sc}}(n,\alpha)/n^{2}$
+    as functions of $n$ for
+    $\alpha=0.15$, $0.30$, and $0.50$.
+    As in the SRC case, finite-size variation is more pronounced at smaller
+    values of $n$ and becomes substantially less pronounced over the upper
+    portion of the sampled range. This behavior provides descriptive support
+    for an approximately quadratic dependence on $n$ over the selected
+    fitting range.}
+    \label{fig:appendix-normalized-convexification-sc}
+\end{figure}
+
+The SC curves display the same qualitative behavior as the SRC curves.
+The normalized SC sample means vary appreciably at smaller polygon sizes
+and become comparatively stable over the upper portion of the sampled
+range. For each representative value of $\alpha$, the normalized SC level
+is larger than the corresponding normalized SRC level. This ordering is
+forced: by Lemma~\ref{lem:sc-implies-src}, every trajectory reaches strict
+radial convexity no later than strict convexity, so the sample means are
+ordered in the same way (see Section~\ref{sec:monte-carlo-scaling}).
+
+The normalized curves provide a direct visualization of the reduction in
+the leading $n^{2}$ dependence over the sampled range. They do not, by
+themselves, determine a sharp boundary between finite-size and asymptotic
+behavior. In the high-replication dataset, inspection of the normalized
+sample-mean curves over $4\le n\le24$ suggested that finite-size variation
+became substantially less pronounced near $n=16$. Chapter~4 then uses
+relative deviations from quadratic fits over $16\le n\le24$ as an
+additional diagnostic of this exploratory cutoff.
+
+\section{Relative-Deviation Diagnostics}
+\label{sec:appendix-relative-deviation}
+
+This section presents the relative-deviation diagnostics used to assess
+the finite-range performance of the quadratic approximation discussed in
+Chapter~4. Whereas the normalized convexification-time curves of
+Section~\ref{sec:appendix-normalized-convexification} illustrate the
+reduction in the leading quadratic dependence, the figures presented here
+quantify the remaining discrepancy between the normalized sample means
+and the fitted quadratic coefficients.
+
+The diagnostics plot the relative deviations $\delta_{\mathcal P}(n,\alpha)$
+defined in Section~\ref{subsec:fitting-range}: the fractional discrepancies
+between the normalized SRC and SC sample means and the quadratic
+coefficients fitted over $16\le n\le24$. A value of zero indicates exact agreement with the fitted
+coefficient, while positive and negative values indicate proportional
+deviations above and below it, respectively.
+
+Figure~\ref{fig:appendix-relative-deviation-src}
+shows the SRC relative deviations for the representative parameter
+values $\alpha=0.15$, $0.30$, and $0.50$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+        {appendix-relative-deviation-src.pdf}
+    \caption[Relative deviations of normalized SRC sample means]{Relative deviations of the normalized SRC convexification-time
+    sample means from their fitted quadratic coefficients. The coefficients
+    $a_{\mathrm{src}}(\alpha)$ are obtained by fitting
+    $\overline{M}_{\mathrm{src}}(n,\alpha)
+    =a_{\mathrm{src}}(\alpha)n^{2}$
+    over $16\le n\le24$ using the corresponding subset of the same
+    high-replication dataset. The vertical dashed line marks the empirically
+    selected fitting cutoff $n=16$, while the horizontal dotted lines indicate
+    the $\pm5\%$ deviation band. The plot is therefore a within-dataset
+    diagnostic rather than an independent validation of the fitting interval.}
+    \label{fig:appendix-relative-deviation-src}
+\end{figure}
+
+The deviations are largest at smaller values of $n$, where finite-size
+effects are more pronounced. Over the sampled range they decrease in
+magnitude as $n$ increases, and over the selected fitting interval they
+remain comparatively close to zero. This behavior is consistent with the
+empirical choice of $n=16$ as a lower fitting cutoff, but it should not be
+interpreted as identifying a mathematically defined boundary between
+finite-size and asymptotic regimes.
+
+Figure~\ref{fig:appendix-relative-deviation-sc}
+shows the corresponding diagnostics for the SC
+convexification times.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+        {appendix-relative-deviation-sc.pdf}
+    \caption[Relative deviations of normalized SC sample means]{Relative deviations of the normalized SC convexification-time
+    sample means from their fitted quadratic coefficients. The coefficients
+    $a_{\mathrm{sc}}(\alpha)$ are obtained by fitting
+    $\overline{M}_{\mathrm{sc}}(n,\alpha)
+    =a_{\mathrm{sc}}(\alpha)n^{2}$
+    over $16\le n\le24$ using the corresponding subset of the same
+    high-replication dataset. The vertical dashed line marks the empirically
+    selected fitting cutoff $n=16$, while the horizontal dotted lines indicate
+    the $\pm5\%$ deviation band. As in the SRC case, the plot is a
+    within-dataset diagnostic rather than an independent validation of the
+    quadratic model.}
+    \label{fig:appendix-relative-deviation-sc}
+\end{figure}
+
+The SC diagnostics exhibit the same qualitative behavior as the SRC
+diagnostics. The relative deviations are more pronounced at smaller values
+of $n$ and remain comparatively small over the selected fitting interval.
+The similarity of the SRC and SC diagnostics indicates that an approximately
+quadratic model provides a comparably effective finite-range description of
+both convexification metrics over $16\le n\le24$.
+
+
+\section{Quadratic Fits for All Values of \texorpdfstring{$\alpha$}{alpha}}
+\label{sec:appendix-quadratic-fits-all-alpha}
+
+Chapter~4 presents representative quadratic fits for the sample means of
+the convexification times. This section supplements that analysis by
+displaying the corresponding fits for every sampled value of $\alpha$.
+These additional figures show that the close agreement with the quadratic
+model in the representative cases persists across the full set of parameter
+values sampled in the Monte Carlo experiments: for every sampled $\alpha$,
+the relative root-mean-square deviation is at most $1.4\%$
+(Table~\ref{tab:convexification-quadratic-fit-coefficients-n16-24}).
+
+For each fixed value of $\alpha$, the SRC and SC sample means are
+fitted over the empirically selected interval
+\[
+16\le n\le24
+\]
+using the zero-intercept models
+\[
+\overline{M}_{\mathrm{src}}(n,\alpha)
+\approx
+a_{\mathrm{src}}(\alpha)n^{2}
+\]
+and
+\[
+\overline{M}_{\mathrm{sc}}(n,\alpha)
+\approx
+a_{\mathrm{sc}}(\alpha)n^{2}.
+\]
+The coefficients $a_{\mathrm{src}}(\alpha)$ and
+$a_{\mathrm{sc}}(\alpha)$ are determined by ordinary unweighted
+least squares.
+
+As in Section~\ref{subsec:quadratic-fits}, the zero-intercept least-squares
+coefficient for the nine sample means at $n_i=15+i$, $1\le i\le9$, is
+\[
+\widehat a_{\mathcal P}(\alpha)
+=
+\frac{\displaystyle\sum_{i=1}^{9}n_i^{2}\,\overline{M}_{\mathcal P}(n_i,\alpha)}
+     {\displaystyle\sum_{i=1}^{9}n_i^{4}}.
+\]
+Thus, each fitted curve is determined entirely by the observations in
+the interval $16\le n\le24$. The intercept is constrained to zero because
+the purpose of the regression is to estimate the leading coefficient of
+the theoretically motivated quadratic scale. This constraint does not
+exclude lower-order finite-size corrections outside, or even within, the
+sampled range.
+
+Figure~\ref{fig:appendix-quadratic-fits-src-all-alpha} shows the
+SRC convexification-time sample means and their fitted quadratic curves
+for all sampled values of $\alpha$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+        {appendix-quadratic-fits-src-all-alpha.pdf}
+    \caption[SRC quadratic fits across sampled $\alpha$]{SRC convexification-time sample means and fitted
+    zero-intercept quadratic models for all sampled values of
+    $\alpha$. In each panel, the plotted points are the sample means
+    $\overline{M}_{\mathrm{src}}(n,\alpha)$
+    over $16\le n\le24$, and the solid curve is
+    $a_{\mathrm{src}}(\alpha)n^{2}$ with
+    $a_{\mathrm{src}}(\alpha)$ determined by ordinary unweighted
+    least squares over the same interval.}
+    \label{fig:appendix-quadratic-fits-src-all-alpha}
+\end{figure}
+
+Across the sampled parameter values, the SRC observations closely follow
+the fitted quadratic curves. The agreement is not confined to the
+representative value displayed in Chapter~4, but persists across the
+complete sampled set of values of $\alpha$. Thus, over the selected
+fitting interval, the SRC sample means are well described by
+\[
+\overline{M}_{\mathrm{src}}(n,\alpha)
+\approx
+a_{\mathrm{src}}(\alpha)n^{2}.
+\]
+
+Figure~\ref{fig:appendix-quadratic-fits-sc-all-alpha} presents the
+corresponding SC convexification-time sample means and their fitted curves.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+        {appendix-quadratic-fits-sc-all-alpha.pdf}
+    \caption[SC quadratic fits across sampled $\alpha$]{SC convexification-time sample means and fitted
+    zero-intercept quadratic models for all sampled values of
+    $\alpha$. In each panel, the plotted points are the sample means
+    $\overline{M}_{\mathrm{sc}}(n,\alpha)$
+    over $16\le n\le24$, and the solid curve is
+    $a_{\mathrm{sc}}(\alpha)n^{2}$ with
+    $a_{\mathrm{sc}}(\alpha)$ determined by ordinary unweighted
+    least squares over the same interval.}
+    \label{fig:appendix-quadratic-fits-sc-all-alpha}
+\end{figure}
+
+The SC observations exhibit the same finite-range pattern. For every
+sampled value of $\alpha$, the fitted SC coefficient is larger than the
+corresponding SRC coefficient; as explained in
+Section~\ref{sec:monte-carlo-scaling}, this ordering follows from
+Lemma~\ref{lem:sc-implies-src} and the positive weights in the
+closed form above.
+Over the selected fitting interval, the SC sample means are likewise
+well described by
+\[
+\overline{M}_{\mathrm{sc}}(n,\alpha)
+\approx
+a_{\mathrm{sc}}(\alpha)n^{2}.
+\]
+
+The full collection of fits serves two purposes. First, it shows that the
+close agreement seen in the representative quadratic-fit figure of
+Chapter~4 is also present across the complete sampled set of values of
+$\alpha$. Second, within the selected fitting interval, changing $\alpha$
+primarily changes the fitted coefficient multiplying $n^{2}$ while the
+same zero-intercept quadratic model remains an accurate finite-range
+description. The subsequent analysis therefore examines the empirical
+dependence of these fitted coefficients on the spectral factor
+$\alpha(1-\alpha)$.
+
+These figures should be interpreted together with the relative-deviation
+diagnostics in Section~\ref{sec:appendix-relative-deviation}. The
+quadratic-fit figures display the agreement between the sample means and
+the fitted curves on the original convexification-time scale, while the
+relative-deviation figures display the same within-dataset discrepancies
+on a dimensionless scale. Together, they provide complementary
+descriptions of the high-replication dataset and support the empirical use
+of $16\le n\le24$ for estimating the quadratic coefficients. The broad-range dataset
+of Chapter~4 provides the separate check that an exponent near $2$ remains
+compatible with the observed sample means through $n=95$.
+
+\section{Regression Residuals}
+\label{sec:appendix-regression-residuals}
+
+This section presents residual diagnostics for the quadratic regression
+models used in Chapter~4. The purpose of these diagnostics is to assess
+whether the convexification-time sample means are adequately described by the
+leading-order quadratic approximation
+\[
+\overline{M}(n,\alpha)
+\approx
+a(\alpha)n^{2}
+\]
+over the fitting interval
+\[
+16\le n\le24.
+\]
+
+For each sampled value of $\alpha$, the residual at a given value of
+$n$ is defined by
+\[
+r(n,\alpha)
+=
+\overline{M}(n,\alpha)
+-
+a(\alpha)n^{2},
+\]
+where $a(\alpha)$ denotes the corresponding least-squares quadratic
+coefficient. These residuals measure the discrepancy between the
+observed sample means and the fitted quadratic model over the selected
+fitting interval.
+
+Figure~\ref{fig:appendix-residuals-src}
+shows the SRC regression residuals for all sampled values of
+$\alpha$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+        {appendix-regression-residuals-src.pdf}
+    \caption[Residuals of the SRC quadratic regressions]
+    {
+    Residuals of the zero-intercept quadratic regressions for the SRC
+    convexification-time sample means. Each panel corresponds to one sampled
+    value of $\alpha$. The horizontal line indicates zero residual.
+    }
+    \label{fig:appendix-residuals-src}
+\end{figure}
+
+The SRC residuals remain small relative to the fitted convexification
+times throughout the selected interval and occur on both sides of zero.
+No pronounced systematic trend with increasing $n$ is apparent in these
+plots. This provides a descriptive check that the zero-intercept
+quadratic model captures the dominant variation of the SRC sample means
+over $16\le n\le24$, while leaving open the possibility of finite-size
+corrections and Monte Carlo sampling variation.
+
+Figure~\ref{fig:appendix-residuals-sc}
+presents the corresponding residuals for the SC convexification-time
+sample means.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+        {appendix-regression-residuals-sc.pdf}
+    \caption[Residuals of the SC quadratic regressions]{
+    Residuals of the zero-intercept quadratic regressions for the SC
+    convexification-time sample means. Each panel corresponds to one sampled
+    value of $\alpha$. The horizontal line indicates zero residual.}
+    \label{fig:appendix-residuals-sc}
+\end{figure}
+
+The SC residuals exhibit the same qualitative behavior. Their magnitudes
+remain small relative to the fitted convexification times, and no
+pronounced curvature or one-sided pattern is visually apparent over the
+nine fitted values of $n$. These residuals therefore provide a descriptive
+diagnostic supporting the effectiveness of the quadratic model over
+$16\le n\le24$.
+
+A separate second-stage diagnostic concerns the dependence of the fitted
+quadratic coefficients on the averaging parameter. As in Chapter~4, the
+eight first-stage estimates
+$a_{\mathrm{src}}(\alpha)$ and $a_{\mathrm{sc}}(\alpha)$ are regressed
+against
+\[
+\frac{1}{\alpha(1-\alpha)}.
+\]
+Figures~\ref{fig:appendix-coefficient-residuals-src}
+and~\ref{fig:appendix-coefficient-residuals-sc}
+show the residuals from these second-stage affine regressions.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]
+        {appendix-coefficient-regression-residuals-src.pdf}
+    \caption[SRC coefficient-regression residuals]{
+    Residuals from the second-stage affine regression of the eight fitted SRC
+    quadratic coefficients against
+    $1/\bigl(\alpha(1-\alpha)\bigr)$. The quadratic coefficients are the
+    first-stage estimates obtained from the zero-intercept fits over
+    $16\le n\le24$.
+    }
+    \label{fig:appendix-coefficient-residuals-src}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]
+        {appendix-coefficient-regression-residuals-sc.pdf}
+    \caption[SC coefficient-regression residuals]{
+    Residuals from the second-stage affine regression of the eight fitted SC
+    quadratic coefficients against
+    $1/\bigl(\alpha(1-\alpha)\bigr)$. The quadratic coefficients are the
+    first-stage estimates obtained from the zero-intercept fits over
+    $16\le n\le24$.
+    }
+    \label{fig:appendix-coefficient-residuals-sc}
+\end{figure}
+
+The coefficient-regression residuals are small over the eight sampled
+values of $\alpha$ and show no pronounced residual pattern. This is
+consistent with the very high goodness of fit of the second-stage affine
+models in Chapter~4, whose relative root-mean-square deviation is
+$0.003\%$ (Table~\ref{tab:coefficient-regression-results}). The affine fits should not, however, be identified
+with exact proportionality to $1/[\alpha(1-\alpha)]$: their small negative
+intercepts represent a systematic finite-range departure from the
+corresponding constrained proportional model.
+
+Taken together, the residual diagnostics provide two complementary
+descriptive checks on the regression models used in Chapter~4. The
+first-stage residual plots show that no pronounced residual structure is
+apparent when the convexification-time sample means are fitted by
+zero-intercept quadratic models over $16\le n\le24$. The second-stage
+residual plots show that the eight fitted quadratic coefficients are very
+closely described by affine functions of
+$1/[\alpha(1-\alpha)]$ over the sampled parameter values.
+
+These observations are consistent with the spectral time scale developed
+in Chapter~2, but they do not establish an asymptotic law, exact inverse
+proportionality, or a probabilistic consequence of
+Proposition~\ref{prop:spectral-upper-bound} or
+Corollary~\ref{cor:uniform-quadratic-upper-bound}. Theorem~\ref{pc:thm:main}
+separately supplies an expected upper bound for exact criteria. The deterministic
+family-level bounds of Chapter~\ref{ch:spectral-dominance} require
+orbit-closure and stability hypotheses that the Monte Carlo experiments
+do not verify.
+
+\makeatletter
+\gdef\f@rtoc{Notebooks and Computational Provenance}
+\makeatother
+\raggedbottom
+\chapter{Notebooks and Computational Provenance}
+\label{app:wolfram-notebooks}
+
+The computational Wolfram Language notebooks, data files, generated figures,
+generated tables, initialization code used for the computational parts of the thesis,
+and this thesis PDF itself will be made available at
+
+\begin{center}
+\url{https://github.com/whuttner/WeightedPolygonAveragingThesis}
+\end{center}
+
+\section{Computational Provenance and Regeneration}
+\label{sec:appendix-computational-provenance}
+
+Tables~\ref{tab:computational-provenance-main} and
+\ref{tab:computational-provenance-appendix} record the notebooks and
+generated files associated with the principal numerical results in
+Chapters~\ref{ch:first-harmonic} and \ref{ch:numerical-investigation}
+and with the supplementary diagnostics in Appendix~\ref{app:numerical-results}.
+Table~\ref{tab:computational-provenance-theory} lists the notebooks that
+check the theory of Chapters~\ref{ch:spectral-dominance} and \ref{ch:first-harmonic}
+and export no files. All paths are relative to the repository root.
+
+The high-replication workflow is separated into a pilot notebook and a
+production notebook. The pilot calculation is implemented in
+\[
+\texttt{notebooks/simulations/high-replication/pilot-k16.nb}
+\]
+and writes
+\[
+\texttt{data/convexification-means-n4-24-k16.csv}.
+\]
+The production calculation is implemented in
+\[
+\texttt{notebooks/simulations/high-replication/production-k4096.nb}
+\]
+and writes
+\[
+\texttt{data/convexification-means-n4-24-k4096.csv}.
+\]
+The numerical analyses and appendix diagnostics based on the high-replication
+experiment use the latter, production dataset explicitly rather than
+selecting among available CSV files automatically.
+The seeding, polygon-geometry, and convexity-predicate code shared by the
+pilot and production notebooks is kept in
+\texttt{packages/HighReplicationCommon.wl}, and their shared downstream
+verification code in \texttt{packages/HighReplicationVerification.wl};
+both notebooks load these files at the corresponding points.
+
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\setlength{\parfillskip}{0pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.05}
+\raggedbottom
+
+\begingroup
+\hypersetup{hidelinks}
+\begin{longtable}{@{}L{0.28\textwidth}L{0.64\textwidth}@{}}
+
+\caption{Computational provenance for the production simulations and the
+principal numerical results in Chapters~\ref{ch:first-harmonic} and
+\ref{ch:numerical-investigation}.}
+\label{tab:computational-provenance-main}
+\\
+
+\toprule
+Result or dataset & Computational provenance \\
+\midrule
+\endfirsthead
+
+\multicolumn{2}{l}{\footnotesize
+\textit{Table~\ref{tab:computational-provenance-main} continued from the
+previous page.}}
+\\[1mm]
+\toprule
+Result or dataset & Computational provenance \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{2}{r}{\footnotesize\textit{Continued on the next page.}}
+\\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+High-replication pilot dataset,
+$4\le n\le24$
+&
+\textbf{Notebook:}\par
+\url{notebooks/simulations/high-replication/pilot-k16.nb}
+\par\smallskip
+\textbf{Output:}\par
+\url{data/convexification-means-n4-24-k16.csv}
+\par\smallskip
+\textbf{Role:}\par
+Pilot run used to test and validate the high-replication simulation
+workflow before the production calculation.
+\\[2mm]
+
+High-replication production dataset,
+$4\le n\le24$
+&
+\textbf{Notebook:}\par
+\url{notebooks/simulations/high-replication/production-k4096.nb}
+\par\smallskip
+\textbf{Output:}\par
+\url{data/convexification-means-n4-24-k4096.csv}
+\par\smallskip
+\textbf{Role:}\par
+Production Monte Carlo dataset used by the Chapter~4 analyses and the
+corresponding Appendix~\ref{app:numerical-results} diagnostics. The
+maximum observed times in Table~\ref{tab:monte-carlo-datasets} are
+computed and printed by this notebook and by the broad-range notebook
+below; they are not exported to a data file.
+\\[2mm]
+
+Broad-range dataset\par
+\smallskip
+$n\in\{16,20,25,31,39,$\par
+$\phantom{n\in\{}49,61,76,95\}$
+&
+\textbf{Notebook:}\par
+\url{notebooks/simulations/broad-range/broad-range-production.nb}
+\par\smallskip
+\textbf{Output:}\par
+\texttt{data/quadratic-\allowbreak{}coefficients-\allowbreak{}by-\allowbreak{}alpha-\allowbreak{}n16-\allowbreak{}95-\allowbreak{}geometric-\allowbreak{}grid.csv}
+\\[2mm]
+
+Figures~\ref{fig:ellipse-limit-sequence}
+and~\ref{fig:ellipse-limit-irregular-sequence}, and the statistics
+quoted in Section~\ref{sec:geometric-consequences}
+&
+\textbf{Script (Python):}\par
+\url{notebooks/theory/first-harmonic/regenerate-ellipse-figures.py}
+\par\smallskip
+\textbf{Outputs:}\par
+\url{figures/ellipse-limit-sequence.pdf}\par
+\url{figures/ellipse-limit-irregular-sequence.pdf}\par
+\url{notebooks/theory/first-harmonic/ellipse-verification.json}
+\par\smallskip
+\textbf{Role:}\par
+NumPy computes the iterates and ReportLab draws the figures; the JSON
+file records the energy fractions and relative errors quoted in the
+text. The notebook
+\url{notebooks/theory/first-harmonic/ellipse-limit-sequence.nb}
+performs the same computation in Wolfram Language.
+\\[2mm]
+
+Figures~\ref{fig:spectral-gap-n2-scaling} and
+\ref{fig:spectral-gap-scaled-residuals}
+&
+\textbf{Notebook:}\par
+\url{notebooks/analysis/spectral-gap-verification.nb}
+\par\smallskip
+\textbf{Outputs:}\par
+\url{figures/spectral-gap-leading-order.dat}\par
+\url{figures/spectral-gap-residuals.dat}
+\par\smallskip
+\textbf{Role:}\par
+Data plotted by pgfplots in both figures; the table in
+Figure~\ref{fig:spectral-gap-n2-scaling} is printed by the same notebook.
+The accuracy figures quoted in Section~\ref{sec:numerical-gap} are
+computed directly from the exact formula~\eqref{eq:mu-squared}.
+\\[2mm]
+
+Figures~\ref{fig:relative-deviation-src} and
+\ref{fig:relative-deviation-sc}
+&
+\textbf{Script (Python):}\par
+\url{scripts/relative-deviation-figures.py}
+\par\smallskip
+\textbf{Input:}\par
+\url{data/convexification-means-n4-24-k4096.csv}
+\par\smallskip
+\textbf{Outputs:}\par
+\url{figures/convexification-relative-deviation-src.pdf}\par
+\url{figures/convexification-relative-deviation-sc.pdf}
+\par\smallskip
+\textbf{Role:}\par
+The underlying deviations are also computed, without exporting
+figures, in
+\url{notebooks/analysis/relative-deviation-diagnostics.nb}.
+\\[2mm]
+
+Figures~\ref{fig:broad-range-normalized-scaling} and
+\ref{fig:broad-range-loglog-scaling}, and
+Table~\ref{tab:broad-range-loglog-slope-summary}
+&
+\textbf{Notebook:}\par
+\url{notebooks/analysis/broad-range-scaling-analysis.nb}
+\par\smallskip
+\textbf{Input:}\par
+\texttt{data/quadratic-\allowbreak{}coefficients-\allowbreak{}by-\allowbreak{}alpha-\allowbreak{}n16-\allowbreak{}95-\allowbreak{}geometric-\allowbreak{}grid.csv}
+\par\smallskip
+\textbf{Outputs:}\par
+\texttt{figures/broad-\allowbreak{}range-\allowbreak{}normalized-\allowbreak{}convexification-\allowbreak{}src-\allowbreak{}sc.pdf}\par
+\texttt{figures/broad-\allowbreak{}range-\allowbreak{}loglog-\allowbreak{}convexification-\allowbreak{}src-\allowbreak{}sc.pdf}\par
+\url{data/broad-range-loglog-slope-summary.csv}\par
+\url{tables/broad-range-loglog-slope-summary.tex}
+\\[2mm]
+
+Figure~\ref{fig:quadratic-fit-alpha030}
+&
+\textbf{Notebook:}\par
+\url{notebooks/analysis/representative-quadratic-fits.nb}
+\par\smallskip
+\textbf{Output:}\par
+\url{figures/convexification-quadratic-fit-alpha030-src-sc.pdf}
+\\[2mm]
+
+Table~\ref{tab:convexification-quadratic-fit-coefficients-n16-24}
+&
+\textbf{Notebook:}\par
+\url{notebooks/analysis/quadratic-fit-coefficients.nb}
+\par\smallskip
+\textbf{Outputs:}\par
+\url{data/convexification-quadratic-fit-coefficients-n16-24.csv}\par
+\texttt{tables/convexification-\allowbreak{}quadratic-\allowbreak{}fit-\allowbreak{}coefficients-\allowbreak{}n16-\allowbreak{}24.tex}
+\\[2mm]
+
+Figure~\ref{fig:regression-coefficients},
+Tables~\ref{tab:coefficient-regression-results}
+and~\ref{tab:empirical-spectral-prefactors}, and
+Remark~\ref{pc:rem:constant}
+&
+\textbf{Notebook:}\par
+\url{notebooks/analysis/empirical-prefactor-analysis.nb}
+\par\smallskip
+\textbf{Outputs:}\par
+\url{figures/convexification-coefficient-regressions.pdf}\par
+\url{data/convexification-coefficient-regression-results.csv}\par
+\url{tables/convexification-coefficient-regression-table.tex}\par
+\url{data/empirical-spectral-prefactors.csv}\par
+\url{tables/empirical-spectral-prefactors-table.tex}
+\par\smallskip
+\textbf{Role:}\par
+Figure~\ref{fig:regression-coefficients} is typeset by pgfplots from the
+fitted values computed here; the notebook's own PDF output is not used
+in the thesis.
+\\
+
+\end{longtable}
+\endgroup
+
+\begingroup
+\hypersetup{hidelinks}
+
+\small
+\setlength{\parskip}{0pt}
+\setlength{\parfillskip}{0pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.05}
+\raggedbottom
+
+\begin{longtable}{@{}L{0.28\textwidth}L{0.64\textwidth}@{}}
+
+\caption{Computational provenance for the supplementary numerical
+diagnostics in Appendix~\ref{app:numerical-results}.}
+\label{tab:computational-provenance-appendix}
+\\
+
+\toprule
+Appendix result & Computational provenance \\
+\midrule
+\endfirsthead
+
+\multicolumn{2}{l}{\footnotesize
+\textit{Table~\ref{tab:computational-provenance-appendix} continued from
+the previous page.}}
+\\[1mm]
+\toprule
+Appendix result & Computational provenance \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{2}{r}{\footnotesize\textit{Continued on the next page.}}
+\\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+Section~\ref{sec:appendix-normalized-convexification}:
+normalized convexification curves
+&
+\textbf{Notebook:}\par
+\url{notebooks/appendix-diagnostics/normalized-convexification-curves.nb}
+\par\smallskip
+\textbf{Outputs:}\par
+\url{figures/appendix-normalized-convexification-src.pdf}\par
+\url{figures/appendix-normalized-convexification-sc.pdf}
+\\[2mm]
+
+Section~\ref{sec:appendix-relative-deviation}:
+relative-deviation diagnostics
+&
+\textbf{Notebook:}\par
+\url{notebooks/appendix-diagnostics/relative-deviation-diagnostics.nb}
+\par\smallskip
+\textbf{Outputs:}\par
+\url{figures/appendix-relative-deviation-src.pdf}\par
+\url{figures/appendix-relative-deviation-sc.pdf}\par
+\url{figures/appendix-relative-deviation-src-all-alpha.pdf}\par
+\url{figures/appendix-relative-deviation-sc-all-alpha.pdf}\par
+\url{data/appendix-relative-deviation-summary-src.csv}\par
+\url{data/appendix-relative-deviation-summary-sc.csv}
+\\[2mm]
+
+Section~\ref{sec:appendix-quadratic-fits-all-alpha}:
+all-$\alpha$ quadratic fits
+&
+\textbf{Notebook:}\par
+\url{notebooks/appendix-diagnostics/quadratic-fits-all-alpha.nb}
+\par\smallskip
+\textbf{Outputs:}\par
+\url{figures/appendix-quadratic-fits-src-all-alpha.pdf}\par
+\url{figures/appendix-quadratic-fits-sc-all-alpha.pdf}
+\\[2mm]
+
+Section~\ref{sec:appendix-regression-residuals}:
+regression-residual diagnostics
+&
+\textbf{Notebook:}\par
+\url{notebooks/appendix-diagnostics/regression-residuals.nb}
+\par\smallskip
+\textbf{Outputs:}\par
+\url{figures/appendix-regression-residuals-src.pdf}\par
+\url{figures/appendix-regression-residuals-sc.pdf}\par
+\url{figures/appendix-coefficient-regression-residuals-src.pdf}\par
+\url{figures/appendix-coefficient-regression-residuals-sc.pdf}\par
+\url{data/appendix-regression-residual-statistics-src.csv}\par
+\url{data/appendix-regression-residual-statistics-sc.csv}\par
+\texttt{data/appendix-\allowbreak{}coefficient-\allowbreak{}regression-\allowbreak{}residual-\allowbreak{}statistics.csv}
+\\[2mm]
+
+Section~\ref{pc:sec:checks}:
+certificate verification samples
+&
+\textbf{Script (Python):}\par
+\url{probabilistic-convexification/verification.py}
+\par\smallskip
+\textbf{Output:}\par
+\url{probabilistic-convexification/verification.json}
+\par\smallskip
+\textbf{Role:}\par
+Independent checks of the spectral certificate and the Euclidean
+tolerance, and the table of mean certificate times.
+\\
+
+\end{longtable}
+\endgroup
+
+\begingroup
+\hypersetup{hidelinks}
+\begin{longtable}{@{}L{0.28\textwidth}L{0.64\textwidth}@{}}
+
+\caption{Notebooks that check the theory of
+Chapters~\ref{ch:spectral-dominance} and \ref{ch:first-harmonic}. They need no
+input files and export none; their results are kept in the notebooks.}
+\label{tab:computational-provenance-theory}
+\\
+
+\toprule
+Result & Computational provenance \\
+\midrule
+\endfirsthead
+
+\multicolumn{2}{l}{\footnotesize
+\textit{Table~\ref{tab:computational-provenance-theory} continued from
+the previous page.}}
+\\[1mm]
+\toprule
+Result & Computational provenance \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{2}{r}{\footnotesize\textit{Continued on the next page.}}
+\\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+Section~\ref{sec:spectral-structure}
+&
+\textbf{Notebook:}\par
+\url{notebooks/theory/fourier/fourier-basis.nb}
+\par\smallskip
+\textbf{Role:}\par
+Discrete Fourier basis: orthonormality, unitarity, Fourier synthesis, and the real pair-plane structure.
+\\[2mm]
+
+Section~\ref{sec:spectral-structure}
+&
+\textbf{Notebook:}\par
+\url{notebooks/theory/fourier/circulant-operators.nb}
+\par\smallskip
+\textbf{Role:}\par
+Circulant operators: Fourier eigenvalues, diagonalization, and the associated circulant polynomial.
+\\[2mm]
+
+Section~\ref{sec:spectral-structure} and
+Lemma~\ref{lem:spectral-ordering}
+&
+\textbf{Notebook:}\par
+\url{notebooks/theory/spectral/spectral-gap.nb}
+\par\smallskip
+\textbf{Role:}\par
+Fourier spectral representation of the averaging operator and the ordering of its eigenvalues.
+\\[2mm]
+
+Section~\ref{sec:gap-asymptotics}
+&
+\textbf{Notebook:}\par
+\url{notebooks/theory/spectral/uniform-spectral-gap-expansion-check.nb}
+\par\smallskip
+\textbf{Role:}\par
+Symbolic and numerical check of the large-$n$ expansion of the logarithmic spectral gap in Lemma~\ref{lem:gap-asymptotics}.
+\\[2mm]
+
+Sections~\ref{sec:mode-dominance}
+and~\ref{sec:eventual-convexification}
+&
+\textbf{Notebook:}\par
+\url{notebooks/theory/spectral/convexification-dynamics.nb}
+\par\smallskip
+\textbf{Role:}\par
+Fourier-mode dynamics under averaging, first-harmonic dominance, and convergence of the normalized iterates.
+\\[2mm]
+
+Sections~\ref{sec:convexity}
+and~\ref{sec:convexification-time}
+&
+\textbf{Notebook:}\par
+\url{notebooks/theory/spectral/convexity-criteria.nb}
+\par\smallskip
+\textbf{Role:}\par
+Implementation of the strict-convexity and strict-radial-convexity tests and of first convexification times, checked on representative examples.
+\\[2mm]
+
+Section~\ref{sec:first-harmonic-definition}
+&
+\textbf{Notebook:}\par
+\url{notebooks/theory/first-harmonic/canonical-pair-plane.nb}
+\par\smallskip
+\textbf{Role:}\par
+Canonical first-harmonic coordinates, the alignment parameters $(\xi,r)$, and the normalization identities.
+\\[2mm]
+
+Sections~\ref{sec:pair-aligned-alignment}
+and~\ref{sec:pair-aligned-limit}
+&
+\textbf{Notebook:}\par
+\url{notebooks/theory/first-harmonic/pair-aligned-dynamics.nb}
+\par\smallskip
+\textbf{Role:}\par
+The rescaled operator $R$, first-harmonic alignment, contraction on $E_\perp$ at rate $q_n(\alpha)$, and convergence to the first-harmonic limit.
+\\
+
+\end{longtable}
+\endgroup
+\clearpage
+\endgroup
+\flushbottom
+
+\subsection{Recorded Numerical Protocol}
+\label{subsec:appendix-recorded-numerical-protocol}
+
+The computational archive records the following numerical protocol.
+
+\begin{itemize}
+
+\item
+The high-replication dataset uses $4096$ Monte Carlo replications for
+each $(n,\alpha)$ pair over
+\[
+n=4,\ldots,24,
+\qquad
+\alpha\in
+\{0.15,0.20,0.25,0.30,0.35,0.40,0.45,0.50\}.
+\]
+Its full range is used for finite-size diagnostics and for the exploratory
+selection of the lower fitting cutoff $n=16$, while the subset
+$16\le n\le24$ of the same dataset is used for estimation of the
+quadratic coefficients.
+
+\item
+The broad-range run uses $256$ Monte Carlo replications for each
+$(n,\alpha)$ pair with
+\[
+n\in\{16,20,25,31,39,49,61,76,95\}.
+\]
+It provides a separate broad-range check of the observed scaling through
+$n=95$.
+
+\item
+Both production simulations use master seed $2026$. For polygon size
+$n$ and replication index $r$, the initial polygon is generated from a
+deterministic seed key of the form
+\[
+(2026,n,r).
+\]
+The averaging parameter $\alpha$ is not included in the seed key.
+Consequently, for fixed $n$ and $r$, the same initial polygon is reused
+for every sampled value of $\alpha$. The simulations therefore employ a
+common-random-number design across $\alpha$.
+
+\item
+Different polygon sizes and different replication indices use distinct
+seed keys. Because the broad-range and high-replication simulations use
+the same master seed and seed construction, the broad-range samples at
+$n=16$ and $n=20$ coincide with the first $256$ replications of the
+high-replication dataset at those polygon sizes. The broad-range samples
+at $n\ge25$ do not overlap the high-replication dataset.
+
+\item
+For each trajectory, the strict-radial-convexification and
+strict-convexification first hitting times are recorded separately.
+Iteration continues until both times have been recorded or until the
+maximum-iteration cutoff of $10^5$ is reached. In the final
+high-replication and broad-range runs, every trajectory attained both
+criteria before that cutoff.
+
+\end{itemize}
+
+\subsection{Software and Numerical Predicates}
+\label{subsec:appendix-numerical-predicates}
+
+This subsection records the implementation of the stopping rule of
+Section~\ref{subsec:sampling-stopping}.
+
+All symbolic calculations, Monte Carlo simulations, regressions, and
+figure generation reported in Chapters~\ref{ch:first-harmonic}
+and~\ref{ch:numerical-investigation} were carried out using
+Wolfram Language version~16.3.0.0, with the following exceptions.
+Figures~\ref{fig:spectral-gap-n2-scaling} and
+\ref{fig:spectral-gap-scaled-residuals} are typeset by pgfplots from data
+files written by a notebook; Figure~\ref{fig:regression-coefficients} is
+typeset by pgfplots from fitted values computed in a notebook; Figures~\ref{fig:relative-deviation-src}
+and \ref{fig:relative-deviation-sc} are drawn from the production dataset
+by a short Python script using Matplotlib~3.10;
+Figures~\ref{fig:ellipse-limit-sequence}
+and~\ref{fig:ellipse-limit-irregular-sequence} and the statistics of
+Section~\ref{sec:geometric-consequences} are produced by a Python script
+using NumPy and ReportLab; and the certificate verification samples of
+Section~\ref{pc:sec:checks} are produced by a Python script using
+NumPy. All numerical computations used
+machine-precision arithmetic. The random samples were generated as
+machine-precision real numbers, and each sampled polygon was explicitly
+converted to \texttt{MachinePrecision} before the averaging iteration.
+The fitting routines inherited the resulting machine-precision data;
+no arbitrary-precision \texttt{WorkingPrecision},
+\texttt{AccuracyGoal}, or \texttt{PrecisionGoal} options were
+specified.
+
+The two production workflows used the same strengthened, orientation-neutral
+numerical predicates as the geometric criteria in
+Definitions~\ref{def:strict-convexity}
+and~\ref{def:radial-and-strict-radial-convexity}.  The computations were
+performed at machine precision with three numerical tolerances:
+\[
+\varepsilon_{\mathrm{rel}}=10^{-12},
+\qquad
+\varepsilon_{\mathrm{ang}}=10^{-12},
+\qquad
+\varepsilon_{\mathrm{wind}}=10^{-10}.
+\]
+The first is a scale-relative degeneracy tolerance, the second is used to
+exclude vanishing or antipodal angular turns, and the third is used for the
+one-turn winding tests.  Thus the zero tests are relative to the current
+polygonal scale rather than fixed absolute tests.
+
+These numerical choices are part of the operational definition used by the
+simulations, not exact-arithmetic identities. Stopping times are integer-valued first-passage quantities, so a trajectory close to a geometric
+threshold can change its recorded time when a tolerance changes. No
+systematic tolerance sweep is used in the reported tables; the results are
+therefore conditional on the stated machine-precision settings. A useful
+robustness check for future work would repeat a representative subset with
+perturbed tolerances and, where feasible, higher-precision arithmetic.
+
+For a polygon
+\[
+\vec p=(p_0,\ldots,p_{n-1})^{\mathsf T}\in\mathbb C^n,
+\]
+all vertex indices in the numerical predicates were interpreted cyclically
+modulo $n$. The mark $\circ$ denotes subtraction of the vertex centroid.
+
+To test strict radial convexity, the current iterate was first centered at
+its vertex centroid:
+\[
+p_{\mathrm{cen}}=\frac1n\sum_{j=0}^{n-1} p_j,
+\qquad
+p_j^{\circ}=p_j-p_{\mathrm{cen}}.
+\]
+Writing
+\[
+s_{\mathrm{rad}}
+=
+\max_{0\le j<n}|p_j^{\circ}|,
+\]
+the predicate returned \texttt{False} if
+$s_{\mathrm{rad}}=0$ or if
+\[
+\min_{0\le j<n}|p_j^{\circ}|
+\le
+\varepsilon_{\mathrm{rel}}s_{\mathrm{rad}}.
+\]
+Hence no vertex was allowed to lie numerically on the centroidal origin.
+
+For the remaining polygons, the principal arguments
+\[
+\theta_j=\operatorname{Arg}(p_j^{\circ})
+\]
+were computed, and the two cyclic angular increments were defined by
+\[
+\Delta_j^{\mathrm{ccw}}
+=
+\operatorname{Mod}
+\!\left(
+\theta_{j+1}-\theta_j,2\pi
+\right),
+\qquad
+\Delta_j^{\mathrm{cw}}
+=
+\operatorname{Mod}
+\!\left(
+\theta_j-\theta_{j+1},2\pi
+\right),
+\]
+with values in $[0,2\pi)$.  Consecutive centroidal rays were required to
+have strict angular separation:
+\[
+\min_{0\le j<n}
+\min\!\left\{
+\Delta_j^{\mathrm{ccw}},
+2\pi-\Delta_j^{\mathrm{ccw}}
+\right\}
+>
+\varepsilon_{\mathrm{ang}}.
+\]
+The polygon was then declared strictly radially convex precisely when the
+cyclic rays made one full turn in either orientation, within the winding
+tolerance:
+\[
+\left|
+\sum_{j=0}^{n-1}\Delta_j^{\mathrm{ccw}}-2\pi
+\right|
+\le
+\varepsilon_{\mathrm{wind}}
+\]
+or
+\[
+\left|
+\sum_{j=0}^{n-1}\Delta_j^{\mathrm{cw}}-2\pi
+\right|
+\le
+\varepsilon_{\mathrm{wind}}.
+\]
+Thus clockwise and counterclockwise radial orderings were accepted
+symmetrically, and the numerical predicate explicitly enforced the
+one-turn condition appearing in
+Definition~\ref{def:radial-and-strict-radial-convexity}.
+
+The averaging iteration itself was updated directly by
+\[
+p_j\longmapsto (1-\alpha)p_j+\alpha p_{j+1}.
+\]
+Every evaluation of the strict-radial-convexity predicate nevertheless
+recomputed the centroid of the current iterate before forming the vectors
+$p_j^{\circ}$.  Since the averaging map preserves the centroid, this is equivalent,
+apart from machine-precision roundoff, to working with the centered orbit.
+
+For strict convexity, the implementation first formed the cyclic edge
+vectors
+\[
+e_j=p_{j+1}-p_j
+\]
+and the edge scale
+\[
+s_{\mathrm{edge}}
+=
+\max_{0\le j<n}|e_j|.
+\]
+It returned \texttt{False} if $s_{\mathrm{edge}}=0$ or if any edge was
+numerically zero relative to that scale:
+\[
+\min_{0\le j<n}|e_j|
+\le
+\varepsilon_{\mathrm{rel}}s_{\mathrm{edge}}.
+\]
+For nondegenerate edges, the signed principal turning angles were
+\[
+\tau_j
+=
+\operatorname{Arg}
+\!\left(
+\frac{e_{j+1}}{e_j}
+\right)
+\in(-\pi,\pi].
+\]
+Turns numerically equal to zero or to $\pm\pi$ were rejected:
+\[
+\min_{0\le j<n}|\tau_j|
+>
+\varepsilon_{\mathrm{ang}},
+\qquad
+\min_{0\le j<n}
+\bigl(\pi-|\tau_j|\bigr)
+>
+\varepsilon_{\mathrm{ang}}.
+\]
+The remaining turns were required to have one common strict sign.  In the
+counterclockwise case,
+\[
+\min_{0\le j<n}\tau_j
+>
+\varepsilon_{\mathrm{ang}},
+\]
+and in the clockwise case,
+\[
+\max_{0\le j<n}\tau_j
+<
+-\varepsilon_{\mathrm{ang}}.
+\]
+Finally, the total signed turning was required to be one full turn:
+\[
+\left|
+\sum_{j=0}^{n-1}\tau_j-2\pi
+\right|
+\le
+\varepsilon_{\mathrm{wind}}
+\]
+in the counterclockwise case, or
+\[
+\left|
+\sum_{j=0}^{n-1}\tau_j+2\pi
+\right|
+\le
+\varepsilon_{\mathrm{wind}}
+\]
+in the clockwise case.
+
+This final total-turn requirement is important for the simulations because
+the sampled initial configurations need not be simple.  A purely local
+same-sign turn test can accept multiple-winding star traversals, whereas
+the strengthened predicate requires turning number $+1$ or $-1$ and
+thereby implements the orientation-neutral strict-convexity criterion of
+Definition~\ref{def:strict-convexity}.  No separate segment-intersection
+test is needed in this formulation.
+
+As implementation cross-checks, the production notebooks evaluated both
+predicates on a square, its reversed cyclic ordering, a bow-tie, and a
+pentagram.  The square and reversed square were accepted by both predicates,
+whereas the bow-tie and pentagram were rejected by both.  These checks
+provide direct numerical tests of orientation neutrality and of the
+strengthened global turn and winding conditions.
+
+The computational outputs in this archive are regenerated by evaluating the
+corresponding Wolfram Language notebooks listed in
+Tables~\ref{tab:computational-provenance-main},
+\ref{tab:computational-provenance-appendix},
+and~\ref{tab:computational-provenance-theory}.  The Python outputs
+are regenerated instead by running, from the repository root, the
+commands
+\begin{center}
+\texttt{python3 scripts/relative-deviation-figures.py}\\
+\texttt{python3 notebooks/theory/first-harmonic/regenerate-ellipse-figures.py}\\
+\texttt{cd probabilistic-convexification \&\& python3 verification.py}
+\end{center}
+for the two relative-deviation figures of
+Chapter~\ref{ch:numerical-investigation}, the two ellipse figures of
+Chapter~\ref{ch:first-harmonic}, and the certificate verification
+samples of Appendix~\ref{pc:app:probability}, respectively.  There is no single repository-root command that regenerates all CSV,
+TeX, and PDF outputs.
+
+For regeneration, the relevant notebook is opened in Wolfram Mathematica and
+evaluated from a fresh kernel.  Production-simulation notebooks regenerate the
+archived Monte Carlo datasets, while the analysis and appendix-diagnostic
+notebooks read those datasets as needed and regenerate the associated tables and
+figures.  Output paths used by the archived notebooks are recorded in the
+provenance tables.
+
+The two production simulations use the deterministic seeding protocol described
+above, so rerunning those notebooks with the recorded parameters reproduces the
+same initial-polygon samples.  Numerical and graphical outputs may nevertheless
+depend on the Wolfram Language version, platform, and numerical or export
+behavior.  The archived notebooks therefore constitute the primary executable
+record of the computations.

@@ -1,0 +1,80 @@
+% figures/tikz/fourier-vectors-n3.tikz
+% TikZ-only include: no figure/caption/label here.
+
+\FourierFigureSetup
+\setlength{\tabcolsep}{1.5em}
+\begin{tabular}{@{}ccc@{}}
+
+% ======================================
+% φ0: constant vector
+% ======================================
+\begin{tikzpicture}[scale=1.5, baseline=(current bounding box.center)]
+  \useasboundingbox (-1.5,-1.45) rectangle (1.5,1.45);
+
+  \pgfmathsetmacro{\Rin}{1/sqrt(3)}
+  \fill[gray!15] (0,0) circle(\Rin);
+
+  \coordinate (P0) at (\Rin,0);
+  \draw[vertex] (P0) circle(1.2pt);
+
+\node[varphlabel] at (0,-1.4)
+  {$\vec{\phi}_0=\begin{bmatrix}
+    \tfrac{1}{\sqrt{3}}\\
+    \tfrac{1}{\sqrt{3}}\\
+    \tfrac{1}{\sqrt{3}}
+  \end{bmatrix}$};
+\end{tikzpicture}
+&
+% ======================================
+% φ1: regular 3-gon (counterclockwise)
+% ======================================
+\begin{tikzpicture}[scale=1.5, baseline=(current bounding box.center)]
+  \useasboundingbox (-1.5,-1.45) rectangle (1.5,1.45);
+
+  \pgfmathsetmacro{\Rvert}{1/sqrt(3)}
+  \foreach \k [evaluate=\k as \ang using {360*\k/3}] in {0,...,2}{
+    \coordinate (Q\k) at ({\Rvert*cos(\ang)},{\Rvert*sin(\ang)});
+  }
+
+  \fill[blue!8] (Q0)--(Q1)--(Q2)--cycle;
+  \draw[blue!60, thick] (Q0)--(Q1)--(Q2)--cycle;
+
+  \foreach \k in {0,...,2}{
+    \draw[vertex] (Q\k) circle(1.2pt);
+  }
+
+\node[varphlabel] at (0,-1.4)
+  {$\vec{\phi}_1=\begin{bmatrix}
+    \tfrac{1}{\sqrt{3}}\\
+    \tfrac{1}{\sqrt{3}} e^{2 \pi i /3}\\
+    \tfrac{1}{\sqrt{3}} e^{4 \pi i /3}
+  \end{bmatrix}$};
+\end{tikzpicture}
+&
+% ======================================
+% φ2: conjugate of φ1 (clockwise)
+% ======================================
+\begin{tikzpicture}[scale=1.5, baseline=(current bounding box.center)]
+  \useasboundingbox (-1.5,-1.45) rectangle (1.5,1.45);
+
+  \pgfmathsetmacro{\Rvert}{1/sqrt(3)}
+  \foreach \k [evaluate=\k as \ang using {-360*\k/3}] in {0,...,2}{
+    \coordinate (S\k) at ({\Rvert*cos(\ang)},{\Rvert*sin(\ang)});
+  }
+
+  \fill[green!8] (S0)--(S1)--(S2)--cycle;
+  \draw[green!70!black, thick] (S0)--(S1)--(S2)--cycle;
+
+  \foreach \k in {0,...,2}{
+    \draw[vertex] (S\k) circle(1.2pt);
+  }
+
+\node[varphlabel] at (0,-1.4)
+  {$\vec{\phi}_2=\begin{bmatrix}
+    \tfrac{1}{\sqrt{3}}\\
+    \tfrac{1}{\sqrt{3}} e^{4 \pi i / 3}\\
+    \tfrac{1}{\sqrt{3}} e^{2 \pi i /3}
+  \end{bmatrix}$};
+\end{tikzpicture}
+
+\end{tabular}

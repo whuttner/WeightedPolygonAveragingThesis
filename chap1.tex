@@ -1,0 +1,796 @@
+\chapter{Fourier Structure and Circulant Operators}
+
+\section*{Nontechnical Overview}
+\addcontentsline{toc}{section}{Nontechnical Overview}
+
+Imagine drawing a closed shape with straight sides, perhaps with dents or crossed lines. Now move every corner part of the way toward the next corner, moving all the corners at once. Repeat the same instruction again and again. This thesis asks what happens to the drawing, how long its dents and crossings can last, and what shape becomes visible if we keep enlarging it as it shrinks.
+
+This chapter provides a way to understand that repeated movement. A complicated drawing can be built by adding together simpler patterns, much as a musical sound can be made by combining simple notes. The examples include squares, stars, triangles, and paths that run back and forth along a line. Because the same rule is applied at every corner, the movement acts on each pattern separately: each one simply shrinks and turns, and adding them back together gives the full motion.
+
+Two patterns are especially useful. They follow the corners of the same evenly spaced shape in opposite directions. Combining them gives drawings that can be understood by stretching or flattening that shape. Later chapters explain when these two patterns outlast the others and how they reveal the drawing's eventual appearance. The purpose here is to identify the patterns and explain why they are useful.
+
+\section*{Chapter Roadmap}
+
+This chapter establishes the Fourier framework used throughout the thesis.
+We develop the orthonormal basis of discrete Fourier modes,
+characterize circulant operators via diagonalization in this basis,
+introduce the weighted averaging operator $A_\alpha^{(n)}$ as the main example,
+interpret the Fourier modes as eigenpolygons,
+and describe the geometric structure of the pair-plane.
+These results provide the spectral foundation for the dynamical
+analysis in Chapter~2, and the pair-plane geometry of
+Section~\ref{sec:pair-plane} underlies the limiting shapes of
+Chapter~3. Section~\ref{sec:notation} collects the notation used
+throughout the thesis.
+
+\section{The Discrete Fourier Basis}
+
+Throughout, we fix $n\ge1$ and equip $\mathbb{C}^n$
+with the standard Hermitian inner product
+\[
+\langle x,y\rangle
+=
+\sum_{j=0}^{n-1} x_j \overline{y_j}.
+\]
+
+We use the following index conventions:
+\begin{itemize}
+\item $j$ denotes a vertex index,
+\item $k$ denotes a frequency index,
+\item $m$ counts averaging steps in the dynamical formulas; it is also used as a bound summation index in the elementary identities of this chapter.
+\end{itemize}
+
+Vertex indices run from $0$ to $n-1$ and are interpreted cyclically.
+Unless otherwise stated, all frequency indices are also interpreted modulo~$n$;
+in particular, $\vec{\phi}_{k+n}=\vec{\phi}_k$ for every integer~$k$.
+
+Let
+\[
+\omega = e^{2\pi i/n}.
+\]
+For $k=0,\dots,n-1$, define the Fourier vectors
+\[
+\vec{\phi}_k
+=
+\frac{1}{\sqrt n}
+\bigl(1,\omega^k,\omega^{2k},\dots,\omega^{(n-1)k}\bigr)^{\mathsf T}.
+\]
+
+We will repeatedly use the roots-of-unity identity
+\[
+\sum_{m=0}^{n-1}\omega^{mr}
+=
+\begin{cases}
+n, & r\equiv0\pmod n,\\[2mm]
+0, & r\not\equiv0\pmod n.
+\end{cases}
+\]
+Indeed, if $r\equiv0\pmod n$, then every summand equals $1$. Otherwise,
+$\omega^r\neq1$, and the finite geometric-series formula gives
+\[
+\sum_{m=0}^{n-1}\omega^{mr}
+=
+\frac{1-\omega^{nr}}{1-\omega^r}
+=
+0,
+\]
+because $\omega^n=1$.
+
+\begin{theorem}\label{thm:fourier-onb}
+The vectors $\{\vec{\phi}_k\}_{k=0}^{n-1}$
+form an orthonormal basis of $\mathbb{C}^n$.
+\end{theorem}
+
+\begin{proof}
+For $k,\ell\in\{0,\dots,n-1\}$,
+\begin{align*}
+\langle \vec{\phi}_k,\vec{\phi}_\ell\rangle
+&=
+\frac{1}{n}
+\sum_{m=0}^{n-1}
+\omega^{mk}\overline{\omega^{m\ell}} \\
+&=
+\frac{1}{n}
+\sum_{m=0}^{n-1}
+\omega^{m(k-\ell)}.
+\end{align*}
+
+By the roots-of-unity identity above, this sum equals $n$ when
+$k-\ell\equiv0\pmod n$ and equals $0$ otherwise. Since
+$k,\ell\in\{0,\dots,n-1\}$, the congruence
+$k-\ell\equiv0\pmod n$ is equivalent to $k=\ell$.
+Hence
+\[
+\langle \vec{\phi}_k,\vec{\phi}_\ell\rangle
+=
+\delta_{k\ell}.
+\]
+
+Since there are $n$ orthonormal vectors in $\mathbb{C}^n$,
+they form a basis.
+\end{proof}
+
+\section{Circulant Operators}
+
+A linear operator $T:\mathbb{C}^n\to\mathbb{C}^n$
+is called \emph{circulant} if its matrix with respect to
+the standard basis has the form
+\[
+T=
+\begin{pmatrix}
+a_0 & a_1 & a_2 & \cdots & a_{n-1}\\
+a_{n-1} & a_0 & a_1 & \cdots & a_{n-2}\\
+a_{n-2} & a_{n-1} & a_0 & \cdots & a_{n-3}\\
+\vdots & \vdots & \vdots & \ddots & \vdots\\
+a_1 & a_2 & a_3 & \cdots & a_0
+\end{pmatrix},
+\]
+that is, $T_{j\ell}=a_{\ell-j}$.
+All subscripts on the coefficients $a_m$ are understood modulo $n$;
+with the row convention used here, the Fourier eigenvalues involve the
+positive exponent $\omega^{mk}$.
+
+\begin{theorem}\label{thm:circulant-diagonalization}
+Every circulant operator $T$ with first row $(a_0,\dots,a_{n-1})$ is
+diagonal in the Fourier basis $\{\vec{\phi}_k\}_{k=0}^{n-1}$, with
+\[
+T\vec\phi_k=\lambda_k^{(n)}\vec\phi_k,
+\qquad
+\lambda_k^{(n)}=\sum_{m=0}^{n-1}a_m\omega^{mk}.
+\]
+\end{theorem}
+
+\begin{proof}
+Fix $k\in\{0,\dots,n-1\}$. Since $T_{j\ell}=a_{\ell-j}$, the $j$th component of $T\vec{\phi}_k$ is
+\begin{align*}
+(T\vec{\phi}_k)_j
+&=
+\sum_{\ell=0}^{n-1} a_{\ell-j}\,(\vec{\phi}_k)_\ell
+=
+\frac{1}{\sqrt n}\sum_{\ell=0}^{n-1} a_{\ell-j}\,\omega^{\ell k}.
+\end{align*}
+Make the change of variables $m=\ell-j$ (mod $n$), so that $\ell=j+m$ and as $\ell$
+ranges over $\{0,\dots,n-1\}$, so does $m$. Then
+\begin{align*}
+(T\vec{\phi}_k)_j
+&=
+\frac{1}{\sqrt n}\sum_{m=0}^{n-1} a_{m}\,\omega^{(j+m)k}
+=
+\frac{1}{\sqrt n}\,\omega^{jk}\sum_{m=0}^{n-1} a_m\,\omega^{mk}
+=
+\lambda_k^{(n)}(\vec{\phi}_k)_j
+\end{align*}
+for all $j$, and therefore $T\vec{\phi}_k=\lambda_k^{(n)}\vec{\phi}_k$.
+Thus each $\vec{\phi}_k$ is an eigenvector of $T$.
+
+Because $\{\vec{\phi}_k\}_{k=0}^{n-1}$ is an orthonormal basis of $\mathbb{C}^n$
+(Theorem~\ref{thm:fourier-onb}),
+the operator $T$ is diagonal in this basis.
+\end{proof}
+
+\subsection{The Weighted Averaging Operator}
+\label{subsec:laplacian-averaging}
+
+The principal circulant operator studied in this thesis moves each vertex
+part of the way toward its successor. Let $S$ be the cyclic shift
+defined by $(S\vec p\,)_j=p_{j+1}$, with indices taken modulo $n$. For a
+fixed weight $0<\alpha<1$, the corresponding averaging operator is (with
+its matrix displayed for $n\ge3$)
+\begin{equation}
+\label{eq:laplacian-averaging-matrix}
+A_\alpha^{(n)}
+=(1-\alpha)I+\alpha S
+=
+\begin{pmatrix}
+1-\alpha & \alpha & 0 & \cdots & 0\\
+0 & 1-\alpha & \alpha & \ddots & \vdots\\
+\vdots & \ddots & \ddots & \ddots & 0\\
+0 & \cdots & 0 & 1-\alpha & \alpha\\
+\alpha & 0 & \cdots & 0 & 1-\alpha
+\end{pmatrix}.
+\end{equation}
+Thus
+\[
+(A_\alpha^{(n)}\vec p\,)_j
+=(1-\alpha)p_j+\alpha p_{j+1},
+\qquad j=0,\ldots,n-1.
+\]
+The bottom-left entry implements the closing step from $p_{n-1}$ to $p_0$.
+All vertices are updated simultaneously from their positions before the
+step. This is one-sided averaging: each vertex uses its successor, rather
+than both adjacent vertices.
+
+The matrix is circulant, with first row $(1-\alpha,\alpha,0,\ldots,0)$.
+Theorem~\ref{thm:circulant-diagonalization} therefore gives
+\[
+A_\alpha^{(n)}\vec\phi_k
+=\lambda_k^{(n)}(\alpha)\vec\phi_k,
+\qquad
+\lambda_k^{(n)}(\alpha)=(1-\alpha)+\alpha\omega^k.
+\]
+The next section interprets these eigenvectors as polygonal paths;
+Chapter~2 studies their repeated evolution under $A_\alpha^{(n)}$.
+
+
+\section{Fourier Eigenpolygons}
+\label{sec:fourier-eigenpolygons}
+
+The Fourier vectors also have a concrete geometric interpretation.
+An ordered vector in $\mathbb C^n$ represents a closed polygonal path:
+its coordinates are the vertices, joined in index order, with the last
+vertex joined back to the first. Repeated vertices and self-intersections
+are allowed in this interpretation.
+
+\begin{definition}[Fourier eigenpolygon]
+The \emph{$k$th Fourier eigenpolygon} is the ordered polygon represented
+by the Fourier vector $\vec\phi_k$ of Theorem~\ref{thm:fourier-onb}.
+We call these polygons eigenpolygons because their vectors are
+eigenvectors of every circulant operator.
+\end{definition}
+
+Every vertex has modulus $1/\sqrt n$. For $k=0$, all vertices coincide
+at $1/\sqrt n$, so the constant mode is a collapsed polygon. For
+$1\le k\le n-1$, the roots-of-unity identity gives
+\[
+\sum_{j=0}^{n-1}(\vec\phi_k)_j=0,
+\]
+so every nonconstant Fourier eigenpolygon is centered at the origin.
+The vertex set alone does not determine the polygonal path: the
+frequency $k$ determines the order in which the vertices are visited.
+
+\begin{proposition}[Vertex count and traversal]
+\label{prop:eigenpolygon-traversal}
+Let $n\ge2$, $1\le k\le n-1$, and put
+\[
+d=\gcd(n,k),\qquad q=\frac nd,\qquad r=\frac kd.
+\]
+The eigenpolygon $\vec\phi_k$ has exactly $q$ distinct vertices,
+equally spaced on the circle of radius $1/\sqrt n$. Its path visits
+these vertices with step $r$ modulo $q$ and repeats the resulting
+closed $q$-edge traversal $d$ times.
+\end{proposition}
+
+\begin{proof}
+Two coordinates with indices $j$ and $\ell$ coincide precisely when
+$\omega^{k(j-\ell)}=1$, or equivalently when $n$ divides $k(j-\ell)$.
+Since $n=dq$ and $k=dr$, this means that $q$ divides $r(j-\ell)$, and
+since $\gcd(q,r)=1$, this is equivalent to $q$ dividing $j-\ell$.
+Thus the coordinate sequence has least period $q$ and contains $q$
+distinct values. Moreover,
+\[
+(\vec\phi_k)_j
+=\frac{1}{\sqrt n}e^{2\pi i rj/q}.
+\]
+Multiplication by $r$ permutes the residue classes modulo $q$, so
+these values are the vertices of a regular $q$-gon, visited with step
+$r$. The full sequence contains $n=dq$ entries and therefore repeats
+this traversal $d$ times.
+\end{proof}
+
+For $q\ge3$, step $r=1$ follows the regular $q$-gon counterclockwise,
+whereas $r=q-1$ follows it clockwise. When $1<r<q-1$, joining vertices
+in this order gives a regular star polygon. If $q=2$, the path
+alternates between two antipodal points and retraces a diameter;
+this occurs at $k=n/2$ when $n$ is even. Since
+\[
+\vec\phi_{n-k}=\overline{\vec\phi_k},
+\]
+the frequencies $k$ and $n-k$ traverse the same edges in opposite
+directions; among the nonconstant modes they coincide only when $k=n/2$.
+
+\subsection{Examples for One through Eight Vertices}
+
+Figure~\ref{fig:fourier-eigenpolygons} illustrates all modes for
+$n=1,2,\ldots,8$. The cases $n=1$ and $n=2$ are included as
+degenerate examples; $n=3$ is the first case admitting a nondegenerate
+planar polygon. The averaging dynamics are defined for $n\ge3$; the
+spectral results of Chapter~2 assume $n\ge4$, since a centered triangle
+has no complementary modes (see $n=3$ below). In each panel the vertices are joined in their coordinate
+order; coincident edges are drawn on top of one another. The common
+display size makes the paths easy to compare, while their actual
+vertex radius is $1/\sqrt n$.
+
+\begin{itemize}
+\item For $n=1$, the only mode is $\vec\phi_0=(1)$, represented by
+a single point.
+\item For $n=2$, $\vec\phi_0=(1,1)^{\mathsf T}/\sqrt2$ is a
+repeated point, while $\vec\phi_1=(1,-1)^{\mathsf T}/\sqrt2$
+traverses the diameter from $1/\sqrt2$ to $-1/\sqrt2$ and back.
+\item For $n=3$, $\vec\phi_0$ is a single repeated point, while
+$\vec\phi_1$ and $\vec\phi_2$ trace an equilateral triangle
+counterclockwise and clockwise, respectively. Every centered triangle
+already lies in $E_{\pm1}$ (Section~\ref{sec:pair-plane}): there are no complementary modes to decay.
+\item For $n=4$, $\vec\phi_1$ and $\vec\phi_3$ are squares with opposite
+orientations. The mode $\vec\phi_2$ alternates between $1/2$ and $-1/2$,
+traversing the two-edge diameter path twice.
+\item For $n=5$, $\vec\phi_1$ and $\vec\phi_4$ trace the regular pentagon
+in opposite directions, whereas $\vec\phi_2$ and $\vec\phi_3$ trace
+the pentagram in opposite directions. All four nonconstant modes
+have five distinct vertices.
+\item For $n=6$, $\vec\phi_1$ and $\vec\phi_5$ trace the regular hexagon.
+The modes $\vec\phi_2$ and $\vec\phi_4$ each trace an equilateral triangle
+twice, with opposite orientations. The mode $\vec\phi_3$ traces the
+two-edge diameter path three times.
+\item For $n=7$, $\vec\phi_1$ and $\vec\phi_6$ trace the regular heptagon
+in opposite directions. The modes $\vec\phi_2$ and $\vec\phi_5$ trace
+one seven-pointed star, while $\vec\phi_3$ and $\vec\phi_4$ trace the
+other, again with opposite orientations within each pair. Since $7$
+is prime, all six nonconstant modes visit seven distinct vertices
+exactly once before closing.
+\item For $n=8$, $\vec\phi_1$ and $\vec\phi_7$ trace the regular octagon
+in opposite directions. The modes $\vec\phi_2$ and $\vec\phi_6$ each
+trace a square twice, while $\vec\phi_3$ and $\vec\phi_5$ trace an
+eight-pointed star, visiting all eight vertices in opposite directions.
+The mode $\vec\phi_4$ traces the two-edge diameter path four times.
+Thus the nonconstant modes have eight, four, or two distinct vertices,
+according to $8/\gcd(8,k)$; the constant mode again has only one.
+\end{itemize}
+
+\input{figures/fourier-eigenpolygons}
+\clearpage
+
+\subsection{The Action of a Circulant Operator}
+
+By Theorem~\ref{thm:circulant-diagonalization}, a circulant operator $T$
+acts on each Fourier eigenpolygon by
+\[
+T\vec\phi_k=\lambda_k^{(n)}\vec\phi_k.
+\]
+If $\lambda_k^{(n)}\ne0$, write
+$\lambda_k^{(n)}=\rho_k e^{i\vartheta_k}$ with $\rho_k>0$.
+Multiplication of every coordinate by this scalar scales the
+eigenpolygon by $\rho_k$ about the origin and rotates it through
+$\vartheta_k$, preserving its vertex order. If $\lambda_k^{(n)}=0$,
+the image is the collapsed polygon at the origin. More generally,
+\[
+T^m\vec\phi_k=(\lambda_k^{(n)})^m\vec\phi_k
+\qquad (m\ge0).
+\]
+Thus each individual Fourier mode evolves through scalar multiplication,
+while a general polygon evolves as a superposition of these modes.
+
+For $n\ge3$, the modes $\vec\phi_1$ and $\vec\phi_{n-1}$ are the
+two opposite orientations of the regular $n$-gon. Their complex span
+is the first-harmonic pair-plane $E_{\pm1}$. The next section explains
+why combining these two eigenpolygons produces precisely the
+real-linear images of the regular polygon.
+
+
+\section{The Pair-Plane and Its Geometry}
+\label{sec:pair-plane}
+
+The Fourier results above are valid for every $n\ge1$. For the
+geometric discussion in this section, however, we assume $n\ge3$.
+Under this hypothesis the frequencies $1$ and $n-1$ are distinct, so
+the first-harmonic pair-plane
+\[
+E_{\pm1}
+=
+\Span\{\vec{\phi}_1,\vec{\phi}_{n-1}\}
+\]
+is a two-dimensional complex subspace. (When $n=2$ the two
+frequencies coincide, and no pair-plane is needed.)
+
+\begin{lemma}[Pair-plane polygons as real-linear images]
+\label{lem:pair--plane-real-linear}
+Let $n\ge3$ and let $\vec p\in E_{\pm1}$. Then there is a
+real-linear map
+\[
+L_{\vec p}\colon\mathbb R^2\longrightarrow\mathbb R^2
+\]
+such that
+\[
+p_j
+=
+L_{\vec p}\!\left(
+\cos\!\left(\frac{2\pi j}{n}\right),
+\sin\!\left(\frac{2\pi j}{n}\right)
+\right)
+\qquad
+(0\le j\le n-1).
+\]
+Thus every pair-plane polygon is a real-linear image of the regular
+$n$-gon. Adding back a centroid gives the corresponding affine image
+of the regular $n$-gon.
+\end{lemma}
+
+\begin{proof}
+Because $\vec p\in E_{\pm1}$, we have
+$\vec p=c_1\vec\phi_1+c_{n-1}\vec\phi_{n-1}$, so, with
+$a=c_1/\sqrt n$ and $b=c_{n-1}/\sqrt n$ and since
+$\omega^{(n-1)j}=\omega^{-j}$,
+\[
+p_j=a\omega^j+b\omega^{-j}.
+\]
+Set
+\[
+t_j=\frac{2\pi j}{n}.
+\]
+Since $\omega^j=e^{it_j}$, expansion into sine and cosine terms gives
+\[
+p_j
+=
+(a+b)\cos t_j+i(a-b)\sin t_j.
+\]
+After identifying $\mathbb C$ with $\mathbb R^2$, define
+\[
+L_{\vec p}\,(x,y)
+=
+x(a+b)+y i(a-b).
+\]
+This map is real-linear and satisfies
+\[
+p_j=L_{\vec p}\,(\cos t_j,\sin t_j),
+\]
+as required.
+\end{proof}
+
+This structural description of $E_{\pm1}$ as the space of
+real-linear images of the regular polygon will be central in
+Chapters~2 and~3.
+For initial polygons with a nonzero first-harmonic component, spectral
+ordering will be shown to force the normalized polygon iterates to
+approach the first-harmonic pair-plane $E_{\pm1}$
+(Corollary~\ref{cor:directional-convergence}). Since $L_{\vec p}$ may be
+singular, the resulting behavior is elliptic or degenerate;
+Lemma~\ref{lem:first-harmonic-classification} classifies the cases.
+
+\section{Notation Conventions}
+\label{sec:notation}
+
+Polygon vectors and their Fourier components are written with arrows;
+their scalar coordinates have no arrows. A fixed polygon is
+$\vec p=(p_0,\ldots,p_{n-1})^{\mathsf T}$. Auxiliary fixed polygons may
+be denoted by $\vec q$ or $\vec z$, with their roles defined locally.
+An uppercase arrow, $\vec P_n$, denotes a random $n$-gon; its distribution
+is specified where it is used. In Chapter~4, $\vec Z_n$ is the raw
+random polygon, $\vec P_n$ its centered raw version, and
+$\vec P_n^{\mathrm{rms}}$ the centered polygon after raw-RMS scaling.
+
+For any fixed polygon, write
+\[
+p_{\mathrm{cen}}=\frac1n\sum_{j=0}^{n-1}p_j,\qquad
+\vec p^{\,\circ}=\vec p-p_{\mathrm{cen}}\vec 1,\qquad
+\vec 1=(1,\ldots,1)^{\mathsf T}.
+\]
+Since $\vec 1=\sqrt n\,\vec\phi_0$, centering sets the zeroth Fourier
+coefficient to zero and leaves every nonconstant coefficient unchanged.
+Thus $\circ$ marks centering. A hat on a polygon or Fourier component
+marks normalization to Euclidean norm one, whenever the vector is
+nonzero. The superscript $\mathrm{rms}$ instead records division by
+the RMS radius of the raw vertices, before centering. These two
+normalizations use different scales.
+
+The original and pair-aligned trajectories are written explicitly as
+$(A_{\alpha}^{(n)})^m\vec p$ and
+$(R_{\alpha,\vec p}^{(n)})^m\vec p$. When
+$\widehat{\vec p}_m$ is used, it means the unit-norm original centered
+iterate; $\widehat{\vec x}_m$ is the unit-norm first-harmonic component.
+A subscript $n$ on an initial polygon indexes its number of vertices;
+$m$ indexes time in a trajectory. The Fourier coefficients $c_k$ refer
+to the polygon and scale declared in the current argument. In
+particular, the probability estimates of Chapter~4 and
+Appendix~\ref{pc:app:probability} use the raw nonconstant coefficients. These conventions apply throughout
+the chapters and appendices.
+
+Table~\ref{tab:notation-conventions} collects notation from Chapters~1--5 and the appendices.
+Entries are grouped by topic; reused symbols are distinguished by context.
+
+\begingroup
+\small
+\begin{SingleSpace}
+\setlength{\LTpre}{0.7\baselineskip}
+\setlength{\LTpost}{0.7\baselineskip}
+\renewcommand{\arraystretch}{1.14}
+\begin{longtable}{@{}L{0.30\textwidth}@{\hspace{1em}}L{0.675\textwidth}@{}}
+\caption{Principal notation and recurring hypotheses used throughout the thesis.}
+\label{tab:notation-conventions}\\
+\toprule
+\textbf{Notation or hypothesis} & \textbf{Meaning} \\
+\midrule
+\endfirsthead
+\multicolumn{2}{@{}l}{\small\tablename\ \thetable\ (continued)}\\[3pt]
+\toprule
+\textbf{Notation or hypothesis} & \textbf{Meaning} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r@{}}{\small\itshape Continued on the next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{2}{@{}l}{\textbf{Basic Fourier and polygon notation (Chapter 1)}}\\*[3pt]
+$n$, $j$, $k$, $m$ &
+Number of vertices, vertex index, Fourier frequency, and iteration count (or a local summation index), respectively. Cyclic vertex and frequency indices are read modulo $n$. \\[3pt]
+
+$\vec p$, $p_j$ &
+Fixed polygon vector $(p_0,\ldots,p_{n-1})^{\mathsf T}$ and its $j$th complex vertex coordinate; $p_j=x_j+iy_j$. \\[3pt]
+
+$\langle x,y\rangle$, $\|x\|_2$ &
+Standard Hermitian inner product, $\sum_j x_j\overline{y_j}$, and its induced Euclidean norm. The unsubscripted norm has the same meaning. \\[3pt]
+
+$p_{\mathrm{cen}}$, $\vec p^{\,\circ}$, $\vec 1$ &
+Vertex centroid $n^{-1}\sum_jp_j$, centered polygon $\vec p-p_{\mathrm{cen}}\vec 1$, and vector of ones. \\[3pt]
+
+$\overline z$, $\overline{\vec z}$ &
+Complex conjugation, applied coordinatewise to vectors. An overline on a set instead denotes closure; an overline on $M$ denotes a sample mean. \\[3pt]
+
+$\omega$, $\vec\phi_k$ &
+Root of unity $\omega=e^{2\pi i/n}$ and normalized Fourier vector with entries $(\vec\phi_k)_j=n^{-1/2}\omega^{jk}$. \\[3pt]
+
+$c_k$ &
+Fourier coefficient $\langle\vec p,\vec\phi_k\rangle$ in the expansion $\vec p=\sum_k c_k\vec\phi_k$. \\[3pt]
+
+$E_0$ &
+Constant-mode subspace $\Span\{\vec\phi_0\}$, which records the centroid component. \\[3pt]
+
+$E_0^\perp$ &
+Centered polygon space: $\sum_j p_j=0$, equivalently $c_0=0$. \\[3pt]
+
+$E_{\pm1}$ &
+First-harmonic pair-plane $\Span\{\vec\phi_1,\vec\phi_{n-1}\}$, of complex dimension two for $n\ge3$. Its polygons are real-linear images of the regular $n$-gon. \\[3pt]
+
+$E_\perp$ &
+Fourier complement $(E_0\oplus E_{\pm1})^\perp$; for $n\ge4$ it is spanned by frequencies $2,\ldots,n-2$. \\[3pt]
+
+$\operatorname{proj}_E$ &
+Orthogonal projection onto a subspace $E$; also written $\proj_E$ or $\mathrm{proj}_E$. \\[3pt]
+
+$T$, $a_m$ &
+General circulant operator and entries of its first row; its Fourier eigenvalues are $\lambda_k^{(n)}=\sum_{m=0}^{n-1}a_m\omega^{mk}$. \\[3pt]
+
+$L_{\vec p}$ &
+Real-linear map from $\mathbb R^2$ to $\mathbb R^2$ representing a pair-plane polygon as the image of the regular $n$-gon. \\[3pt]
+
+\addlinespace[4pt]
+\multicolumn{2}{@{}l}{\textbf{Averaging and spectral rates (Chapter 2; Appendix A)}}\\*[3pt]
+$S$, $R$ &
+Cyclic shift $(S\vec p\,)_j=p_{j+1}$ and cyclic reversal $(R\vec p\,)_j=p_{-j}$. The symbol $R$ also denotes the operator $R_{\alpha,\vec p}^{(n)}$ of Chapter~3 and a rotation in Chapter~5. \\[3pt]
+
+$\alpha$, $A_\alpha^{(n)}$ &
+Weight $0<\alpha<1$ and averaging operator $(1-\alpha)I+\alpha S$, acting by $(A_\alpha^{(n)}\vec p\,)_j=(1-\alpha)p_j+\alpha p_{j+1}$. \\[3pt]
+
+$\lambda_k^{(n)}(\alpha)$,\newline $\mu_k^{(n)}(\alpha)$ &
+Fourier eigenvalue $(1-\alpha)+\alpha\omega^k$ and its magnitude $\mu_k^{(n)}(\alpha)=|\lambda_k^{(n)}(\alpha)|$. \\[3pt]
+
+$\rho$, $\vartheta$ &
+Modulus and argument of the first-harmonic eigenvalue, $\lambda_1^{(n)}(\alpha)=\rho e^{i\vartheta}$ with $0<\vartheta<\pi$. \\[3pt]
+
+$q_n(\alpha)$ &
+Complementary contraction ratio $\mu_2^{(n)}(\alpha)/\mu_1^{(n)}(\alpha)$. It lies in $[0,1)$ and is zero only at $(n,\alpha)=(4,1/2)$. \\[3pt]
+
+$\gamma_n(\alpha)$ &
+Logarithmic spectral gap $-\log q_n(\alpha)$ for $q_n>0$, with value $+\infty$ when $q_n=0$. \\[3pt]
+
+$t$ &
+Abbreviation $t=\alpha(1-\alpha)$ in spectral asymptotics (written $\beta$ in Chapter~4). In geometric parametrizations, $t$ is instead an angle parameter. \\[3pt]
+
+$\mathcal{O}(f(n))$, $g(n)\sim h(n)$ &
+As $n\to\infty$ (or as $x\to0$, where stated): $\mathcal{O}(f(n))$ means a magnitude bounded by a constant multiple of $|f(n)|$ for sufficiently large $n$; $g(n)\sim h(n)$ means $g(n)/h(n)\to1$. \\[3pt]
+
+\addlinespace[4pt]
+\multicolumn{2}{@{}l}{\textbf{Mode dominance and convexification (Chapter 2)}}\\*[3pt]
+$\vec x_m$, $\vec y_m$ &
+First-harmonic and complementary projections of the centered iterate $(A_\alpha^{(n)})^m\vec p$; thus the iterate equals $\vec x_m+\vec y_m$. \\[3pt]
+
+$\widehat{\vec p}_m$, $\widehat{\vec x}_m$ &
+Unit-norm original centered iterate and unit-norm first harmonic: $(A_\alpha^{(n)})^m\vec p/\|(A_\alpha^{(n)})^m\vec p\|$ and $\vec x_m/\|\vec x_m\|$. \\[3pt]
+
+$\mathcal K_1(\vec p;\alpha)$ &
+Orbit closure $\overline{\{\widehat{\vec x}_m:m\ge0\}}$ of the unit-norm first harmonic. \\[3pt]
+
+$C(\vec p)$ &
+Initial relative size of complementary modes: $\|\operatorname{proj}_{E_\perp}\vec p\,\|/\|\operatorname{proj}_{E_{\pm1}}\vec p\,\|$. This differs from $C_{\vec p\,}$ in Chapter 3. \\[3pt]
+
+$e_j$, $\tau_j$ &
+Edge $e_j=p_{j+1}-p_j$ and signed turn $\tau_j=\operatorname{Arg}(e_{j+1}/e_j)\in(-\pi,\pi]$ when the edges are nonzero. \\[3pt]
+
+$\det(u,v)$ &
+Planar determinant after identifying $\mathbb C$ with $\mathbb R^2$; consecutive-edge determinants test the sign of polygonal turns. \\[3pt]
+
+$\operatorname{dist}(x,F)$ &
+Euclidean distance from a vector $x$ to a subspace or set $F$, used for directional and orbit-relative convergence. \\[3pt]
+
+$r_j$, $\theta_j$ &
+Polar radius and argument in $p_j=r_je^{i\theta_j}$ for radial convexity. Real representatives of the arguments describe either cyclic orientation. \\[3pt]
+
+$\mathcal P$, SC, SRC &
+Geometric criterion: strict convexity (SC, subscript $\mathrm{sc}$) or strict radial convexity (SRC, subscript $\mathrm{src}$). \\[3pt]
+
+$M_{\mathcal P}(\vec p;\alpha)$ &
+Least nonnegative iteration at which property $\mathcal P$ holds; $M_{\mathrm{sc}}$ and $M_{\mathrm{src}}$ denote the two convexification times. \\[3pt]
+
+$\varepsilon_{\mathcal P}(\vec p;\alpha)$ &
+Positive geometric stability radius around $\mathcal K_1(\vec p;\alpha)$ used in the conditional spectral upper bound. \\[3pt]
+
+$\log^+u$ &
+Positive part of the logarithm, $\max\{0,\log u\}$ for $u>0$. \\[3pt]
+
+$\delta$, $I_\delta$ &
+Endpoint margin $0<\delta<1/2$ and compact weight interval $I_\delta=[\delta,1-\delta]$ for uniform bounds. \\[3pt]
+
+$B_\delta$ &
+Uniform upper bound on $\log^+(C/\varepsilon_{\mathcal P})$ in the conditional family corollary. The radii may depend on $n$. \\[3pt]
+
+$\ell(k)$, $\hat k$ &
+Unsigned frequency $\min(k,n-k)$ and its chosen signed representative for smooth interpolation. \\[3pt]
+
+$\Delta$, $\chi$ &
+First-harmonic gap $\bigl||c_1|-|c_{n-1}|\bigr|$ and its unit-norm ratio $\chi=\Delta/(|c_1|^2+|c_{n-1}|^2)^{1/2}$. \\[3pt]
+
+$W_m$ &
+Mode-weighted residual $\sum_{k=2}^{n-2}\ell(k)^2|c_k||\lambda_k/\lambda_1|^m$; $W_m<\Delta/4$ certifies both strict properties thereafter. \\[3pt]
+
+\addlinespace[4pt]
+\multicolumn{2}{@{}l}{\textbf{First-harmonic geometry and alignment (Chapter 3)}}\\*[3pt]
+$\Gamma(s)$ &
+First-harmonic curve $(c_1e^{is}+c_{n-1}e^{-is})/\sqrt n$; after shrinkage is removed, vertex $j$ of the first harmonic at step $m$ is $\Gamma(2\pi j/n+m\vartheta)$. \\[3pt]
+
+$\vec p_{\pm1}$, $\vec p_\perp$ &
+First-harmonic and complementary components of the initial centered polygon: $\vec p=\vec p_{\pm1}+\vec p_\perp$. \\[3pt]
+
+$\zeta_1$, $\zeta_{n-1}$; $a$, $b$ &
+Coefficient magnitudes $\zeta_1=|c_1|$, $\zeta_{n-1}=|c_{n-1}|$; ellipse semiaxes $a=(\zeta_1+\zeta_{n-1})/\sqrt n$ and $b=|\zeta_1-\zeta_{n-1}|/\sqrt n$. \\[3pt]
+
+$\theta_1$, $\theta_{n-1}$,\newline $\theta_+$, $\theta_-$ &
+Chosen phases of the first-harmonic coefficients (arbitrary for a zero coefficient), with $\theta_+=(\theta_1+\theta_{n-1})/2$ and $\theta_-=(\theta_1-\theta_{n-1})/2$. \\[3pt]
+
+$\xi$, $r$ &
+Alignment rotation $\xi=e^{i\theta_+}$ and signed anisotropy $r=(\zeta_1+\zeta_{n-1})/(\zeta_1-\zeta_{n-1})$ whenever $\zeta_1\ne\zeta_{n-1}$. This $r$ is distinct from a Monte Carlo replication index. \\[3pt]
+
+$D_r$ &
+Coordinatewise real-linear dilation $D_r(u+iv)=u+irv$; equivalently $D_r(z)=((1+r)z+(1-r)\overline z)/2$. Its inverse is $D_{1/r}$. \\[3pt]
+
+$H_{\vec p}$ &
+Fixed alignment map $H_{\vec p}\vec z=D_r(\overline\xi \vec z\,)$, constructed from the initial first-harmonic coefficients. \\[3pt]
+
+$\widetilde A_\alpha^{(n)}$ &
+Spectral normalization $A_\alpha^{(n)}/\lambda_1^{(n)}(\alpha)$, which fixes the $\vec\phi_1$ eigendirection. \\[3pt]
+
+$R_{\alpha,\vec p}^{(n)}$ &
+Pair-aligned rescaled operator $H_{\vec p}^{-1}\widetilde A_\alpha^{(n)}H_{\vec p}$; it fixes the selected $\vec p_{\pm1}$. \\[3pt]
+
+$M_\eta$, $S_m$ &
+Coordinatewise multiplication $M_\eta\vec z=\eta\vec z$ and time-dependent normalization $S_m=H_{\vec p}^{-1}M_{\lambda_1^{-m}}H_{\vec p}$, satisfying $(R_{\alpha,\vec p}^{(n)})^m\vec p=S_m(A_\alpha^{(n)})^m\vec p$ with fixed initial alignment parameters. \\[3pt]
+
+$C_{\vec p}$, $\|T\|_{2\to2}$ &
+Alignment bound $C_{\vec p}=\|H_{\vec p}^{-1}\|_{2\to2}\|H_{\vec p}\|_{2\to2}=|r|$, using the induced Euclidean operator norm; it equals the axis ratio $a/b$ of the first-harmonic ellipse. \\[3pt]
+
+$\mathcal C$ &
+Coordinatewise complex conjugation, so that $D_r=\tfrac{1+r}{2}I+\tfrac{1-r}{2}\mathcal C$; used to prove invariance of the harmonic subspaces in Chapter~3. \\[3pt]
+
+\addlinespace[4pt]
+\multicolumn{2}{@{}l}{\textbf{Probability and numerical diagnostics (Chapter 4; Appendices B--D)}}\\*[3pt]
+$E_n(\alpha)$ &
+Scaled spectral residual $n^4\bigl(\gamma_n(\alpha)-6\pi^2\alpha(1-\alpha)/n^2\bigr)$. \\[3pt]
+
+$\vec Z_n$, $\vec P_n$, $\vec P_n^{\mathrm{rms}}$ &
+In Chapter~4: raw random polygon, centered raw random polygon, and centered polygon after raw-RMS scaling. Elsewhere $\vec P_n$ denotes a random $n$-gon with the stated law. \\[3pt]
+
+$\widetilde{\vec z}$, $\vec z$, $\vec p$ (sampling) &
+One raw realization, its RMS-scaled uncentered version, and its centered version; $\vec p$ realizes $\vec P_n^{\mathrm{rms}}$. \\[3pt]
+
+$\mathbb E$, $\stackrel{d}{=}$ &
+Expectation and equality in distribution. \\[3pt]
+
+$\beta$, $T$, $T_{\mathrm{cert}}$ &
+Weight product $\beta=\alpha(1-\alpha)$; first step from which both exact strict properties always hold; and first step satisfying the mode-weighted certificate. Empty minima are $+\infty$. \\[3pt]
+
+$k$, $r$ (Monte Carlo) &
+Replication count and replication index $1\le r\le k$. Here $k$ is not a Fourier frequency and $r$ is not the alignment parameter. \\[3pt]
+
+$\widetilde r_j$, $\widehat\sigma_n$, $\widehat\sigma$, $r_j$ &
+Raw radius; random raw-RMS scale $(n^{-1}\sum_j|Z_j|^2)^{1/2}$; its realized value; and scaled radius $r_j=\widetilde r_j/\widehat\sigma$. \\[3pt]
+
+$c_k$, $\widetilde c_k$ (sampling, $k\ne0$) &
+Raw-scale random coefficient of $\vec P_n$ and its realized value from $\widetilde{\vec z}$; the corresponding RMS-scaled coefficients are divided by $\widehat\sigma_n$ and $\widehat\sigma$, respectively. \\[3pt]
+
+$\varepsilon_{\mathrm{rel}}$, $\varepsilon_{\mathrm{ang}}$,\newline $\varepsilon_{\mathrm{wind}}$ &
+Numerical degeneracy, angular-separation, and winding tolerances: $10^{-12}$, $10^{-12}$, and $10^{-10}$, respectively (Appendix~\ref{subsec:appendix-numerical-predicates}). \\[3pt]
+
+$s_{\mathrm{rad}}$, $s_{\mathrm{edge}}$ &
+Maximum centered vertex radius and maximum edge length used to make the numerical zero tests scale-relative (Appendix~\ref{subsec:appendix-numerical-predicates}). \\[3pt]
+
+$\Delta_j^{\mathrm{ccw}}$, $\Delta_j^{\mathrm{cw}}$ &
+Counterclockwise and clockwise successive-ray increments, reduced modulo $2\pi$ to $[0,2\pi)$, in the numerical SRC test (Appendix~\ref{subsec:appendix-numerical-predicates}). \\[3pt]
+
+$M_{\mathcal P}^{(r)}(n,\alpha)$ &
+Observed first hitting time for criterion $\mathcal P$ in Monte Carlo replication $r$. \\[3pt]
+
+$\overline M_{\mathcal P}(n,\alpha)$ &
+Convexification-time sample mean $k^{-1}\sum_{r=1}^k M_{\mathcal P}^{(r)}(n,\alpha)$. \\[3pt]
+
+$a_{\mathcal P}(\alpha)$ &
+Fitted coefficient in $\overline M_{\mathcal P}(n,\alpha)\approx a_{\mathcal P}(\alpha)n^2$, using a zero-intercept quadratic fit over $16\le n\le24$. \\[3pt]
+
+$K_{\mathcal P}$ &
+Constant coefficient in the proportional fit $a_{\mathcal P}(\alpha)\approx K_{\mathcal P}/[\alpha(1-\alpha)]$; unrelated to the spectral ratio $q_n(\alpha)$. \\[3pt]
+
+$b_{0,\mathcal P}$, $b_{1,\mathcal P}$ &
+Intercept and slope in the affine fit $a_{\mathcal P}(\alpha)=b_{0,\mathcal P}+b_{1,\mathcal P}/[\alpha(1-\alpha)]$. \\[3pt]
+
+$\kappa_{\mathcal P}(\alpha)$ &
+Dimensionless empirical prefactor $6\pi^2\alpha(1-\alpha)a_{\mathcal P}(\alpha)$; an empirical quantity rather than a proved universal constant. \\[3pt]
+
+$\varepsilon^{\mathrm{fit}}_{\mathcal P}(\alpha)$, $\operatorname{SE}$ &
+Relative root-mean-square deviation of the sample means from a fit (distinct from the stability radius $\varepsilon_{\mathcal P}(\vec p;\alpha)$), and Monte Carlo standard error $\operatorname{sd}_{\mathcal P}(n,\alpha)/\sqrt{4096}$ of a sample mean. The residual-based standard errors of the regression coefficients in Chapter~4 are a separate quantity. \\[3pt]
+
+$\operatorname{sd}_{\mathcal P}(n,\alpha)$ &
+Sample standard deviation of the observed times for criterion $\mathcal P$. \\[3pt]
+
+$\delta_{\mathcal P}(n,\alpha)$ &
+Relative-deviation diagnostic $(\overline M_{\mathcal P}(n,\alpha)/n^2-a_{\mathcal P}(\alpha))/a_{\mathcal P}(\alpha)$ for $\mathcal P\in\{\mathrm{sc},\mathrm{src}\}$. \\[3pt]
+
+$r(n,\alpha)$ &
+Quadratic-fit residual $\overline M(n,\alpha)-a(\alpha)n^2$ in Appendix~\ref{app:numerical-results}, with the criterion suppressed in the notation. \\[3pt]
+
+\addlinespace[4pt]
+\multicolumn{2}{@{}l}{\textbf{Higher-dimensional notation (Chapter 5)}}\\*[3pt]
+$d$, $\mathbb R^d$ &
+Ambient dimension and real space for prospective higher-dimensional cyclic dynamics and convex-body averaging. \\[3pt]
+
+$K$, $L$, $K_m$ &
+Compact convex bodies and their iterates; $(1-\alpha)K+\alpha L$ denotes their weighted Minkowski sum. \\[3pt]
+
+$h_K(u)$ &
+Support function $\sup_{x\in K}\langle x,u\rangle$ for $u\in S^{d-1}$; here the inner product is the real Euclidean one. \\[3pt]
+
+$S^{d-1}$, $O(d)$, $R$ &
+Unit sphere, orthogonal group, and a fixed orthogonal transformation $R\in O(d)$ in the proposed Minkowski iteration. Here $O(d)$ is not big-$\mathcal{O}$ notation. \\[3pt]
+
+\addlinespace[4pt]
+\multicolumn{2}{@{}l}{\textbf{Recurring hypotheses}}\\*[3pt]
+Spectral setting &
+Unless otherwise stated in the spectral and convexification results, $n\ge4$ and $0<\alpha<1$. The Fourier basis in Chapter 1 is defined for every $n\ge1$. \\[3pt]
+
+Centered polygon &
+The centroid mode vanishes: $\vec p\in E_0^\perp$. Translation can be restored separately. \\[3pt]
+
+Nonzero first harmonic &
+$\operatorname{proj}_{E_{\pm1}}\vec p\ne0$; without it, a higher frequency dominates the iteration. \\[3pt]
+
+Nondegenerate first harmonic &
+$|c_1|\ne|c_{n-1}|$. The first-harmonic ellipse is nondegenerate, possibly a circle, so the alignment parameters are defined. \\[3pt]
+
+Geometric orbit hypothesis &
+Every polygon in $\mathcal K_1(\vec p;\alpha)$ has property $\mathcal P$. This is required for the corresponding eventual-convexification result and stability radius. \\[3pt]
+
+\addlinespace[4pt]
+\end{longtable}
+\end{SingleSpace}
+\endgroup
+
+\section{Summary}
+\label{sec:fourier-summary}
+
+This chapter established the Fourier framework used throughout the
+thesis. The discrete Fourier vectors
+\[
+\{\vec{\phi}_0,\ldots,\vec{\phi}_{n-1}\}
+\]
+form an orthonormal basis of $\mathbb C^n$, allowing every polygon to be
+decomposed into orthogonal Fourier modes. In this basis, every
+circulant operator is diagonal, with eigenvalues
+$\lambda_k^{(n)}=\sum_m a_m\omega^{mk}$ formed from its first row.
+
+Interpreting the basis vectors as ordered polygons reveals regular
+polygons, star polygons, and repeated or degenerate traversals. Each
+Fourier eigenpolygon evolves under a circulant operator by scalar
+multiplication, with a nonzero eigenvalue encoding a dilation and rotation.
+
+The first-harmonic pair-plane
+\[
+E_{\pm1}
+=
+\Span\{\vec{\phi}_1,\vec{\phi}_{n-1}\}
+\]
+also has a direct geometric interpretation: its polygons are precisely
+real-linear images of the regular $n$-gon. This structural fact will
+later underlie the elliptic limit geometry of the averaging dynamics.
+
+Chapter~2 applies this Fourier and circulant framework to the weighted
+averaging operator $A_{\alpha}^{(n)}$ introduced in
+Section~\ref{subsec:laplacian-averaging}, whose eigenvalues
+$(1-\alpha)+\alpha\omega^k$ determine the relative
+decay of the Fourier modes and, in particular, the dominance of the
+first-harmonic pair.

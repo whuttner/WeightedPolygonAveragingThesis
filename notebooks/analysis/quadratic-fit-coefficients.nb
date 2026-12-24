@@ -1,0 +1,2402 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[    101675,       2392]
+NotebookOptionsPosition[     97740,       2309]
+NotebookOutlinePosition[     99551,       2352]
+CellTagsIndexPosition[     99472,       2347]
+WindowTitle->quadratic-fit-coefficients.nb
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Chapter 4", "Title",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"54dde43c-d023-4b73-bedd-9ccc1afa8310"],
+
+Cell["Quadratic Fit Coefficients", "Subtitle",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"9e3ac275-3e6e-4e2a-a8d8-6b2aa36fe52b"],
+
+Cell[CellGroupData[{
+
+Cell["Purpose", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"e2287519-1b1a-456e-ba69-c8aa39108dd9"],
+
+Cell[TextData[{
+ "Imports Monte Carlo convexification-time sample means, fits zero-intercept quadratic \
+models over ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"16", "\[LessEqual]", "n", "\[LessEqual]", "24"}], 
+   TraditionalForm]],
+  FormatType->TraditionalForm,ExpressionUUID->
+  "f3cde290-7655-48a5-9b36-f5a28a9ba8cd"],
+ ", and computes the coefficient table used in Chapter 4."
+}], "Text",
+ CellChangeTimes->{{3.995735306219248*^9, 3.995735323229145*^9}},
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"d84f37a3-a404-416e-9746-3f99cdffa705"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Inputs", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"13e38227-483f-44e1-83aa-15c9a566bbc0"],
+
+Cell["\<\
+Input file: data/convexification-means-n4-24-k4096.csv.\
+\>", "Text",
+ CellChangeTimes->{{3.9957368437087793`*^9, 3.995736864708515*^9}, 
+   3.995907131604629*^9},
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"57f8abb8-5ae7-4d3d-b518-6f4a1aac17e1"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Outputs", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"b0f370bb-573f-4aca-894f-c993e7def973"],
+
+Cell["\<\
+Output files: tables/convexification-quadratic-fit-coefficients-n16-24.tex \
+and data/convexification-quadratic-fit-coefficients-n16-24.csv.\
+\>", "Text",
+ CellChangeTimes->{
+  3.99573541166811*^9, {3.9957368373059387`*^9, 3.995736839347013*^9}},
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"4dfaabb8-808b-493e-927b-2d9f57f913fc"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Initialization", "Section",
+ CellTags->
+  "CanonicalHeader",ExpressionUUID->"9f4ce0ab-ba29-4ff7-b688-98f4d4a1e723"],
+
+Cell["\<\
+Scan[
+  Function[name,
+    If[
+      NameQ[name],
+      Remove[name]
+    ]
+  ],
+  {
+    \"Global`InitializeThesisProject\",
+    \"Global`FindThesisProjectDirectory\",
+    \"Global`EnsureDirectory\",
+    \"Global`projectDirectory\",
+    \"Global`dataDirectory\",
+    \"Global`figureDirectory\",
+    \"Global`tablesDirectory\",
+    \"Global`packagesDirectory\"
+  }
+];
+
+notebookDirectory =
+  DirectoryName[
+    NotebookFileName[]
+  ];
+
+packageRoot =
+  SelectFirst[
+    NestWhileList[
+      DirectoryName,
+      notebookDirectory,
+      DirectoryName[#] =!= # &
+    ],
+    FileExistsQ[
+      FileNameJoin[
+        {
+          #,
+          \"packages\",
+          \"ThesisInitialization.wl\"
+        }
+      ]
+    ] &,
+    Missing[\"PackageNotFound\"]
+  ];
+
+If[
+  MissingQ[packageRoot],
+  Print[
+    \"Could not locate packages/ThesisInitialization.wl above \",
+    notebookDirectory
+  ];
+  Abort[]
+];
+
+Get[
+  FileNameJoin[
+    {
+      packageRoot,
+      \"packages\",
+      \"ThesisInitialization.wl\"
+    }
+  ]
+];
+
+InitializeThesisProject[
+  notebookDirectory
+];\
+\>", "Input",
+ InitializationCell->True,
+ CellTags->"CanonicalHeader",
+ CellLabel->"In[12]:=",ExpressionUUID->"a777f8a5-a9f2-4d12-b084-5f4a6cbee4c3"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+(* Table 4.2: quadratic-fit coefficients *)
+
+ClearAll[
+  nMin,
+  nMax,
+  expectedNValues,
+  requiredHeaders,
+
+  coerceNumber,
+  fitOne,
+  formatAlpha,
+  formatSix,
+  formatFour,
+  formatPercent,
+  ratioValues,
+
+  csvFile,
+  data,
+  alphaValues,
+  results,
+
+  displayRows,
+  displayTable,
+  latexRows,
+  latexTable,
+
+  texFile,
+  csvOutputFile,
+  csvTable,
+
+  x
+];
+
+nMin = 16;
+nMax = 24;
+expectedNValues = Range[nMin, nMax];
+
+requiredHeaders = {
+  \"Alpha\",
+  \"N\",
+  \"AvgMsrcRetained\",
+  \"AvgMscRetained\"
+};
+
+coerceNumber[value_] :=
+  Which[
+    NumericQ[value],
+      N[value],
+
+    StringQ[value],
+      Quiet[
+        Check[
+          N@ToExpression[value],
+          Missing[\"NotNumeric\"]
+        ]
+      ],
+
+    True,
+      Missing[\"NotNumeric\"]
+  ];
+
+csvFile =
+  FileNameJoin[
+    {
+      dataDirectory,
+      \"convexification-means-n4-24-k4096.csv\"
+    }
+  ];
+
+If[
+  ! FileExistsQ[csvFile],
+  Print[\"Required production CSV file does not exist: \", csvFile];
+  Abort[]
+];
+
+data =
+  Module[{table, header},
+    table = Import[csvFile, \"CSV\"];
+    header = First[table];
+    If[
+      Complement[requiredHeaders, header] =!= {},
+      Print[\"The production CSV lacks the required columns: \", csvFile];
+      Abort[]
+    ];
+    Select[
+      AssociationThread[
+        requiredHeaders,
+        coerceNumber /@ Lookup[AssociationThread[header, #], requiredHeaders]
+      ] & /@ Rest[table],
+      AllTrue[Values[#], NumericQ] &
+    ]
+  ];
+
+alphaValues =
+  Sort@DeleteDuplicates[Lookup[data, \"Alpha\"]];
+
+(* Every alpha must have complete unit-spaced coverage of nMin <= n <= nMax. *)
+If[
+  ! AllTrue[
+    alphaValues,
+    Function[alpha,
+      Sort@Round@Lookup[
+        Select[data, Abs[#[\"Alpha\"] - alpha] < 10^-10 && nMin <= #[\"N\"] \
+<= nMax &],
+        \"N\"
+      ] === expectedNValues
+    ]
+  ],
+  Print[\"Incomplete coverage of \", nMin, \" <= n <= \", nMax, \" in \", \
+csvFile];
+  Abort[]
+];
+
+Print[
+  \"Imported \", Length[data], \" rows from \", csvFile,
+  \"; alpha values: \", alphaValues
+];
+
+fitOne[
+  alpha_?NumericQ,
+  metric_String
+] :=
+  Module[
+    {
+      rows,
+      points,
+      model,
+      coefficient,
+      rSquared,
+      relRMS
+    },
+
+    rows =
+      Select[
+        data,
+        Abs[#[\"Alpha\"] - alpha] < 10^-10 &&
+        nMin <= #[\"N\"] <= nMax &
+      ];
+
+    points =
+      SortBy[
+        {
+          #[\"N\"]^2,
+          #[metric]
+        } & /@
+          rows,
+        First
+      ];
+
+    If[
+      Length[points] < 2,
+      Return[
+        <|
+          \"Coefficient\" -> Missing[\"InsufficientData\"],
+          \"RSquared\" -> Missing[\"InsufficientData\"],
+          \"RelRMS\" -> Missing[\"InsufficientData\"],
+          \"PointCount\" -> Length[points]
+        |>
+      ]
+    ];
+
+    model =
+      LinearModelFit[
+        points,
+        x,
+        x,
+        IncludeConstantBasis -> False
+      ];
+
+    coefficient =
+      First@
+        Flatten@{
+          model[\"BestFitParameters\"]
+        };
+
+    rSquared =
+      model[\"RSquared\"];
+
+    (* Relative root-mean-square deviation of the means from the fit,
+       reported as the epsilon columns of Table 4.2. *)
+    relRMS =
+      Sqrt[
+        Mean[
+          (
+            points[[All, 2]]/
+              (coefficient points[[All, 1]]) - 1
+          )^2
+        ]
+      ];
+
+    <|
+      \"Coefficient\" -> coefficient,
+      \"RSquared\" -> rSquared,
+      \"RelRMS\" -> relRMS,
+      \"PointCount\" -> Length[points]
+    |>
+  ];
+
+results =
+  Table[
+    Module[
+      {
+        srcFit,
+        scFit
+      },
+
+      srcFit =
+        fitOne[
+          alpha,
+          \"AvgMsrcRetained\"
+        ];
+
+      scFit =
+        fitOne[
+          alpha,
+          \"AvgMscRetained\"
+        ];
+
+      <|
+        \"Alpha\" -> alpha,
+        \"aSrc\" -> srcFit[\"Coefficient\"],
+        \"R2Src\" -> srcFit[\"RSquared\"],
+        \"aSc\" -> scFit[\"Coefficient\"],
+        \"R2Sc\" -> scFit[\"RSquared\"],
+        \"EpsSrc\" -> srcFit[\"RelRMS\"],
+        \"EpsSc\" -> scFit[\"RelRMS\"],
+        \"RatioScSrc\" ->
+          scFit[\"Coefficient\"]/srcFit[\"Coefficient\"],
+        \"PointCount\" ->
+          Min[
+            srcFit[\"PointCount\"],
+            scFit[\"PointCount\"]
+          ]
+      |>
+    ],
+    {
+      alpha,
+      alphaValues
+    }
+  ];
+
+Dataset[results]
+
+formatAlpha[value_?NumericQ] :=
+  ToString[
+    NumberForm[
+      N[value],
+      {3, 2},
+      NumberPadding -> {\"\", \"0\"},
+      NumberPoint -> \".\"
+    ],
+    OutputForm
+  ];
+
+formatSix[value_?NumericQ] :=
+  ToString[
+    NumberForm[
+      N[value],
+      {8, 6},
+      NumberPadding -> {\"\", \"0\"},
+      NumberPoint -> \".\"
+    ],
+    OutputForm
+  ];
+
+formatFour[value_?NumericQ] :=
+  ToString[
+    NumberForm[
+      N[value],
+      {6, 4},
+      NumberPadding -> {\"\", \"0\"},
+      NumberPoint -> \".\"
+    ],
+    OutputForm
+  ];
+
+formatPercent[value_?NumericQ] :=
+  ToString[
+    NumberForm[
+      100 N[value],
+      {4, 1},
+      NumberPadding -> {\"\", \"0\"},
+      NumberPoint -> \".\"
+    ],
+    OutputForm
+  ] <> \"\\\\%\";
+
+displayRows =
+  {
+    formatAlpha[#[\"Alpha\"]],
+    formatSix[#[\"aSrc\"]],
+    formatSix[100 #[\"EpsSrc\"]],
+    formatSix[#[\"aSc\"]],
+    formatSix[100 #[\"EpsSc\"]],
+    formatSix[#[\"RatioScSrc\"]]
+  } & /@
+    results;
+
+displayTable =
+  Grid[
+    Prepend[
+      displayRows,
+      {
+        \"alpha\",
+        \"a_src\",
+        \"eps_src (%)\",
+        \"a_sc\",
+        \"eps_sc (%)\",
+        \"a_sc/a_src\"
+      }
+    ],
+    Frame -> All,
+    Alignment -> Center,
+    Background -> {
+      None,
+      {LightGray, None}
+    },
+    Spacings -> {
+      1.5,
+      0.8
+    }
+  ];
+
+displayTable
+
+latexRows =
+  StringRiffle[
+    (
+      StringRiffle[
+        {
+          formatAlpha[#[\"Alpha\"]],
+          formatFour[#[\"aSrc\"]],
+          formatPercent[#[\"EpsSrc\"]],
+          formatFour[#[\"aSc\"]],
+          formatPercent[#[\"EpsSc\"]]
+        },
+        \" & \"
+      ] <>
+      \" \\\\\\\\\"
+    ) & /@
+      results,
+    FromCharacterCode[10]
+  ];
+
+latexTable =
+  StringJoin[
+    \"\\\\begin{table}[htbp]\\n\",
+    \"\\\\centering\\n\",
+    \"\\\\caption{Quadratic fit coefficients for the convexification-time \
+means over the asymptotic interval $16\\\\le n\\\\le24$. The fitted models \
+are $\\\\overline{M}_{\\\\mathrm{src}}=a_{\\\\mathrm{src}}n^2$ and \
+$\\\\overline{M}_{\\\\mathrm{sc}}=a_{\\\\mathrm{sc}}n^2$, with the intercept \
+constrained to zero. The columns $\\\\varepsilon^{\\\\mathrm{fit}}$ give the \
+relative root-mean-square deviation of the nine means from each fit.}\\n\",
+    \"\\\\label{tab:convexification-quadratic-fit-coefficients-n16-24}\\n\",
+    \"\\\\begin{tabular}{ccccc}\\n\",
+    \"\\\\toprule\\n\",
+    \"$\\\\alpha$ & $a_{\\\\mathrm{src}}$ & \
+$\\\\varepsilon^{\\\\mathrm{fit}}_{\\\\mathrm{src}}$ & $a_{\\\\mathrm{sc}}$ & \
+$\\\\varepsilon^{\\\\mathrm{fit}}_{\\\\mathrm{sc}}$ \\\\\\\\\\n\",
+    \"\\\\midrule\\n\",
+    latexRows,
+    \"\\n\\\\bottomrule\\n\",
+    \"\\\\end{tabular}\\n\",
+    \"\\\\end{table}\\n\"
+  ];
+
+Print[latexTable];
+
+ratioValues =
+  Lookup[results, \"RatioScSrc\"];
+
+Print[
+  \"Ratio a_sc/a_src over the sampled alpha values: min \",
+  Min[ratioValues],
+  \"   max \",
+  Max[ratioValues]
+];
+
+Print[
+  \"Largest relative RMS deviation (src, sc): \",
+  Max[Lookup[results, \"EpsSrc\"]],
+  \", \",
+  Max[Lookup[results, \"EpsSc\"]]
+];
+
+texFile =
+  FileNameJoin[
+    {
+      tablesDirectory,
+      \"convexification-quadratic-fit-coefficients-n16-24.tex\"
+    }
+  ];
+
+csvOutputFile =
+  FileNameJoin[
+    {
+      dataDirectory,
+      \"convexification-quadratic-fit-coefficients-n16-24.csv\"
+    }
+  ];
+  
+csvTable =
+  Prepend[
+    {
+      N[#[\"Alpha\"]],
+      N@Round[#[\"aSrc\"], 10^-6],
+      N@Round[#[\"R2Src\"], 10^-6],
+      N@Round[#[\"aSc\"], 10^-6],
+      N@Round[#[\"R2Sc\"], 10^-6],
+      N@Round[#[\"EpsSrc\"], 10^-6],
+      N@Round[#[\"EpsSc\"], 10^-6],
+      N@Round[#[\"RatioScSrc\"], 10^-6]
+    } & /@
+      results,
+    {
+      \"Alpha\",
+      \"a_src\",
+      \"R2_src\",
+      \"a_sc\",
+      \"R2_sc\",
+      \"eps_src\",
+      \"eps_sc\",
+      \"ratio_sc_src\"
+    }
+  ];
+
+Export[
+  texFile,
+  latexTable,
+  \"Text\"
+];
+
+Export[
+  csvOutputFile,
+  csvTable,
+  \"CSV\"
+];
+
+Print[
+  \"Exported LaTeX table to: \",
+  texFile
+];
+
+Print[
+  \"Exported CSV table to: \",
+  csvOutputFile
+];
+
+Print[
+  \"LaTeX table exists: \",
+  FileExistsQ[texFile]
+];
+
+Print[
+  \"CSV table exists: \",
+  FileExistsQ[csvOutputFile]
+];\
+\>", "Input",
+ CellChangeTimes->{
+  3.994200621852365*^9, {3.99436305714708*^9, 3.994363061949971*^9}, 
+   3.995563764446995*^9, 3.995563823989686*^9, {3.995564103795826*^9, 
+   3.995564104428574*^9}, {3.995572576026537*^9, 3.995572604198338*^9}, {
+   3.9955743895828323`*^9, 3.9955743901958838`*^9}, 3.9959169616497297`*^9},
+ CellLabel->"In[23]:=",ExpressionUUID->"18024505-3bfd-40c9-a322-e20216066184"],
+
+Cell[BoxData[
+ TagBox[
+  TagBox[
+   DynamicModuleBox[{TypeSystem`NestedGrid`PackagePrivate`$state$$ = <|
+    "InitialData" -> {<|
+       "Alpha" -> 0.15, "aSrc" -> 0.2498409361067031, "R2Src" -> 
+        0.9998579058916222, "aSc" -> 0.33593141061170656`, "R2Sc" -> 
+        0.9999226710609339, "EpsSrc" -> 0.013565275865304226`, "EpsSc" -> 
+        0.009849509873108528, "RatioScSrc" -> 1.3445811396905574`, 
+        "PointCount" -> 9|>, <|
+       "Alpha" -> 0.2, "aSrc" -> 0.1976786576424884, "R2Src" -> 
+        0.9998662052071393, "aSc" -> 0.265822060868972, "R2Sc" -> 
+        0.9999264440125951, "EpsSrc" -> 0.012713889356676156`, "EpsSc" -> 
+        0.009174402878949208, "RatioScSrc" -> 1.3447180592946169`, 
+        "PointCount" -> 9|>, <|
+       "Alpha" -> 0.25, "aSrc" -> 0.16764901490206516`, "R2Src" -> 
+        0.9998692142179525, "aSc" -> 0.2254814824447351, "R2Sc" -> 
+        0.9999245767975712, "EpsSrc" -> 0.012263088639808252`, "EpsSc" -> 
+        0.00910298683225668, "RatioScSrc" -> 1.3449615709132183`, 
+        "PointCount" -> 9|>, <|
+       "Alpha" -> 0.3, "aSrc" -> 0.148954505026764, "R2Src" -> 
+        0.999865642443553, "aSc" -> 0.20033127042618024`, "R2Sc" -> 
+        0.9999213447271754, "EpsSrc" -> 0.012177544223025109`, "EpsSc" -> 
+        0.009256379735739674, "RatioScSrc" -> 1.3449158210433776`, 
+        "PointCount" -> 9|>, <|
+       "Alpha" -> 0.35, "aSrc" -> 0.13695756275687895`, "R2Src" -> 
+        0.99986360108594, "aSc" -> 0.18421274989274444`, "R2Sc" -> 
+        0.9999140327043174, "EpsSrc" -> 0.01221826147766977, "EpsSc" -> 
+        0.009722388109029994, "RatioScSrc" -> 1.3450352516841353`, 
+        "PointCount" -> 9|>, <|
+       "Alpha" -> 0.4, "aSrc" -> 0.1294675087002424, "R2Src" -> 
+        0.9998593476758388, "aSc" -> 0.17414110147160194`, "R2Sc" -> 
+        0.9999090588044809, "EpsSrc" -> 0.012413419923779895`, "EpsSc" -> 
+        0.010089894515072903`, "RatioScSrc" -> 1.3450564023348346`, 
+        "PointCount" -> 9|>, <|
+       "Alpha" -> 0.45, "aSrc" -> 0.12532771218735564`, "R2Src" -> 
+        0.9998556767439357, "aSc" -> 0.16857785660103666`, "R2Sc" -> 
+        0.9999048386003703, "EpsSrc" -> 0.012554978118707977`, "EpsSc" -> 
+        0.01038447696326023, "RatioScSrc" -> 1.3450964168964104`, 
+        "PointCount" -> 9|>, <|
+       "Alpha" -> 0.5, "aSrc" -> 0.12400095593936904`, "R2Src" -> 
+        0.9998555009201882, "aSc" -> 0.1667891946923838, "R2Sc" -> 
+        0.9999035716120787, "EpsSrc" -> 0.01256583950469707, "EpsSc" -> 
+        0.010455544497864403`, "RatioScSrc" -> 1.3450637813948492`, 
+        "PointCount" -> 9|>}, "AllowEmbedding" -> True, "InitialShape" -> 
+     TypeSystem`PackageScope`HeaderShape[<|{All, "Alpha"} -> 1, {All, "aSrc"} -> 
+        1, {All, "R2Src"} -> 1, {All, "aSc"} -> 1, {All, "R2Sc"} -> 
+        1, {All, "EpsSrc"} -> 1, {All, "EpsSc"} -> 1, {All, "RatioScSrc"} -> 
+        1, {All, "PointCount"} -> 1|>, 
+       TypeSystem`PackageScope`Limited[
+        TypeSystem`PackageScope`ColumnShape[
+         TypeSystem`PackageScope`Limited[
+          
+          TypeSystem`PackageScope`RowShape[<|
+           "Alpha" -> TypeSystem`PackageScope`AtomShape[60], "aSrc" -> 
+            TypeSystem`PackageScope`AtomShape[60], "R2Src" -> 
+            TypeSystem`PackageScope`AtomShape[60], "aSc" -> 
+            TypeSystem`PackageScope`AtomShape[60], "R2Sc" -> 
+            TypeSystem`PackageScope`AtomShape[60], "EpsSrc" -> 
+            TypeSystem`PackageScope`AtomShape[60], "EpsSc" -> 
+            TypeSystem`PackageScope`AtomShape[60], "RatioScSrc" -> 
+            TypeSystem`PackageScope`AtomShape[60], "PointCount" -> 
+            TypeSystem`PackageScope`AtomShape[34]|>], 
+          DirectedInfinity[1], 9, {All}]], 8, 
+        DirectedInfinity[1], {}]], "InitialType" -> TypeSystem`Vector[
+       TypeSystem`Struct[{
+        "Alpha", "aSrc", "R2Src", "aSc", "R2Sc", "EpsSrc", "EpsSc", 
+         "RatioScSrc", "PointCount"}, {
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Integer]}], 8], "Meta" -> <||>, "RowTarget" -> 20, 
+     "ColumnTarget" -> 10, "Shape" -> 
+     TypeSystem`PackageScope`HeaderShape[<|{All, "Alpha"} -> 1, {All, "aSrc"} -> 
+        1, {All, "R2Src"} -> 1, {All, "aSc"} -> 1, {All, "R2Sc"} -> 
+        1, {All, "EpsSrc"} -> 1, {All, "EpsSc"} -> 1, {All, "RatioScSrc"} -> 
+        1, {All, "PointCount"} -> 1|>, 
+       TypeSystem`PackageScope`Limited[
+        TypeSystem`PackageScope`ColumnShape[
+         TypeSystem`PackageScope`Limited[
+          
+          TypeSystem`PackageScope`RowShape[<|
+           "Alpha" -> TypeSystem`PackageScope`AtomShape[60], "aSrc" -> 
+            TypeSystem`PackageScope`AtomShape[60], "R2Src" -> 
+            TypeSystem`PackageScope`AtomShape[60], "aSc" -> 
+            TypeSystem`PackageScope`AtomShape[60], "R2Sc" -> 
+            TypeSystem`PackageScope`AtomShape[60], "EpsSrc" -> 
+            TypeSystem`PackageScope`AtomShape[60], "EpsSc" -> 
+            TypeSystem`PackageScope`AtomShape[60], "RatioScSrc" -> 
+            TypeSystem`PackageScope`AtomShape[60], "PointCount" -> 
+            TypeSystem`PackageScope`AtomShape[34]|>], 
+          DirectedInfinity[1], 9, {All}]], 8, 
+        DirectedInfinity[1], {}]], "Type" -> TypeSystem`Vector[
+       TypeSystem`Struct[{
+        "Alpha", "aSrc", "R2Src", "aSc", "R2Sc", "EpsSrc", "EpsSc", 
+         "RatioScSrc", "PointCount"}, {
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Integer]}], 8], "Path" -> {}, "DisplayedRowCount" -> 
+     8, "DisplayedColumnCount" -> 9, "DataRowCount" -> 8, "DataColumnCount" -> 
+     9, "SortPaths" -> {}, "SortDirections" -> {}, "HiddenItemsMap" -> Null, 
+     "UpdateType" -> 1|>, TypeSystem`NestedGrid`PackagePrivate`$outputID$$, 
+    TypeSystem`NestedGrid`PackagePrivate`$path$$ = {}, 
+    TypeSystem`NestedGrid`PackagePrivate`$vPos$$ = 1, 
+    TypeSystem`NestedGrid`PackagePrivate`$hPos$$ = 1, 
+    TypeSystem`NestedGrid`PackagePrivate`$grid$$ = 
+    DynamicModule[{
+     TypeSystem`NestedGrid`PackagePrivate`renderedGrid = Deploy[
+        Style[
+         Grid[{{
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["Alpha", 
+                  Style[
+                  "Alpha", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "Alpha"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "Alpha"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["aSrc", 
+                  Style[
+                  "aSrc", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "aSrc"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "aSrc"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["R2Src", 
+                  Style[
+                  "R2Src", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "R2Src"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "R2Src"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["aSc", 
+                  Style[
+                  "aSc", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "aSc"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "aSc"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["R2Sc", 
+                  Style[
+                  "R2Sc", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "R2Sc"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "R2Sc"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["EpsSrc", 
+                  Style[
+                  "EpsSrc", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "EpsSrc"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "EpsSrc"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["EpsSc", 
+                  Style[
+                  "EpsSc", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "EpsSc"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "EpsSc"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["RatioScSrc", 
+                  Style[
+                  "RatioScSrc", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "RatioScSrc"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "RatioScSrc"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["PointCount", 
+                  Style[
+                  "PointCount", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "PointCount"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "PointCount"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.15"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["Alpha"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.249841"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["aSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999858"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["R2Src"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.335931"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["aSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999923"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["R2Sc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.0135653"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["EpsSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.00984951"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["EpsSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["1.34458"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["RatioScSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["9"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["PointCount"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.2"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["Alpha"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.197679"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["aSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999866"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["R2Src"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.265822"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["aSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999926"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["R2Sc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.0127139"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["EpsSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.0091744"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["EpsSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["1.34472"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["RatioScSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["9"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["PointCount"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.25"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["Alpha"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.167649"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["aSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999869"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["R2Src"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.225481"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["aSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999925"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["R2Sc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.0122631"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["EpsSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.00910299"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["EpsSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["1.34496"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["RatioScSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["9"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{3, 
+                 Key["PointCount"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.3"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["Alpha"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.148955"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["aSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999866"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["R2Src"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.200331"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["aSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999921"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["R2Sc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.0121775"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["EpsSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.00925638"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["EpsSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["1.34492"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["RatioScSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["9"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{4, 
+                 Key["PointCount"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.35"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["Alpha"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.136958"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["aSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999864"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["R2Src"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.184213"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["aSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999914"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["R2Sc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.0122183"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["EpsSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.00972239"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["EpsSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["1.34504"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["RatioScSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["9"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{5, 
+                 Key["PointCount"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.4"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["Alpha"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.129468"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["aSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999859"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["R2Src"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.174141"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["aSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999909"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["R2Sc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.0124134"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["EpsSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.0100899"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["EpsSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["1.34506"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["RatioScSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["9"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{6, 
+                 Key["PointCount"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.45"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["Alpha"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.125328"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["aSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999856"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["R2Src"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.168578"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["aSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999905"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["R2Sc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.012555"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["EpsSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.0103845"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["EpsSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["1.3451"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["RatioScSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["9"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{7, 
+                 Key["PointCount"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.5"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["Alpha"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.124001"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["aSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999856"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["R2Src"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.166789"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["aSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.999904"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["R2Sc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.0125658"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["EpsSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["0.0104555"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["EpsSc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["1.34506"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["RatioScSrc"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["9"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{8, 
+                 Key["PointCount"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{34, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}}, 
+          BaseStyle -> {
+           ContextMenu -> 
+            Dynamic[TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger; 
+              Which[TypeSystem`NestedGrid`PackagePrivate`$lastOutputID =!= 
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                 TypeSystem`NestedGrid`PackagePrivate`$outputID$$], {}, 
+                TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger === 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenuTrigger, 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenu, True, 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenuTrigger = 
+                 TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger; 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenu = 
+                 Block[{TypeSystem`NestedGrid`PackagePrivate`$globalScrollPos = \
+{TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$}}, 
+                   
+                   With[{TypeSystem`NestedGrid`PackagePrivate`lastPath$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPathType, 
+                    TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$\
+lastPathIsLeafHeader, TypeSystem`NestedGrid`PackagePrivate`headerHidden$ = And[
+                    MatchQ[TypeSystem`NestedGrid`PackagePrivate`$lastPathType, 
+                    Alternatives["RowHeader", "ColumnHeader"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`headerHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$]], 
+                    TypeSystem`NestedGrid`PackagePrivate`allHidden$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`allHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`anyHidden$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`anyHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`columnSortDirection[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$[
+                    "SortPaths"], 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$[
+                    "SortDirections"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`haveData$ = Not[
+                    FailureQ[
+                    TypeSystem`NestedGrid`PackagePrivate`datasetInitialData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$]]], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$ = Not[
+                    FreeQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, Keys]]}, 
+                    Join[{
+                    If[
+                    Or[
+                    Not[TypeSystem`NestedGrid`PackagePrivate`haveData$], 
+                    Not[TypeSystem`NestedGrid`PackagePrivate`anyHidden$], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$], 
+                    Nothing, 
+                    MenuItem[
+                    "Show " <> 
+                    Which[TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "Item", "", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "RowHeader", "Row", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "ColumnHeader", "Column", True, ""], 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateHiddenItems[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "remove"]], MenuEvaluator -> Automatic]], 
+                    If[
+                    Or[
+                    Not[TypeSystem`NestedGrid`PackagePrivate`haveData$], 
+                    TypeSystem`NestedGrid`PackagePrivate`pathEmptyQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$, 
+                    And[
+                    TypeSystem`NestedGrid`PackagePrivate`allHidden$, 
+                    TypeSystem`NestedGrid`PackagePrivate`headerHidden$]], 
+                    Nothing, 
+                    MenuItem[
+                    "Hide " <> 
+                    Which[TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "Item", "", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "RowHeader", "Row", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "ColumnHeader", "Column", True, ""], 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateHiddenItems[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, "add"]], 
+                    MenuEvaluator -> Automatic]], Delimiter}, 
+                    If[
+                    And[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MatchQ[TypeSystem`NestedGrid`PackagePrivate`lastPathType$, 
+                    Alternatives["ColumnHeader", "KeyDummy"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$, 
+                    Not[TypeSystem`NestedGrid`PackagePrivate`allHidden$]], {
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    "Ascending", 
+                    MenuItem["Sort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "Ascending"]], MenuEvaluator -> Automatic], Nothing], 
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    "Descending", 
+                    MenuItem["Reverse Sort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "Descending"]], MenuEvaluator -> Automatic], Nothing], 
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    None, 
+                    MenuItem["Unsort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, None]], 
+                    MenuEvaluator -> Automatic], Nothing], Delimiter}, {}], {
+                    MenuItem["Copy Position to Clipboard", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentPosition[
+                    TypeSystem`NestedGrid`PackagePrivate`copyClip]], 
+                    MenuEvaluator -> Automatic], 
+                    If[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MenuItem["Copy Data to Clipboard", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`copyClip]], 
+                    MenuEvaluator -> Automatic], Nothing], Delimiter, 
+                    MenuItem["Paste Position in New Cell", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentPosition[
+                    TypeSystem`NestedGrid`PackagePrivate`cellPaste]], 
+                    MenuEvaluator -> Automatic], 
+                    If[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MenuItem["Paste Data in New Cell", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`cellPaste]], 
+                    MenuEvaluator -> Automatic], Nothing]}]]]]], FontFamily -> 
+            "Source Sans Pro", FontSize -> 14, FontWeight -> Plain}, Dividers -> 
+          All, FrameStyle -> 
+          RGBColor[0.749003690406716, 0.749003690406716, 0.749003690406716], 
+          Spacings -> {0, 0}, Alignment -> Left, 
+          BaseStyle -> {
+           FontFamily -> "Source Sans Pro", FontSize -> 14, FontWeight -> 
+            Plain}], LineBreakWithin -> False, ContextMenu -> {}, NumberMarks -> 
+         False, ShowAutoStyles -> False]], 
+      TypeSystem`NestedGrid`PackagePrivate`initialQ = True}, 
+     Dynamic[
+      TypeSystem`NestedGrid`PackagePrivate`setupViewPath[
+      TypeSystem`NestedGrid`PackagePrivate`$path$$, If[
+         Not[TypeSystem`NestedGrid`PackagePrivate`initialQ], 
+         Module[{
+          TypeSystem`NestedGrid`PackagePrivate`tmpGrid$ = $Failed, 
+           TypeSystem`NestedGrid`PackagePrivate`tmpData$ = 
+           TypeSystem`NestedGrid`PackagePrivate`datasetData[
+            TypeSystem`NestedGrid`PackagePrivate`$state$$]}, 
+          TypeSystem`NestedGrid`PackagePrivate`tmpGrid$ = If[
+             FailureQ[TypeSystem`NestedGrid`PackagePrivate`tmpData$], 
+             TypeSystem`NestedGrid`PackagePrivate`renderedGrid, 
+             TypeSystem`NestedGrid`PackagePrivate`renderGrid[
+             TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+              TypeSystem`NestedGrid`PackagePrivate`localHold[
+              TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+             TypeSystem`NestedGrid`PackagePrivate`tmpData$]]; If[
+            Not[
+             FailureQ[TypeSystem`NestedGrid`PackagePrivate`tmpGrid$]], 
+            TypeSystem`NestedGrid`PackagePrivate`renderedGrid = 
+            TypeSystem`NestedGrid`PackagePrivate`tmpGrid$]; Null]]; 
+       TypeSystem`NestedGrid`PackagePrivate`initialQ = False; 
+       TypeSystem`NestedGrid`PackagePrivate`$vPos$$; 
+       TypeSystem`NestedGrid`PackagePrivate`$hPos$$; If[
+         FailureQ[TypeSystem`NestedGrid`PackagePrivate`renderedGrid], 
+         TypeSystem`SparseGrid[
+          TypeSystem`H["(data no longer present)"]], 
+         TypeSystem`NestedGrid`PackagePrivate`renderedGrid]], 
+      TrackedSymbols :> {
+       TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$hPos$$}], 
+     DynamicModuleValues :> {}], 
+    TypeSystem`NestedGrid`PackagePrivate`$topBar$$ = Dynamic[
+     TypeSystem`NestedGrid`PackagePrivate`makeFramedBar[
+      TypeSystem`PackageScope`SubViewPathbar[
+      TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+       TypeSystem`NestedGrid`PackagePrivate`updateState[
+       TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+        TypeSystem`NestedGrid`PackagePrivate`localHold[
+        TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]]], 
+     TrackedSymbols :> {TypeSystem`NestedGrid`PackagePrivate`$path$$}], 
+    TypeSystem`NestedGrid`PackagePrivate`$bottomBar$$ = Dynamic[
+     Replace[
+      Replace[
+      TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$, {
+       TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][Null, 
+          Blank[]] -> "", TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`path$, 
+           Blank[]], 
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`pathType$, 
+           Blank[]], 
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$, 
+           Blank[]]] :> (
+         Increment[TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger]; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPath = 
+          TypeSystem`NestedGrid`PackagePrivate`path$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPathType = 
+          TypeSystem`NestedGrid`PackagePrivate`pathType$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPathIsLeafHeader = 
+          TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastOutputID = 
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+           TypeSystem`NestedGrid`PackagePrivate`$outputID$$]; 
+         TypeSystem`NestedGrid`PackagePrivate`makePathTrail[
+          TypeSystem`NestedGrid`PackagePrivate`path$, 
+           TypeSystem`NestedGrid`PackagePrivate`makePathElements]), Null :> 
+        Spacer[10], Blank[] :> Spacer[10]}], 
+      Pattern[TypeSystem`NestedGrid`PackagePrivate`bar, 
+        Except[
+         Alternatives[
+          Blank[Spacer], ""]]] :> 
+      TypeSystem`NestedGrid`PackagePrivate`makeFramedPathbar[
+       TypeSystem`NestedGrid`PackagePrivate`bar]], 
+     TrackedSymbols :> {
+      TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$}], 
+    TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$ = Null}, 
+    DynamicWrapperBox[
+     DynamicBox[ToBoxes[
+       Dataset`DatasetContent[
+       2, "Path" -> Hold[TypeSystem`NestedGrid`PackagePrivate`$path$$], 
+        "Grid" -> Hold[TypeSystem`NestedGrid`PackagePrivate`$grid$$], "State" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$state$$], "VPos" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$vPos$$], "HPos" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$hPos$$], "TopBar" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$topBar$$], "BottomBar" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$bottomBar$$], "OutputID" -> 
+        Hold[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]], StandardForm],
+      ImageSizeCache->{629.406, {117.32431030273438`, 123.05624389648438`}},
+      TrackedSymbols:>{
+       TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$grid$$}], 
+     TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$ = 
+     MouseAnnotation[],
+     ImageSizeCache->{629.406, {117.32431030273438`, 123.05624389648438`}}],
+    BaseStyle->{
+     LineBreakWithin -> False, 
+      LightDarkAutoColorRules -> <|"MarkedColors" -> True|>},
+    DynamicModuleValues:>{},
+    Initialization:>(TypeSystem`NestedGrid`PackagePrivate`$outputID$$ = 
+     CreateUUID[]),
+    UnsavedVariables:>{TypeSystem`NestedGrid`PackagePrivate`$outputID$$}],
+   Deploy,
+   DefaultBaseStyle->"Deploy"],
+  Dataset`InterpretDataset[1],
+  Editable->False,
+  SelectWithContents->True,
+  Selectable->False]], "Output",
+ CellChangeTimes->{3.994098524482481*^9, 3.994200680743197*^9, 
+  3.994201045705228*^9, 3.994363085808042*^9, 3.995481054076316*^9, 
+  3.995572697627265*^9, 3.995573387314541*^9, 3.9955741751194344`*^9, 
+  3.995574401880101*^9, 3.99591723020492*^9, 3.995981385154458*^9, 
+  3.997014890920285*^9, 3.997019294237982*^9, 4.005086912736704*^9, 
+  4.005087337518464*^9, 4.005089319643992*^9, 4.0051378069871473`*^9, 
+  4.0051396026777277`*^9},
+ CellLabel->"Out[52]=",ExpressionUUID->"5f4d9dba-7007-424d-bc51-7f492f00183c"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"alpha\"\>", "\<\"a_src\"\>", "\<\"eps_src (%)\"\>", "\<\"a_sc\"\>", \
+"\<\"eps_sc (%)\"\>", "\<\"a_sc/a_src\"\>"},
+    {"\<\"0.15\"\>", "\<\"0.249841\"\>", "\<\"1.356528\"\>", \
+"\<\"0.335931\"\>", "\<\"0.984951\"\>", "\<\"1.344581\"\>"},
+    {"\<\"0.20\"\>", "\<\"0.197679\"\>", "\<\"1.271389\"\>", \
+"\<\"0.265822\"\>", "\<\"0.917440\"\>", "\<\"1.344718\"\>"},
+    {"\<\"0.25\"\>", "\<\"0.167649\"\>", "\<\"1.226309\"\>", \
+"\<\"0.225481\"\>", "\<\"0.910299\"\>", "\<\"1.344962\"\>"},
+    {"\<\"0.30\"\>", "\<\"0.148955\"\>", "\<\"1.217754\"\>", \
+"\<\"0.200331\"\>", "\<\"0.925638\"\>", "\<\"1.344916\"\>"},
+    {"\<\"0.35\"\>", "\<\"0.136958\"\>", "\<\"1.221826\"\>", \
+"\<\"0.184213\"\>", "\<\"0.972239\"\>", "\<\"1.345035\"\>"},
+    {"\<\"0.40\"\>", "\<\"0.129468\"\>", "\<\"1.241342\"\>", \
+"\<\"0.174141\"\>", "\<\"1.008989\"\>", "\<\"1.345056\"\>"},
+    {"\<\"0.45\"\>", "\<\"0.125328\"\>", "\<\"1.255498\"\>", \
+"\<\"0.168578\"\>", "\<\"1.038448\"\>", "\<\"1.345096\"\>"},
+    {"\<\"0.50\"\>", "\<\"0.124001\"\>", "\<\"1.256584\"\>", \
+"\<\"0.166789\"\>", "\<\"1.045554\"\>", "\<\"1.345064\"\>"}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Center}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
+   GridBoxSpacings->{"Columns" -> {{1.5}}, "Rows" -> {{0.8}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{3.994098524482481*^9, 3.994200680743197*^9, 
+  3.994201045705228*^9, 3.994363085808042*^9, 3.995481054076316*^9, 
+  3.995572697627265*^9, 3.995573387314541*^9, 3.9955741751194344`*^9, 
+  3.995574401880101*^9, 3.99591723020492*^9, 3.995981385154458*^9, 
+  3.997014890920285*^9, 3.997019294237982*^9, 4.005086912736704*^9, 
+  4.005087337518464*^9, 4.005089319643992*^9, 4.0051378069871473`*^9, 
+  4.005139602731645*^9},
+ CellLabel->"Out[66]=",ExpressionUUID->"00f014c2-92f7-450a-accf-542f10078271"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData["\<\"\\\\begin{table}[htbp]\\n\\\\centering\\n\\\\caption{\
+Quadratic fit coefficients for the convexification-time means over the \
+asymptotic interval $16\\\\le n\\\\le24$. The fitted models are \
+$\\\\overline{M}_{\\\\mathrm{src}}=a_{\\\\mathrm{src}}n^2$ and \
+$\\\\overline{M}_{\\\\mathrm{sc}}=a_{\\\\mathrm{sc}}n^2$, with the intercept \
+constrained to zero. The columns $\\\\varepsilon^{\\\\mathrm{fit}}$ give the \
+relative root-mean-square deviation of the nine means from each \
+fit.}\\n\\\\label{tab:convexification-quadratic-fit-coefficients-n16-24}\\n\\\
+\\begin{tabular}{ccccc}\\n\\\\toprule\\n$\\\\alpha$ & $a_{\\\\mathrm{src}}$ & \
+$\\\\varepsilon^{\\\\mathrm{fit}}_{\\\\mathrm{src}}$ & $a_{\\\\mathrm{sc}}$ & \
+$\\\\varepsilon^{\\\\mathrm{fit}}_{\\\\mathrm{sc}}$ \
+\\\\\\\\\\n\\\\midrule\\n0.15 & 0.2498 & 1.4\\\\% & 0.3359 & 1.0\\\\% \
+\\\\\\\\\\n0.20 & 0.1977 & 1.3\\\\% & 0.2658 & 0.9\\\\% \\\\\\\\\\n0.25 & \
+0.1676 & 1.2\\\\% & 0.2255 & 0.9\\\\% \\\\\\\\\\n0.30 & 0.1490 & 1.2\\\\% & \
+0.2003 & 0.9\\\\% \\\\\\\\\\n0.35 & 0.1370 & 1.2\\\\% & 0.1842 & 1.0\\\\% \
+\\\\\\\\\\n0.40 & 0.1295 & 1.2\\\\% & 0.1741 & 1.0\\\\% \\\\\\\\\\n0.45 & \
+0.1253 & 1.3\\\\% & 0.1686 & 1.0\\\\% \\\\\\\\\\n0.50 & 0.1240 & 1.3\\\\% & \
+0.1668 & 1.0\\\\% \
+\\\\\\\\\\n\\\\bottomrule\\n\\\\end{tabular}\\n\\\\end{table}\\n\"\>"], \
+"Print",
+ CellChangeTimes->{3.9940985104297132`*^9, 3.9942006806448603`*^9, 
+  3.994201045635111*^9, 3.994363085765205*^9, 3.99548105403319*^9, 
+  3.995572697572439*^9, 3.995573387259897*^9, 3.995574175061451*^9, 
+  3.995574401821651*^9, 3.995917230139823*^9, 3.995981385052422*^9, 
+  3.997014890874484*^9, 3.997019294140245*^9, 4.00508691138599*^9, 
+  4.005087337478623*^9, 4.0050893196017857`*^9, 4.005137806556553*^9, 
+  4.005139602732397*^9},
+ CellLabel->
+  "During evaluation of \
+In[23]:=",ExpressionUUID->"033a5142-3ae1-42ab-9187-0bf6269a6f6c"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"Ratio a_sc/a_src over the sampled alpha values: min \"\>", "\[InvisibleSpace]",
+    "1.3445811396905574`", "\[InvisibleSpace]", "\<\"   max \"\>", "\[InvisibleSpace]",
+    "1.3450964168964104`"}],
+  SequenceForm[
+  "Ratio a_sc/a_src over the sampled alpha values: min ", 1.3445811396905574`,
+    "   max ", 1.3450964168964104`],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.9940985104297132`*^9, 3.9942006806448603`*^9, 
+  3.994201045635111*^9, 3.994363085765205*^9, 3.99548105403319*^9, 
+  3.995572697572439*^9, 3.995573387259897*^9, 3.995574175061451*^9, 
+  3.995574401821651*^9, 3.995917230139823*^9, 3.995981385052422*^9, 
+  3.997014890874484*^9, 3.997019294140245*^9, 4.00508691138599*^9, 
+  4.005087337478623*^9, 4.0050893196017857`*^9, 4.005137806556553*^9, 
+  4.005139602733103*^9},
+ CellLabel->
+  "During evaluation of \
+In[23]:=",ExpressionUUID->"a751aee4-1f5a-4815-888e-69993336d4d8"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"Largest relative RMS deviation (src, sc): \"\>", "\[InvisibleSpace]",
+    "0.013565275865304226`", "\[InvisibleSpace]", "\<\", \"\>", "\[InvisibleSpace]",
+    "0.010455544497864403`"}],
+  SequenceForm[
+  "Largest relative RMS deviation (src, sc): ", 0.013565275865304226`, ", ", 
+   0.010455544497864403`],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.9940985104297132`*^9, 3.9942006806448603`*^9, 
+  3.994201045635111*^9, 3.994363085765205*^9, 3.99548105403319*^9, 
+  3.995572697572439*^9, 3.995573387259897*^9, 3.995574175061451*^9, 
+  3.995574401821651*^9, 3.995917230139823*^9, 3.995981385052422*^9, 
+  3.997014890874484*^9, 3.997019294140245*^9, 4.00508691138599*^9, 
+  4.005087337478623*^9, 4.0050893196017857`*^9, 4.005137806556553*^9, 
+  4.0051396027335987`*^9},
+ CellLabel->
+  "During evaluation of \
+In[23]:=",ExpressionUUID->"4ed63c94-8402-4c31-a608-e98328494667"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"LaTeX table exists: \"\>", "\[InvisibleSpace]", "True"}],
+  SequenceForm["LaTeX table exists: ", True],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.9940985104297132`*^9, 3.9942006806448603`*^9, 
+  3.994201045635111*^9, 3.994363085765205*^9, 3.99548105403319*^9, 
+  3.995572697572439*^9, 3.995573387259897*^9, 3.995574175061451*^9, 
+  3.995574401821651*^9, 3.995917230139823*^9, 3.995981385052422*^9, 
+  3.997014890874484*^9, 3.997019294140245*^9, 4.00508691138599*^9, 
+  4.005087337478623*^9, 4.0050893196017857`*^9, 4.005137806556553*^9, 
+  4.0051396027344837`*^9},
+ CellLabel->
+  "During evaluation of \
+In[23]:=",ExpressionUUID->"bb098ba5-6488-49e0-9b78-1f99c366e0a0"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"CSV table exists: \"\>", "\[InvisibleSpace]", "True"}],
+  SequenceForm["CSV table exists: ", True],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.9940985104297132`*^9, 3.9942006806448603`*^9, 
+  3.994201045635111*^9, 3.994363085765205*^9, 3.99548105403319*^9, 
+  3.995572697572439*^9, 3.995573387259897*^9, 3.995574175061451*^9, 
+  3.995574401821651*^9, 3.995917230139823*^9, 3.995981385052422*^9, 
+  3.997014890874484*^9, 3.997019294140245*^9, 4.00508691138599*^9, 
+  4.005087337478623*^9, 4.0050893196017857`*^9, 4.005137806556553*^9, 
+  4.0051396027347107`*^9},
+ CellLabel->
+  "During evaluation of \
+In[23]:=",ExpressionUUID->"e0d00efe-ec5a-4373-81aa-e715a1ae6046"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{808, 741},
+WindowMargins->{{Automatic, 161}, {Automatic, 0}},
+WindowTitle->"quadratic-fit-coefficients.nb",
+Visible->False,
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"c05606fd-f93c-40aa-92e0-4957e0217d67"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "CanonicalHeader"->{
+  Cell[619, 23, 114, 2, 70, "Title",ExpressionUUID->"54dde43c-d023-4b73-bedd-9ccc1afa8310",
+   CellTags->"CanonicalHeader"],
+  Cell[736, 27, 134, 2, 70, "Subtitle",ExpressionUUID->"9e3ac275-3e6e-4e2a-a8d8-6b2aa36fe52b",
+   CellTags->"CanonicalHeader"],
+  Cell[895, 33, 114, 2, 70, "Section",ExpressionUUID->"e2287519-1b1a-456e-ba69-c8aa39108dd9",
+   CellTags->"CanonicalHeader"],
+  Cell[1012, 37, 545, 13, 70, "Text",ExpressionUUID->"d84f37a3-a404-416e-9746-3f99cdffa705",
+   CellTags->"CanonicalHeader"],
+  Cell[1594, 55, 113, 2, 70, "Section",ExpressionUUID->"13e38227-483f-44e1-83aa-15c9a566bbc0",
+   CellTags->"CanonicalHeader"],
+  Cell[1710, 59, 261, 6, 70, "Text",ExpressionUUID->"57f8abb8-5ae7-4d3d-b518-6f4a1aac17e1",
+   CellTags->"CanonicalHeader"],
+  Cell[2008, 70, 114, 2, 70, "Section",ExpressionUUID->"b0f370bb-573f-4aca-894f-c993e7def973",
+   CellTags->"CanonicalHeader"],
+  Cell[2125, 74, 344, 7, 70, "Text",ExpressionUUID->"4dfaabb8-808b-493e-927b-2d9f57f913fc",
+   CellTags->"CanonicalHeader"],
+  Cell[2506, 86, 121, 2, 70, "Section",ExpressionUUID->"9f4ce0ab-ba29-4ff7-b688-98f4d4a1e723",
+   CellTags->"CanonicalHeader"],
+  Cell[2630, 90, 1220, 69, 70, "Input",ExpressionUUID->"a777f8a5-a9f2-4d12-b084-5f4a6cbee4c3",
+   InitializationCell->True,
+   CellTags->"CanonicalHeader"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"CanonicalHeader", 98151, 2322}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[619, 23, 114, 2, 70, "Title",ExpressionUUID->"54dde43c-d023-4b73-bedd-9ccc1afa8310",
+ CellTags->"CanonicalHeader"],
+Cell[736, 27, 134, 2, 70, "Subtitle",ExpressionUUID->"9e3ac275-3e6e-4e2a-a8d8-6b2aa36fe52b",
+ CellTags->"CanonicalHeader"],
+Cell[CellGroupData[{
+Cell[895, 33, 114, 2, 70, "Section",ExpressionUUID->"e2287519-1b1a-456e-ba69-c8aa39108dd9",
+ CellTags->"CanonicalHeader"],
+Cell[1012, 37, 545, 13, 70, "Text",ExpressionUUID->"d84f37a3-a404-416e-9746-3f99cdffa705",
+ CellTags->"CanonicalHeader"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[1594, 55, 113, 2, 70, "Section",ExpressionUUID->"13e38227-483f-44e1-83aa-15c9a566bbc0",
+ CellTags->"CanonicalHeader"],
+Cell[1710, 59, 261, 6, 70, "Text",ExpressionUUID->"57f8abb8-5ae7-4d3d-b518-6f4a1aac17e1",
+ CellTags->"CanonicalHeader"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[2008, 70, 114, 2, 70, "Section",ExpressionUUID->"b0f370bb-573f-4aca-894f-c993e7def973",
+ CellTags->"CanonicalHeader"],
+Cell[2125, 74, 344, 7, 70, "Text",ExpressionUUID->"4dfaabb8-808b-493e-927b-2d9f57f913fc",
+ CellTags->"CanonicalHeader"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[2506, 86, 121, 2, 70, "Section",ExpressionUUID->"9f4ce0ab-ba29-4ff7-b688-98f4d4a1e723",
+ CellTags->"CanonicalHeader"],
+Cell[2630, 90, 1220, 69, 70, "Input",ExpressionUUID->"a777f8a5-a9f2-4d12-b084-5f4a6cbee4c3",
+ InitializationCell->True,
+ CellTags->"CanonicalHeader"],
+Cell[CellGroupData[{
+Cell[3875, 163, 8875, 465, 70, "Input",ExpressionUUID->"18024505-3bfd-40c9-a322-e20216066184"],
+Cell[12753, 630, 77618, 1530, 70, "Output",ExpressionUUID->"5f4d9dba-7007-424d-bc51-7f492f00183c"],
+Cell[90374, 2162, 2052, 36, 70, "Output",ExpressionUUID->"00f014c2-92f7-450a-accf-542f10078271"],
+Cell[CellGroupData[{
+Cell[92451, 2202, 1895, 29, 70, "Print",ExpressionUUID->"033a5142-3ae1-42ab-9187-0bf6269a6f6c"],
+Cell[94349, 2233, 950, 18, 70, "Print",ExpressionUUID->"a751aee4-1f5a-4815-888e-69993336d4d8"],
+Cell[95302, 2253, 930, 18, 70, "Print",ExpressionUUID->"4ed63c94-8402-4c31-a608-e98328494667"],
+Cell[96235, 2273, 727, 14, 70, "Print",ExpressionUUID->"bb098ba5-6488-49e0-9b78-1f99c366e0a0"],
+Cell[96965, 2289, 723, 14, 70, "Print",ExpressionUUID->"e0d00efe-ec5a-4373-81aa-e715a1ae6046"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+

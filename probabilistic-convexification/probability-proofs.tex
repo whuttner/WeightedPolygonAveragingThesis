@@ -1,0 +1,324 @@
+% !TEX root = ../thesis.tex
+\makeatletter
+\gdef\f@rtoc{Probability Estimates for Convexification}
+\makeatother
+\chapter{Probability Estimates for Convexification}
+\label{pc:app:probability}
+This appendix proves the probability estimates used in
+Section~\ref{pc:sec:probabilistic}. The sampling law and raw Fourier
+coefficient convention are exactly those of that section: $\vec Z_n$
+is the raw random polygon and $\vec P_n$ its centered version. In particular,
+$\Delta=\bigl||c_1|-|c_{n-1}|\bigr|$, and all estimates here use the raw
+coefficient scale, before the common RMS normalization.
+
+\section{Explicit Fourier Probability Bounds}
+The elementary moment identity is
+\begin{equation}
+\mathbb E|c_k|^2=1,\qquad \mathbb E c_k=0.
+\label{pc:eq:moment}
+\end{equation}
+Indeed, the $Z_j$ are independent with $\mathbb E Z_j=0$,
+$\mathbb E Z_j^2=0$ (the phase is uniform), and $\mathbb E|Z_j|^2=1$, so
+the cross terms vanish and
+$\mathbb E|c_k|^2=\frac1n\sum_{j}\mathbb E|Z_j|^2=1$. For the same
+reason $\mathbb E\,c_k\overline{c_l}=\delta_{kl}$ and
+$\mathbb E\,c_kc_l=0$: the Fourier coefficients are uncorrelated, but
+they are not assumed independent.
+
+\subsection{Amplitude Tails and a Conditional Gaussian Representation}
+There is an equivalent representation with signed standard normal
+amplitudes. Take independent random signs $\epsilon_j=\pm1$, independent
+of everything else, and set
+\[
+G_j'=\epsilon_j|G_j|,\qquad
+\Theta_j'=\Theta_j+\tfrac{\pi}{2}(1-\epsilon_j)\pmod{2\pi}.
+\]
+Then $G_j'$ is standard normal, $\Theta_j'$ is uniform and independent of
+$G_j'$, and $Z_j=G_j'e^{i\Theta_j'}$. Write $G_j$ and $\Theta_j$ for
+$G_j'$ and $\Theta_j'$ from now on; these latent phases need not be
+identified with the observed polar arguments of the raw vertices. Conditional on them, the Fourier coefficients are jointly
+real Gaussian.
+
+Each real or imaginary component of $c_k$ has conditional variance at
+most one; for instance, with $t_j=2\pi j/n$,
+$\operatorname{Var}(\operatorname{Re}c_k\mid\Theta)
+=\frac1n\sum_j\cos^2(\Theta_j-kt_j)\le1$. Hence each component
+exceeds $u/\sqrt2$ in absolute value with conditional probability at
+most $2e^{-u^2/4}$, and a union bound over the two components, and then
+over $k$, gives
+\begin{equation}
+\mathbb P(|c_k|>u)\le4e^{-u^2/4},\qquad
+\mathbb P\left(\max_{1\le k<n}|c_k|>u\right)
+\le4(n-1)e^{-u^2/4}.
+\label{pc:eq:amplitude}
+\end{equation}
+The conditional second moment of $|c_k|$ is exactly one, so
+$\mathbb E(|c_k|\mid\Theta)\le1$ as well, by Jensen's inequality.
+
+\begin{lemma}[Small-ball estimates for the first-harmonic gap]
+\label{pc:lem:gap}
+For $0<d\le1$, $n\ge4$, and $a_0=(3-\log4)/16$,
+\begin{equation}
+\boxed{
+\mathbb P(\Delta\le d)
+\le\min\{32d+4e^{-a_0n},\ 16n^{2/3}d^{1/6}\}.}
+\label{pc:eq:small-ball}
+\end{equation}
+Consequently, $\Delta>0$ almost surely and
+\begin{equation}
+\sup_{n\ge4}\mathbb E\log^+(1/\Delta)<180.
+\label{pc:eq:loggap}
+\end{equation}
+Here $\log^+ x=\max(0,\log x)$ for $x>0$.
+\end{lemma}
+
+\begin{proof}[Proof of the first small-ball bound]
+Set
+\[
+X=(\operatorname{Re}c_1,\operatorname{Im}c_1,
+\operatorname{Re}c_{n-1},\operatorname{Im}c_{n-1})^{\mathsf T}.
+\]
+Since $e^{-i(n-1)t_j}=e^{it_j}$,
+\[
+c_1=\frac1{\sqrt n}\sum_jG_je^{i(\Theta_j-t_j)},
+\qquad
+c_{n-1}=\frac1{\sqrt n}\sum_jG_je^{i(\Theta_j+t_j)},
+\]
+so $X=\sum_jG_ja_j$, and, conditional on the latent phases, its
+covariance is
+\[
+Q=\sum_j a_j a_j^{\mathsf T},\qquad
+a_j=\frac1{\sqrt n}
+\begin{pmatrix}
+\cos(\Theta_j-t_j)\\ \sin(\Theta_j-t_j)\\
+\cos(\Theta_j+t_j)\\ \sin(\Theta_j+t_j)
+\end{pmatrix}.
+\]
+The summands are independent positive-semidefinite matrices with norm
+$\|a_ja_j^{\mathsf T}\|=|a_j|^2=2/n$. Averaging over a uniform phase,
+each diagonal entry of $\mathbb E\,a_ja_j^{\mathsf T}$ is $1/(2n)$, the
+entries within one complex coefficient vanish, and the entries coupling
+$c_1$ and $c_{n-1}$ are $\pm\frac1{2n}\cos2t_j$ or
+$\pm\frac1{2n}\sin2t_j$. Since $\sum_j\cos2t_j=\sum_j\sin2t_j=0$
+for $n\ge3$, the root-of-unity sum gives
+\[
+\mathbb E Q=\tfrac12 I_4.
+\]
+The lower matrix Chernoff inequality~\cite[Corollary~5.2]{tropp2012},
+with dimension $4$, $\mu_{\min}=\tfrac12$, summand bound $R=2/n$ (so
+$\mu_{\min}/R=n/4$), and relative deviation $\delta=3/4$, implies
+\[
+\mathbb P\{\lambda_{\min}(Q)<1/8\}
+\le4\left[\frac{e^{-3/4}}{(1/4)^{1/4}}\right]^{n/4}
+=4e^{-a_0n},
+\]
+because
+$\bigl[e^{-3/4}4^{1/4}\bigr]^{n/4}=\exp\bigl(-n(3-\log4)/16\bigr)$.
+On the complementary phase event, fix the latent phases and partition
+the covariance according to the two real coordinates of each complex
+coefficient:
+\[
+Q=\begin{pmatrix}U&V\\V^{\mathsf T}&B\end{pmatrix}
+\succeq\tfrac18 I_4.
+\]
+In particular $U$ is invertible. The conditional covariance of the
+second complex coefficient given the first is the Schur complement
+$\Sigma=B-V^{\mathsf T}U^{-1}V$. For every $y\in\mathbb R^2$,
+\[
+y^{\mathsf T}\Sigma y
+=\min_{x\in\mathbb R^2}
+\begin{pmatrix}x\\y\end{pmatrix}^{\mathsf T}
+Q\begin{pmatrix}x\\y\end{pmatrix}
+\ge\tfrac18|y|^2.
+\]
+Thus $\Sigma\succeq I_2/8$, and its planar conditional Gaussian density
+is at most $(2\pi\sqrt{\det\Sigma})^{-1}\le4/\pi$,
+irrespective of its conditional mean.
+For a first-coefficient magnitude $r$, the event $\Delta\le d$ says
+that $c_{n-1}$ lies in the annulus $\{z:\bigl||z|-r\bigr|\le d\}$. Its
+area is $\pi\bigl((r+d)^2-(r-d)^2\bigr)=4\pi rd$ if $r\ge d$, and at
+most $\pi(r+d)^2\le4\pi(rd+d^2)$ if $r<d$. Hence
+\[
+\mathbb P(\Delta\le d\mid\Theta,c_1)
+\le\frac4\pi\cdot4\pi\bigl(|c_1|d+d^2\bigr)
+=16\bigl(|c_1|d+d^2\bigr),
+\]
+and taking the conditional expectation over $c_1$, with
+$\mathbb E(|c_1|\mid\Theta)\le1$, gives $16(d+d^2)\le32d$.
+Adding the exceptional phase probability proves the first bound.
+\end{proof}
+
+\begin{proof}[Proof of the second small-ball bound]
+A raw vertex has a half-normal radius, whose density on $r>0$ is
+\[
+2\varphi(r)=\sqrt{2/\pi}\,e^{-r^2/2},
+\]
+and an independent uniform angle, so its planar density is
+$f(z)=2\varphi(|z|)/(2\pi|z|)$:
+\[
+f(z)=b\,\frac{e^{-|z|^2/2}}{|z|},\qquad
+b=\frac{\sqrt{2/\pi}}{2\pi}.
+\]
+It belongs to $L^{3/2}(\mathbb R^2)$: in polar coordinates, and using
+$\int_0^\infty r^{s-1}e^{-cr^2}\,dr=\tfrac12c^{-s/2}\Gamma(s/2)$ with
+$s=\tfrac12$ and $c=\tfrac34$,
+\[
+I:=\int_{\mathbb R^2}f^{3/2}
+=2\pi b^{3/2}\int_0^\infty r^{-1/2}e^{-3r^2/4}\,dr
+=\pi b^{3/2}(4/3)^{1/4}\Gamma(1/4)\approx0.554.
+\]
+Choose vertex indices $0$ and $j_* =\lfloor n/4\rfloor$.
+Their contribution to $(c_1,c_{n-1})\in\mathbb C^2$ is the invertible complex map
+\[
+\frac1{\sqrt n}
+\begin{pmatrix}1&e^{-it_{j_*}}\\1&e^{it_{j_*}}\end{pmatrix}.
+\]
+Here $t_{j_*}=2\pi\lfloor n/4\rfloor/n\in[\pi/4,\pi/2]$, because
+$n/8\le\lfloor n/4\rfloor\le n/4$ for $n\ge4$, so
+$\sin t_{j_*}\ge1/\sqrt2$. The complex determinant is
+$2i\sin t_{j_*}/n$, and the real determinant $D$ of a complex-linear
+map of $\mathbb C^2$ is the squared modulus of its complex determinant,
+so $D=(2\sin t_{j_*}/n)^2\ge2n^{-2}\ge n^{-2}$. The density of
+$(Z_0,Z_{j_*})$ is $f\otimes f$, so by the change of variables the
+density $g$ of this four-dimensional contribution satisfies
+\[
+\|g\|_{3/2}=D^{-1/3}\|f\otimes f\|_{3/2}
+\le n^{2/3}\|f\|_{3/2}^2=n^{2/3}I^{4/3}.
+\]
+The remaining vertices are independent of $Z_0$ and $Z_{j_*}$, so adding
+their contribution convolves $g$ with a probability measure, which
+cannot increase this norm (apply Jensen to the power $3/2$ and
+integrate), so the density $h$ of $(c_1,c_{n-1})$ satisfies
+$\|h\|_{3/2}\le n^{2/3}I^{4/3}$.
+
+For $R\ge d$, the subset of $\mathbb C^2$ with both magnitudes at most $R$
+and their difference at most $d$ has volume
+\[
+\iint_{\substack{r_1,r_2\le R\\|r_1-r_2|\le d}}(2\pi r_1)(2\pi r_2)\,dr_1\,dr_2
+\le4\pi^2R^2\cdot2Rd=8\pi^2R^3d.
+\]
+By H\"older's inequality with exponents $3/2$ and $3$, the probability
+of this set is at most
+\[
+\|h\|_{3/2}\,(8\pi^2R^3d)^{1/3},
+\]
+and~\eqref{pc:eq:amplitude}, applied
+to both coefficients, bounds the probability that either magnitude
+exceeds $R$ by $8e^{-R^2/4}$. Hence
+\[
+\mathbb P(\Delta\le d)
+\le n^{2/3}I^{4/3}(8\pi^2R^3d)^{1/3}+8e^{-R^2/4}.
+\]
+Choose $R=\sqrt{8\log(e/d)}$; then $R\ge\sqrt8>1\ge d$. For
+$0<d\le1$, write $L=\log(e/d)\ge1$, so $d=e^{1-L}$ and
+$\sqrt{8L}\,d^{1/3}=\sqrt8\,\sqrt L\,e^{(1-L)/6}\,d^{1/6}$; since
+$\sqrt L\,e^{-L/6}$ is largest at $L=3$,
+\[
+\sqrt{8\log(e/d)}\,d^{1/3}
+\le\sqrt{24}\,e^{-1/3}d^{1/6}.
+\]
+Moreover, $8e^{-R^2/4}=8d^2e^{-2}\le8e^{-2}d^{1/6}$. The preceding
+estimate is therefore at most $K n^{2/3}d^{1/6}$, where
+\[
+K=I^{4/3}(8\pi^2)^{1/3}\sqrt{24}\,e^{-1/3}+8e^{-2}\approx7.93<16.
+\]
+For example, the elementary estimate
+$\Gamma(1/4)<4+e^{-1}$, obtained by splitting its defining integral
+at one, suffices to verify the last conservative inequality.
+This proves the second bound and also $\mathbb P(\Delta=0)=0$.
+\end{proof}
+
+\begin{proof}[Proof of the uniform logarithmic moment]
+For $s\ge0$,~\eqref{pc:eq:small-ball} gives
+\[
+\mathbb P(\Delta<e^{-s})
+\le\min\{32e^{-s}+4e^{-a_0n},\ 16n^{2/3}e^{-s/6}\}.
+\]
+Split the tail integral at
+$L_n=6\log(16n^{2/3})+6a_0n$. On $[0,L_n]$ use the first bound, whose
+two terms contribute at most $\int_0^\infty32e^{-s}\,ds=32$ and
+$4e^{-a_0n}L_n$; on $[L_n,\infty)$ use the second, which contributes
+$\int_{L_n}^\infty16n^{2/3}e^{-s/6}\,ds=96n^{2/3}e^{-L_n/6}=6e^{-a_0n}$.
+Then
+\begin{align*}
+\mathbb E\log^+(1/\Delta)
+&=\int_0^\infty\mathbb P(\Delta<e^{-s})\,ds\\
+&\le32+24e^{-a_0n}
+\left(\log16+\tfrac23\log n+a_0n\right)+6e^{-a_0n}\\
+&\le32+24\log16+
+\frac{24(2/3+a_0)}{a_0e}+6\approx171.7<180.
+\end{align*}
+The last estimate uses $\tfrac23\log n+a_0n\le(\tfrac23+a_0)n$ and
+$\sup_{x\ge0}xe^{-a_0x}=1/(a_0e)$.
+The exponentially small exceptional phase probability cannot simply be
+integrated as a constant to infinity; the second small-ball bound is
+what closes this step.
+\end{proof}
+
+\begin{remark}[The first-harmonic amplitude and $C(\vec P_n)$]
+The same good-covariance argument gives a bound for
+the total first-harmonic amplitude
+$S=(|c_1|^2+|c_{n-1}|^2)^{1/2}$:
+\[
+\mathbb P(S\le u)\le8u^4+4e^{-a_0n}.
+\]
+On the good phase event, the conditional four-dimensional Gaussian
+density is at most $(2\pi)^{-2}(\det Q)^{-1/2}\le64/(4\pi^2)=16/\pi^2$,
+and a four-ball of radius $u$ has volume $\pi^2u^4/2$.
+Thus, for any $v,u>0$, the ratio from Chapter~2 obeys
+\[
+\mathbb P\{C(\vec P_n)>v\}
+\le8u^4+4e^{-a_0n}+\frac{n-3}{v^2u^2},
+\]
+by~\eqref{pc:eq:moment} and Markov's inequality. This explicitly retains
+the dimension dependence of the initial higher-harmonic energy. No
+uniform boundedness of $C(\vec P_n)$ is used in
+Theorem~\ref{pc:thm:main}.
+\end{remark}
+
+\section{Separate Certificate Verification Samples}
+\label{pc:sec:checks}
+The program \texttt{probabilistic-convexification/verification.py} generated polygons from the stated
+raw model with seed $20261101$. It used $n=4,5,8,16,32,64,100$ and
+$\alpha=0.15,0.35,0.50,0.80$. For forty polygons per parameter pair,
+it found the first integer satisfying the spectral certificate by binary
+search, reconstructed the original averaging trajectory after removal
+of its common shrinking scale, and checked the geometric predicates
+independently at that integer and two later integers. All 3,360 tested
+states passed. A further 280 perturbed first-harmonic polygons passed
+checks of the dimension-dependent Euclidean tolerance, including thin
+ellipses and both orientations. Other tests checked the spectral
+inequality and the conditional covariance calculation.
+
+At $\alpha=0.35$, the illustrative mean certificate times were:
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$n$ & Mean $T_{\mathrm{cert}}$ & $\beta\,\overline T_{\mathrm{cert}}/n^2$\\
+\midrule
+4 & 4.85 & 0.06896\\
+5 & 6.75 & 0.06142\\
+8 & 20.60 & 0.07323\\
+16 & 74.925 & 0.06658\\
+32 & 354.375 & 0.07873\\
+64 & 1269.85 & 0.07053\\
+100 & 3271.30 & 0.07442\\
+\bottomrule
+\end{tabular}
+\end{center}
+The values of $\beta\,\overline T_{\mathrm{cert}}/n^2$, about $0.06$ to
+$0.08$, lie above the measured strict-convexity value
+$\beta\,a_{\mathrm{sc}}\approx0.042$ at $\alpha=0.35$ in
+Chapter~\ref{ch:numerical-investigation}, consistent with
+$T_{\mathrm{cert}}\ge M_{\mathrm{sc}}$, and far below the proved
+constant $16$.
+These are small verification samples of a sufficient certificate,
+not the Monte Carlo sample means of Chapter~\ref{ch:numerical-investigation}
+and not empirical estimates of the exact first convexification time.
+They are separate from the Wolfram Monte Carlo datasets; none of their
+certificate times is pooled with the SC or SRC measurements or used to
+fit the experimental coefficients. They check the implementation and
+illustrate the proof's mechanism, while the preceding analytical
+arguments establish the theorem. The script and recorded results are
+archived in the folder \texttt{probabilistic-convexification} as
+\texttt{verification.py} and \texttt{verification.json}.
